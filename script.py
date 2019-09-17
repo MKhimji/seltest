@@ -7,6 +7,11 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 browser.get('')
-html = browser.page_source
-print(html)
+
+test = browser.find_elements_by_css_selector("a.v5-table-form")
+
+for i in test:
+     print(i)
+
+
 
