@@ -6,7 +6,12 @@ chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
-browser.get('https://python.org')
-html = browser.page_source
-print(html)
+browser.get('')
+
+test = browser.find_elements_by_css_selector("a.v5-table-form")
+
+for i in test:
+     print(i)
+
+
 
