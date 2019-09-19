@@ -1,4 +1,5 @@
 from selenium import webdriver
+from selenium.webdriver import ActionChains
 
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
@@ -6,9 +7,33 @@ chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
+
+# browser.get('')
+# test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
+# a=test.get_attribute("text")
+# print(a)
+
 browser.get('')
+# test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
+# test2 = browser.find_element_by_xpath('//*[@id="overlay-1"]/ul/li/a')
+# ActionChains(browser).move_to_element(test).click().perform()
+elements = browser.find_elements_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
+for i in elements:
+    j=i.get_attribute("text")
+    print(j)
+# test3 = browser.find_element_by_css_selector('overlay-1-next > ul > li > a')
+# ActionChains(browser).click(test2).perform()
+# ActionChains(browser).move_to_element(test).click()
+# testx = browser.find_element_by_class_name('v5-hdr-t3')
+# print(test3.text)
 
-test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-a=test.get_attribute("text")
-print(a)
 
+# ActionChains(browser).click(test)
+# print(browser.current_url)
+
+
+
+# test2 = browser.find_element_by_class_name('v5-form-table')
+# for i in test2:
+#     a=i.get_attribute('load')
+#     print(a)
