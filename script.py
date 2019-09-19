@@ -23,12 +23,13 @@ def n1():
     set_of_h = []
     for i in elements:
         j=i.get_attribute("text")
+        k = elements[0].get_attribute("href")
         set_of_h.append(j)
     return set_of_h
 
-n=0
-s=set_of_h[n]
-ActionChains(browser).move)_to_element
+# n=0
+# s=set_of_h[n]
+# ActionChains(browser).click(elements[0])
 
 
     # test3 = browser.find_element_by_css_selector('overlay-1-next > ul > li > a')
