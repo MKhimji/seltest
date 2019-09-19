@@ -18,10 +18,20 @@ browser.get('')
 # test2 = browser.find_element_by_xpath('//*[@id="overlay-1"]/ul/li/a')
 # ActionChains(browser).move_to_element(test).click().perform()
 elements = browser.find_elements_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
-for i in elements:
-    j=i.get_attribute("text")
-    print(j)
-# test3 = browser.find_element_by_css_selector('overlay-1-next > ul > li > a')
+
+def n1():
+    set_of_h = []
+    for i in elements:
+        j=i.get_attribute("text")
+        set_of_h.append(j)
+    return set_of_h
+
+n=0
+s=set_of_h[n]
+ActionChains(browser).move)_to_element
+
+
+    # test3 = browser.find_element_by_css_selector('overlay-1-next > ul > li > a')
 # ActionChains(browser).click(test2).perform()
 # ActionChains(browser).move_to_element(test).click()
 # testx = browser.find_element_by_class_name('v5-hdr-t3')
