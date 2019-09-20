@@ -13,19 +13,29 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 # a=test.get_attribute("text")
 # print(a)
 
-browser.get('')
-# test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-# test2 = browser.find_element_by_xpath('//*[@id="overlay-1"]/ul/li/a')
-# ActionChains(browser).move_to_element(test).click().perform()
-elements = browser.find_elements_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
 
-def n1():
-    set_of_h = []
-    for i in elements:
-        j=i.get_attribute("text")
-        k = elements[0].get_attribute("href")
-        set_of_h.append(j)
-    return set_of_h
+
+browser.get('')
+test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
+
+element = browser.find_element_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
+# test2 = browser.find_element_by_xpath('//*[@id="overlay-1"]/ul/li/a')
+ActionChains(browser).move_to_element(test).click(element).perform()
+# elements = browser.find_elements_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
+
+# elements = browser.find_elements_by_xpath("//a[contains(@load, 'file:/racing/racecard/horse/')]")
+# a=ActionChains(browser).click(elements[0]).perform()
+
+
+# def n1():
+#     set_of_h = []
+#     for i in elements:
+#         j=i.get_attribute("text")
+#         k = elements[0].get_attribute("href")
+#         .click()
+#         set_of_h.append(j)
+#         print(k.current_url)
+#     return set_of_h
 
 # n=0
 # s=set_of_h[n]
