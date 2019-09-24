@@ -15,22 +15,50 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
+
 browser.get('')
 
-test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-a = test.text
-test2 = browser.find_element_by_link_text("a")
-print(test2)
-# ActionChains(browser).move_to_element(test).click(test2).perform()
+# test = browser.find_element_by_css_selector('#overlay-1 > h3 > a')
+
+# test3 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
+# test2 = browser.find_element_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/1024956/mardle')]")
+test4 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm')
+test5 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
+
+test6 = browser.find_element_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
+
+# ActionChains(browser).move_to_element(test4).click(test5).click(test6).perform()
+
+#-----#
+
+actions = ActionChains(browser)
+actions.move_to_element(test4)
+actions.click(test5)
+actions.click(test6)
+actions.perform()
 
 
-test3 = browser.find_element_by_xpath('/html/body/div[1]/div[4]/div/div[2]/div/div/h3')
-print(test3.text)
+# test7 = browser.find_element_by_css_selector('body > div.v5-wrap > div.v5-content > div > div.col2 > div > div > div.v5-list-dtlhdr > ul > li:nth-child(1) > h3')
+
+# test7 = browser.find_element_by_css_selector('body > div.v5-wrap > div.v5-content > div > div.col2 > div > div > div.v5-table-filter > h3')
+
+# test7 = browser.find_element_by_xpath('/html/body/div[1]/div[4]/div/div[2]/div/div/div[1]/ul/li[1]/h3')
+# ActionChains(browser).move_to_element(test7)
+
+# test2 = browser.find_elements_by_class_name("v5-list-dtlhdr")
+# for i in test2:
+#     print(i.text)
+
+
+# -----------------------------------------#
+
+
 # a=test.get_attribute("href")
 # print(a)
-# test2 = browser.find_element_by_xpath('//*[@id="overlay-1"]/ul/li/a')
 # ActionChains(browser).move_to_element(test).click(element).perform()
-# elements = browser.find_elements_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
+
+
+#----------------------------------------#
 
 # elements = browser.find_elements_by_xpath("//a[contains(@load, 'file:/racing/racecard/horse/')]")
 # a=ActionChains(browser).click(elements[0]).perform()
@@ -51,14 +79,8 @@ print(test3.text)
 # ActionChains(browser).click(elements[0])
 
 
-    # test3 = browser.find_element_by_css_selector('overlay-1-next > ul > li > a')
-# ActionChains(browser).click(test2).perform()
-# ActionChains(browser).move_to_element(test).click()
-# testx = browser.find_element_by_class_name('v5-hdr-t3')
-# print(test3.text)
 
 
-# ActionChains(browser).click(test)
 # print(browser.current_url)
 
 
