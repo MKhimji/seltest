@@ -8,7 +8,26 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 
-# browser.get('https://www.skysports.com/racing/racecards/beverley/18-09-2019/908000/westwood-handicap')
+
+
+browser.get('https://www.racingpost.com/racecards/1083/chelmsford-aw/2019-09-28/739082')
+test = browser.find_element_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a')
+
+# test5 = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)')
+actions = ActionChains(browser)
+actions.move_to_element(test)
+window_before = browser.window_handles[0]
+driver.click()
+window_after = browser.window_handles[1]
+browser.switch_to_window(window_after)
+# actions.move_to_element(test5)
+actions.perform()
+print(browser.current_url)
+
+
+
+#works
+
 # test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
 # a=test.get_attribute("text")
 # print(a)
@@ -16,38 +35,30 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
-browser.get('https://www.skysports.com/racing/racecards/lingfield-park/24-09-2019/908843/sky-sports-racing-on-sky-415-handicap')
-
-# test = browser.find_element_by_css_selector('#overlay-1 > h3 > a')
-
-# test3 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-# test2 = browser.find_element_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/1024956/mardle')]")
-test4 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm')
-test5 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-
-test6 = browser.find_element_by_xpath("//a[contains(@href, '/racing/form-profiles/horse/')]")
-
-# ActionChains(browser).move_to_element(test4).click(test5).click(test6).perform()
-
-#-----#
-
-actions = ActionChains(browser)
-actions.move_to_element(test4)
-actions.click(test5)
-actions.click(test6)
-actions.perform()
 
 
-# test7 = browser.find_element_by_css_selector('body > div.v5-wrap > div.v5-content > div > div.col2 > div > div > div.v5-list-dtlhdr > ul > li:nth-child(1) > h3')
+#works
+# test3 = browser.find_element_by_css_selector('#tab-1')
 
-# test7 = browser.find_element_by_css_selector('body > div.v5-wrap > div.v5-content > div > div.col2 > div > div > div.v5-table-filter > h3')
+#doesnt work even tab > table etc
+#doesnt work cant access the first row even inside the table
+#test5 = browser.find_element_by_xpath('//table')
+#test2 = browser.find_element_by_xpath('//table/tbody/tr[1]')
 
-# test7 = browser.find_element_by_xpath('/html/body/div[1]/div[4]/div/div[2]/div/div/div[1]/ul/li[1]/h3')
-# ActionChains(browser).move_to_element(test7)
+#test2 = browser.find_element_by_class_name('v5-form-table')
+#test4 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
 
-# test2 = browser.find_elements_by_class_name("v5-list-dtlhdr")
-# for i in test2:
-#     print(i.text)
+
+
+
+
+
+
+
+
+test2 = browser.find_elements_by_class_name("v5-list-dtlhdr")
+for i in test2:
+     print(i.text)
 
 
 # -----------------------------------------#
