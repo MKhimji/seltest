@@ -1,6 +1,7 @@
 from selenium import webdriver
 from selenium.webdriver import ActionChains
 
+from selenium.webdriver.common.keys import Keys
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
@@ -10,19 +11,30 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
-browser.get('/racecards/1083/chelmsford-aw/2019-09-28/739082')
-test = browser.find_element_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a')
+browser.get('/racecards/5/bath/2019-09-30/738857')
 
-# test5 = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)')
-actions = ActionChains(browser)
-actions.move_to_element(test)
 window_before = browser.window_handles[0]
-driver.click()
+print(window_before)
+test = browser.find_element_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a').send_keys(Keys.ENTER)
+
+
 window_after = browser.window_handles[1]
 browser.switch_to_window(window_after)
-# actions.move_to_element(test5)
-actions.perform()
+
+print(window_after)
 print(browser.current_url)
+# for i in elements:
+#     print(elements)
+# test5 = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)')
+# actions = ActionChains(browser)
+# actions.move_to_element(test)
+# window_before = browser.window_handles[0]
+# actions.click()
+# window_after = browser.window_handles[1]
+# browser.switch_to_window(window_after)
+# # actions.move_to_element(test5)
+# actions.perform()
+# print(browser.current_url)
 
 
 
