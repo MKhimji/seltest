@@ -11,7 +11,7 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
-browser.get('https://www.racingpost.com/racecards/5/bath/2019-09-30/738857')
+browser.get('https://www.racingpost.com/racecards/513/wolverhampton-aw/2019-09-30/739084')
 
 window_before = browser.window_handles[0]
 print(window_before)
@@ -23,21 +23,17 @@ browser.switch_to_window(window_after)
 
 print(window_after)
 print(browser.current_url)
-# for i in elements:
-#     print(elements)
-# test5 = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)')
-# actions = ActionChains(browser)
-# actions.move_to_element(test)
-# window_before = browser.window_handles[0]
-# actions.click()
-# window_after = browser.window_handles[1]
-# browser.switch_to_window(window_after)
-# # actions.move_to_element(test5)
-# actions.perform()
-# print(browser.current_url)
 
+# test = browser.find_element_by_xpath('/html/body/main/div/section[2]/section[2]/div[2]/table/thead/tr/th[1]').send_keys(Keys.ENTER)
 
+window_before_2 = browser.window_handles[1]
+print(window_before_2)
+test = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)').send_keys(Keys.ENTER)
+window_after_2 = browser.window_handles[2]
+browser.switch_to_window(window_after_2)
 
+print(window_after_2)
+print(browser.current_url)
 #works
 
 # test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
@@ -56,14 +52,6 @@ print(browser.current_url)
 #doesnt work cant access the first row even inside the table
 #test5 = browser.find_element_by_xpath('//table')
 #test2 = browser.find_element_by_xpath('//table/tbody/tr[1]')
-
-#test2 = browser.find_element_by_class_name('v5-form-table')
-#test4 = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-
-
-
-
-
 
 
 
@@ -104,7 +92,6 @@ for i in test2:
 
 
 
-# print(browser.current_url)
 
 
 
