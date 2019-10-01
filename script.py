@@ -18,18 +18,20 @@ browser.get('/racecards/1079/kempton-aw/2019-10-01/739097')
 # test is not specific enough its just going to find any of the runners.
 # cant i say "go to rp home, find all element(s) by css_selector as below
 #
-# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a')
+# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a > RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')
+
+elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+# name_col = browser.find_elements_by_class_name('RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')
 
 
-name_col = browser.find_elements_by_class_name('RC-runnerRowjs-RC-runnerRowjs-PC-runnerRow')
-
+# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1)')
 # name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(2) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper')
 
 # name_col = browser.find_elements_by_class_name('RC-runnerMainWrapper')
 
-for i in name_col:
-    a= i.get_attribute("data-ugc-runnerid")
-    print(a)
+for i in elements:
+    x=i.get_attribute("text")
+    print(x)
 
 
 
