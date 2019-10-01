@@ -11,68 +11,59 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
-browser.get('/racecards/513/wolverhampton-aw/2019-09-30/739084')
 
-window_before = browser.window_handles[0]
-print(window_before)
-test = browser.find_element_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a').send_keys(Keys.ENTER)
+browser.get('/racecards/1079/kempton-aw/2019-10-01/739097')
+# window_before = browser.window_handles[0]
+# print(window_before)
+# test is not specific enough its just going to find any of the runners.
+# cant i say "go to rp home, find all element(s) by css_selector as below
+#
+# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a')
 
 
-window_after = browser.window_handles[1]
-browser.switch_to_window(window_after)
+name_col = browser.find_elements_by_class_name('RC-runnerRowjs-RC-runnerRowjs-PC-runnerRow')
 
-print(window_after)
-print(browser.current_url)
+# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(2) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper')
 
-# test = browser.find_element_by_xpath('/html/body/main/div/section[2]/section[2]/div[2]/table/thead/tr/th[1]').send_keys(Keys.ENTER)
+# name_col = browser.find_elements_by_class_name('RC-runnerMainWrapper')
 
-window_before_2 = browser.window_handles[1]
-print(window_before_2)
-test = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)').send_keys(Keys.ENTER)
-window_after_2 = browser.window_handles[2]
-browser.switch_to_window(window_after_2)
-
-print(window_after_2)
-print(browser.current_url)
-#works
-
-# test = browser.find_element_by_css_selector('#row-1 > td.tbl-td-nm > strong > a')
-# a=test.get_attribute("text")
-# print(a)
+for i in name_col:
+    a= i.get_attribute("data-ugc-runnerid")
+    print(a)
 
 
 
+# window_after = browser.window_handles[1]
+# browser.switch_to_window(window_after)
+
+# print(window_after)
+# print(browser.current_url)
 
 
+# window_before_2 = browser.window_handles[1]
+# print(window_before_2)
+# test = browser.find_element_by_css_selector('body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(1) > div > a:nth-child(2)').send_keys(Keys.ENTER)
+# window_after_2 = browser.window_handles[2]
+# browser.switch_to_window(window_after_2)
 
-#works
-# test3 = browser.find_element_by_css_selector('#tab-1')
-
-#doesnt work even tab > table etc
-#doesnt work cant access the first row even inside the table
-#test5 = browser.find_element_by_xpath('//table')
-#test2 = browser.find_element_by_xpath('//table/tbody/tr[1]')
+# print(window_after_2)
+# print(browser.current_url)
 
 
 
 
-test2 = browser.find_elements_by_class_name("v5-list-dtlhdr")
-for i in test2:
-     print(i.text)
 
 
-# -----------------------------------------#
 
 
-# a=test.get_attribute("href")
-# print(a)
-# ActionChains(browser).move_to_element(test).click(element).perform()
 
 
-#----------------------------------------#
 
-# elements = browser.find_elements_by_xpath("//a[contains(@load, 'file:/racing/racecard/horse/')]")
-# a=ActionChains(browser).click(elements[0]).perform()
+
+
+
+
+
 
 
 # def n1():
