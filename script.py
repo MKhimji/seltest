@@ -17,21 +17,26 @@ browser.get('/racecards/1079/kempton-aw/2019-10-01/739097')
 # print(window_before)
 # test is not specific enough its just going to find any of the runners.
 # cant i say "go to rp home, find all element(s) by css_selector as below
-#
-# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper > a > RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')
+# runners = []
+# elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+# for el in elements:
+#     y=el.get_attribute("text")
+#     runners.append(y)
+# print(runners)
 
-elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
-# name_col = browser.find_elements_by_class_name('RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')
 
+results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
+results_list=[]
+for res in results:
+    x=res.get_attribute("href")
+    results_list.append(x)
+    results_set=set(results_list)
+    print(results_set)
+# elements[0].send_keys(Keys.ENTER)
 
-# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(1)')
-# name_col = browser.find_elements_by_css_selector('body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-runnerRowWrapper.js-RC-runnerRowWrapper > div:nth-child(2) > div.RC-runnerCardWrapper > div.RC-runnerRowHorseWrapper > div.RC-runnerMainWrapper')
+# for i in elements:
+#     i.send_keys(Keys.COMMAND + 't')
 
-# name_col = browser.find_elements_by_class_name('RC-runnerMainWrapper')
-
-for i in elements:
-    x=i.get_attribute("text")
-    print(x)
 
 
 
