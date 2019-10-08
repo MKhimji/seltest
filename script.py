@@ -12,26 +12,36 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 
 
 
-browser.get('/racecards/1079/kempton-aw/2019-10-01/739097')
-# window_before = browser.window_handles[0]
-# print(window_before)
-# test is not specific enough its just going to find any of the runners.
+browser.get('/racecards/1353/newcastle-aw/2019-10-09/740104')
+window_before = browser.window_handles[0]
+print(window_before)
+#test  is not specific enough its just going to find any of the runners.
 # cant i say "go to rp home, find all element(s) by css_selector as below
-# runners = []
-# elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+runners = []
+elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+
+# for el in elements:
+#     el.send_keys(Keys.COMMAND + 't')
+for el in elements:
+    x=el.get_attribute("href")
+    print(x)
+
+
+# browser.execute_script("window.open('" + second_page +"');")
+
 # for el in elements:
 #     y=el.get_attribute("text")
 #     runners.append(y)
 # print(runners)
 
 
-results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
-results_list=[]
-for res in results:
-    x=res.get_attribute("href")
-    results_list.append(x)
-    results_set=set(results_list)
-    print(results_set)
+# results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
+# results_list=[]
+# for res in results:
+#     x=res.get_attribute("href")
+#     results_list.append(x)
+#     results_set=set(results_list)
+#     print(results_set)
 # elements[0].send_keys(Keys.ENTER)
 
 # for i in elements:
@@ -40,8 +50,8 @@ for res in results:
 
 
 
-# window_after = browser.window_handles[1]
-# browser.switch_to_window(window_after)
+window_after = browser.window_handles[1]
+browser.switch_to_window(window_after)
 
 # print(window_after)
 # print(browser.current_url)
