@@ -1,7 +1,7 @@
 from selenium import webdriver
 from selenium.webdriver import ActionChains
-
 from selenium.webdriver.common.keys import Keys
+
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
@@ -9,24 +9,28 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 
-
 browser.get('/racecards/1353/newcastle-aw/2019-10-09/740104')
+
 window_before = browser.window_handles[0]
 print(window_before)
-runners = []
+
 elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+runners = []
 
 def find_profile_hrefs():
     for el in elements:
         x=el.get_attribute("href")
         runners.append(x)
     return runners
-
-for runner in runners:
+browser.get(runners[0])=browser.window_handles[1]
+# window_after=browser.window_handles[1]
+# browser.switch_to_window(window_after)
+for runner in runners[1:]:
     browser.execute_script('window.open("{}", "_blank");'.format(runner))
+
+browser.switch_to_window(browser.window_handles[1])
+
 print(browser.current_url)
-
-
 
 
 # results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
@@ -95,7 +99,3 @@ print(browser.current_url)
 
 
 
-# test2 = browser.find_element_by_class_name('v5-form-table')
-# for i in test2:
-#     a=i.get_attribute('load')
-#     print(a)
