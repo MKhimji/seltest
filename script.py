@@ -22,11 +22,11 @@ elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName u
 
 # for el in elements:
 #     el.send_keys(Keys.COMMAND + 't')
-for el in elements:
-    x=el.get_attribute("href")
-    print(x)
-
-
+def test():
+    for el in elements:
+        x=el.get_attribute("href")
+        runners.append(x)
+    return runners
 # browser.execute_script("window.open('" + second_page +"');")
 
 # for el in elements:
@@ -50,8 +50,8 @@ for el in elements:
 
 
 
-window_after = browser.window_handles[1]
-browser.switch_to_window(window_after)
+# window_after = browser.window_handles[1]
+# browser.switch_to_window(window_after)
 
 # print(window_after)
 # print(browser.current_url)
