@@ -1,1 +1,1 @@
-looks like i dont need to navigate to a certain page i can just get intertwining results from the homepagE
+problem : print correctly returned the list of runners, but when i tried to append them to a list it kept returning many lists. the solution was to introduce a function into the script and return the list instead of printing it. 
