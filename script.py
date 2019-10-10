@@ -9,7 +9,7 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 
-browser.get('/racecards/1353/newcastle-aw/2019-10-09/740104')
+browser.get('/racecards/394/southwell-aw/2019-10-10/740126')
 
 window_before = browser.window_handles[0]
 print(window_before)
@@ -22,15 +22,15 @@ def find_profile_hrefs():
         x=el.get_attribute("href")
         runners.append(x)
     return runners
-browser.get(runners[0])=browser.window_handles[1]
-# window_after=browser.window_handles[1]
-# browser.switch_to_window(window_after)
-for runner in runners[1:]:
+
+#i am not clicking on a link anymore but opening mutiple windows at once
+
+for runner in runners:
     browser.execute_script('window.open("{}", "_blank");'.format(runner))
 
-browser.switch_to_window(browser.window_handles[1])
+browser.switch_to.window(browser.window_handles[1])
 
-print(browser.current_url)
+print(browser.window_handles)
 
 
 # results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
