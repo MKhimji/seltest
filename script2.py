@@ -25,12 +25,11 @@ def find_profile_hrefs():
 
 a = len(runners)
 
-for runner in runners:
-    runner.send_keys(Keys.CONTROL + "t")
-# window_after=browser.window_handles[1]
-# browser.switch_to_window(window_after)
+for el in elements:
+    el.send_keys(Keys.CONTROL + "t")
+window_after=browser.window_handles[1]
+browser.switch_to.window(window_after)
 
-browser.switch_to.window(browser.window_handles[1])
 
 print(browser.current_url)
 

@@ -21,16 +21,17 @@ def find_profile_hrefs():
     for el in elements:
         x=el.get_attribute("href")
         runners.append(x)
-    return runners
-
+    yield runners
+    browser.execute_script("window.open()")
+    browser.switch_to.window(browser.window_handles[1])
+    browser.get(runners[0])
+    print(browser.window_handles)
 #i am not clicking on a link anymore but opening mutiple windows at once
 
-for runner in runners:
-    browser.execute_script('window.open("{}", "_blank");'.format(runner))
-
-browser.switch_to.window(browser.window_handles[1])
-
-print(browser.window_handles)
+# for runner in runners:
+#     browser.execute_script('window.open("{}", "_blank");'.format(runner))
+# for handle in browser.window_handles:
+#     browser.switch_to.window(browser.window_handles[1])
 
 
 # results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
