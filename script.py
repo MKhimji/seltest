@@ -22,9 +22,13 @@ def find_profile_hrefs():
         x=el.get_attribute("href")
         runners.append(x)
         browser.execute_script("window.open()")
-
-    browser.switch_to.window(browser.window_handles[1])
-    browser.get(runners[0])
+    a=len(runners)
+    i=1
+    n=0
+    while i <= len(runners):
+        browser.switch_to.window(browser.window_handles[1])
+        browser.get(runners[0])
+        results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
     print(browser.window_handles)
 #i am not clicking on a link anymore but opening mutiple windows at once
 
