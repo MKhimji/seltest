@@ -21,8 +21,8 @@ def find_profile_hrefs():
     for el in elements:
         x=el.get_attribute("href")
         runners.append(x)
-    yield runners
-    browser.execute_script("window.open()")
+        browser.execute_script("window.open()")
+
     browser.switch_to.window(browser.window_handles[1])
     browser.get(runners[0])
     print(browser.window_handles)
