@@ -9,7 +9,7 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 
-browser.get('/racecards/107/york/2019-10-12/739869')
+browser.get('/racecards/21/goodwood/2019-10-13/739875')
 
 window_before = browser.window_handles[0]
 print(window_before)
@@ -22,11 +22,12 @@ def find_profile_hrefs():
         x=el.get_attribute("href")
         runners.append(x)
         browser.execute_script("window.open()")
-    a=len(runners)
+    no_of_runners=len(runners)
+    print("No of runners:", no_of_runners)
     i=1
     n=0
     results_list=[]
-    while i <= a:
+    while i <= no_of_runners:
         browser.switch_to.window(browser.window_handles[i])
         browser.get(runners[n])
         results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
@@ -39,7 +40,7 @@ def find_profile_hrefs():
 
         i+=1
         n+=1
-        return len(a_set)
+        yield a_set
 
 
 
