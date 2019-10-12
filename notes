@@ -1,1 +1,7 @@
+# To identify URL's (which correspond to results) which coincide between different runners,
+# i.e. find which events any two participants may have been a part of 
+
+
+
+
 problem : print correctly returned the list of runners, but when i tried to append them to a list it kept returning many lists. the solution was to introduce a function into the script and return the list instead of printing it. 
