@@ -35,14 +35,14 @@ def find_profile_hrefs():
         for res in results:
             x=res.get_attribute("href")
             results_list.append(x)
-            a = [j for j in results_list if not "fullReplay-profiles" in j]
-            a_set = set(a)
+        a = [j for j in results_list if not "fullReplay-profiles" in j]
+        a_set = set(a)
 
         i+=1
         n+=1
         yield a_set
-
-
+        if n > 12:
+            print("lol")
 
 
 
