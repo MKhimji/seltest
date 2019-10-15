@@ -9,7 +9,7 @@ chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
 
-browser.get('/racecards/21/goodwood/2019-10-13/739875')
+browser.get('/racecards/394/southwell-aw/2019-10-16/740167')
 
 window_before = browser.window_handles[0]
 print(window_before)
@@ -37,6 +37,11 @@ def find_profile_hrefs():
             results_list.append(x)
         a = [j for j in results_list if not "fullReplay-profiles" in j]
         a_set = set(a)
+	uniq = []
+	for x in a:
+    		if x not in a_set:
+        		uniq.append(x)
+        		a_set.add(x)
 
         i+=1
         n+=1
