@@ -36,47 +36,16 @@ def find_profile_hrefs():
         for res in results:
             x=res.get_attribute("href")
             results_list.append(x)
-        # a = [j for j in results_list if not "fullReplay-profiles" in j]
-        # d = Counter(a)
-        # gres = [k for k,v in d.items() if v > 1]
-
-        # need to convert list : a, to a set : a_set because
-        # results variable above gets urls with /results/ and their are
-        # 2 links for each result and some more so to get the distinct
-        # ones we convert the list to a set.But then the problem becomes that after
-        # incrementing i, n, the operation of converting the list to a set
-        # means that the hrefs of the results of two different runners are excluded since
-        # a set operation removes any duplicates
-        # a_set = set(a)
-
-
-
-        # uniq = []
-
-        # for q in a:
-        #          if q not in uniq:
-        #             uniq.append(q)
-
         i+=1
         n+=1
-
+# There are 2 links to the same result page on each runners profile, so we
+# want to create a list from a of all links which have a count of greater
+# than 2 since if there are 3 links to the same result it means that 2 runners
+# have participated in the same race
     a = [j for j in results_list if not "fullReplay-profiles" in j]
     b = set([im for im in a if a.count(im) > 2])
     return b
-    # d = Counter(a)
-    # gres = [k for k,v in d.items() if v > 1]
-    # return gres
 
-# lst = [4,3,2,4,5,6,4,7,6,8]
-# d =  Counter(lst)  # -> Counter({4: 3, 6: 2, 3: 1, 2: 1, 5: 1, 7: 1, 8: 1})
-# res = [k for k, v in d.items() if v > 1]
-# print(res)
-# [4, 6]
-def list_duplicates(seq):
-    seen = set()
-    seen_add = seen.add
-    seen_twice = set(k for k in seq if k in seen or seen_add(k))
-    return list(seen_twice)
 
 
 
