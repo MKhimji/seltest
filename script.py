@@ -36,18 +36,24 @@ def find_profile_hrefs():
             x=res.get_attribute("href")
             results_list.append(x)
         a = [j for j in results_list if not "fullReplay-profiles" in j]
-        a_set = set(a)
-	uniq = []
-	for x in a:
-    		if x not in a_set:
-        		uniq.append(x)
-        		a_set.add(x)
+        # need to convert list : a, to a set : a_set because
+        # results variable above gets urls with /results/ and their are
+        # 2 links for each result and some more so to get the distinct
+        # ones we convert the list to a set.But then the problem becomes that after
+        # incrementing i, n, the operation of converting the list to a set
+        # means that the hrefs of the results of two different runners are excluded since
+        # a set operation removes any duplicates
+        # a_set = set(a)
+        uniq = []
+
+        for q in a:
+                 if q not in uniq:
+                    uniq.append(q)
 
         i+=1
         n+=1
-        yield a_set
-        if n > 12:
-            print("lol")
+    return uniq
+
 
 
 
