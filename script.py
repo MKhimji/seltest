@@ -2,53 +2,62 @@ from selenium import webdriver
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
 from collections import Counter
-import json
+
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
+browser.get('https://www.racingpost.com')
 
-browser.get('https://www.racingpost.com/racecards/7/brighton/2019-10-17/739929')
 
-window_before = browser.window_handles[0]
 
-elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
-runners_profile_hrefs = []
-def find_profile_hrefs():
-    for el in elements:
-        profile=el.get_attribute("href")
-        runners_profile_hrefs.append(profile)
-        browser.execute_script("window.open()")
-    no_of_runners=len(runners_profile_hrefs)
-    print("No of runners:", no_of_runners)
-    i=1
-    n=0
-    # Append to results_list the results from each profile
-    results_list=[]
-    while i <= no_of_runners:
-        browser.switch_to.window(browser.window_handles[i])
-        browser.get(runners_profile_hrefs[n])
-        results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
+racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
+some_list = []
+for racecard in racecards:
+    x=racecard.get_attribute("href")
+    some_list.append(x)
+    new_list = [j for j in some_list if len(j) > 50]
+    print(new_list)
 
-        for res in results:
-            result_href=res.get_attribute("href")
-            results_list.append(result_href)
-        i+=1
-        n+=1
-    results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+# window_before = browser.window_handles[0]
 
-    # 2 links to same result on each runner profile
-    # Need create a list from results_list_without_string of all
-    # links which have a count of greater than
-    # than 2 since if there are 3 links to the same result i
-    # it means that 2 runners have participated in the same race
-    b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
-    f= open("results.txt","w+")
-    for duplicate in b:
-        f.write(duplicate + '\n')
-    return b
+# elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
+# runners_profile_hrefs = []
+# def find_profile_hrefs():
+#     for el in elements:
+#         profile=el.get_attribute("href")
+#         runners_profile_hrefs.append(profile)
+#         browser.execute_script("window.open()")
+#     no_of_runners=len(runners_profile_hrefs)
+#     print("No of runners:", no_of_runners)
+#     i=1
+#     n=0
+#     # Append to results_list the results from each profile
+#     results_list=[]
+#     while i <= no_of_runners:
+#         browser.switch_to.window(browser.window_handles[i])
+#         browser.get(runners_profile_hrefs[n])
+#         results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
+
+#         for res in results:
+#             result_href=res.get_attribute("href")
+#             results_list.append(result_href)
+#         i+=1
+#         n+=1
+#     results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+
+#     # 2 links to same result on each runner profile
+#     # Need create a list from results_list_without_string of all
+#     # links which have a count of greater than
+#     # than 2 since if there are 3 links to the same result
+#     # it means that 2 runners have participated in the same race
+#     b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
+#     f= open("results.txt","w+")
+#     for duplicate in b:
+#         f.write(duplicate + '\n')
+#     return b
 
 
 
