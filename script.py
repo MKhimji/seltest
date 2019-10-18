@@ -10,28 +10,55 @@ chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
+# browser.get('https://www.racingpost.com/racecards/513/wolverhampton-aw/2019-10-18/742635')
 browser = webdriver.Chrome(chrome_options=chrome_options)
 url = 'http://www.racingpost.com'
 browser.get(url)
-# browser.get('https://www.racingpost.com/racecards/513/wolverhampton-aw/2019-10-18/742635')
-# def is_date(string, fuzzy=False):
-#     try:
-#         parse(string, fuzzy=fuzzy)
-#         return True
-#     except ValueError:
-#         return False
+window_before = browser.window_handles[0]
 def racecards_list():
-# Append to href_list the list of hrefs of all the racecards for the day
+    # Append to href_list the list of hrefs of all racecards
     racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
     href_list = []
-
+    # find '/racecards/2019-10-18/some 6-9 digit number'
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
           if match:
             href_list.append(href)
-    return href_list
+    for hr in href_list:
+          browser.execute_script("window.open()")
+    no_of_racecards=len(href_list)
+    print("No of racecards:", no_of_racecards)
+    i=1
+    n=0
+    while i <= no_of_racecards:
+        browser.switch_to.window(browser.window_handles[i])
+        browser.get(href_list[n])
+        elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
 
+        runners_profile_hrefs = []
+        for el in elements:
+            profile=el.get_attribute("href")
+            runners_profile_hrefs.append(profile)
+            browser.execute_script("window.open()")
+
+    no_of_runners=len(runners_profile_hrefs)
+    print("No of runners:", no_of_runners)
+    c=1
+    d=0
+    # Append to results_list the results from each profile
+    results_list=[]
+        while c <= no_of_runners:
+	      browser.switch_to.window(browser.window_handles[no_of_racecards + 1])
+	      browser.get(runners_profile_hrefs[d])
+	      results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
+
+	      for res in results:
+                   result_href=res.get_attribute("href")
+		   results_list.append(result_href)
+	       c+=1
+	       d+=1
+	results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
 # browser.get('https://www.racingpost.com/racecards/513/wolverhampton-aw/2019-10-18/742635')
 # window_before = browser.window_handles[0]
 
