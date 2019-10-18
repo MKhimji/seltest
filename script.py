@@ -2,25 +2,37 @@ from selenium import webdriver
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
 from collections import Counter
-
+from dateutil.parser import parse
+from urllib.parse import urlparse, urlsplit
+import re
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
 browser = webdriver.Chrome(chrome_options=chrome_options)
-browser.get('')
+url = ''
+browser.get(url)
+# browser.get('/racecards/513/wolverhampton-aw/2019-10-18/742635')
+# def is_date(string, fuzzy=False):
+#     try:
+#         parse(string, fuzzy=fuzzy)
+#         return True
+#     except ValueError:
+#         return False
+def racecards_list():
+# Append to href_list the list of hrefs of all the racecards for the day
+    racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
+    href_list = []
 
+    for racecard in racecards:
+          href = racecard.get_attribute("href")
+          match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
+          if match:
+            href_list.append(href)
+    return href_list
 
-
-racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
-some_list = []
-for racecard in racecards:
-    x=racecard.get_attribute("href")
-    some_list.append(x)
-    new_list = [j for j in some_list if len(j) > 50]
-    print(new_list)
-
+# browser.get('/racecards/513/wolverhampton-aw/2019-10-18/742635')
 # window_before = browser.window_handles[0]
 
 # elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
