@@ -32,7 +32,6 @@ def racecards_list():
     print("No of racecards:", no_of_racecards)
     i=1
     n=0
-    k=2
     while i <= no_of_racecards:
         browser.execute_script("window.open()")
         browser.switch_to.window(browser.window_handles[i])
@@ -44,11 +43,13 @@ def racecards_list():
             profile=el.get_attribute("href")
             runners_profile_hrefs.append(profile)
             browser.execute_script("window.open()")
-            no_of_runners=len(runners_profile_hrefs)
-
+        no_of_runners=len(runners_profile_hrefs)
+        print("No of runners:", no_of_runners)
+        k=2
+        c=0
         while k <= no_of_runners:
             browser.switch_to.window(browser.window_handles[k])
-            browser.get(runners_profile_hrefs[n])
+            browser.get(runners_profile_hrefs[c])
             print("No of runners:", no_of_runners)
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
             # Append to results_list the results from each profile
@@ -58,7 +59,8 @@ def racecards_list():
                 results_list.append(result_href)
 
             k+=1
-        i+=1
+            c+=1
+        i+=no_of_runners
         n+=1
     results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
     return results_list_without_string
