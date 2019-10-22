@@ -35,7 +35,6 @@ def racecards_list():
     i=1
     n=0
     while i <= no_of_racecards:
-        browser.execute_script("window.open()")
         browser.switch_to.window(browser.window_handles[i])
         browser.get(href_list[n])
         elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
@@ -58,12 +57,12 @@ def racecards_list():
             for res in results:
                 result_href=res.get_attribute("href")
                 results_list.append(result_href)
-
+            browser.
             k+=1
             c+=1
             p+=1
         print("No of runners:", no_of_runners)
-        i+=1
+        i+=no_of_runners
         n+=1
         results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
     return results_list_without_string
