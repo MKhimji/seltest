@@ -22,10 +22,12 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('pontefract', href)
-          match3 = re.search('plumpton', href)
-          match4 = re.match('/results', href)
-          if match and not match2 and not match3 and not match4:
+          match2 = re.search('exeter', href)
+          match3 = re.search('kempton-aw', href)
+          match4 = re.search('curragh', href)
+          match5 = re.match('/results', href)
+          match6 = re.search('deauville', href)
+          if match and not match2 and not match3 and not match4 and not match5 and not match6:
             href_list.append(href)
     #if no of racecards is e.g 42 then we are at window.handles[43]
     no_of_racecards=len(href_list)
@@ -42,15 +44,14 @@ def racecards_list():
         for el in elements:
             profile=el.get_attribute("href")
             runners_profile_hrefs.append(profile)
-            browser.execute_script("window.open()")
         no_of_runners=len(runners_profile_hrefs)
-        print("No of runners:", no_of_runners)
         k=2
         c=0
-        while k <= no_of_runners:
+        p=1
+        while p <= no_of_runners:
+            browser.execute_script("window.open()")
             browser.switch_to.window(browser.window_handles[k])
             browser.get(runners_profile_hrefs[c])
-            print("No of runners:", no_of_runners)
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
             # Append to results_list the results from each profile
             results_list=[]
@@ -60,9 +61,11 @@ def racecards_list():
 
             k+=1
             c+=1
-        i+=no_of_runners
+            p+=1
+        print("No of runners:", no_of_runners)
+        i+=1
         n+=1
-    results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+        results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
     return results_list_without_string
 # browser.get('/racecards/513/wolverhampton-aw/2019-10-18/742635')
 # window_before = browser.window_handles[0]
