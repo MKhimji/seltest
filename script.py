@@ -9,12 +9,10 @@ chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
 chrome_options.add_argument('--disable-dev-shm-usage')
 
-# browser.get('/racecards/513/wolverhampton-aw/2019-10-18/742635')
 browser = webdriver.Chrome(chrome_options=chrome_options)
 url = ''
 browser.get(url)
 window_before = browser.window_handles[0]
-print("You are on window : " , window_before)
 def racecards_list():
     # Append to href_list the list of hrefs of all racecards
     racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
@@ -23,21 +21,19 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('pontefract', href)
-          match3 = re.search('plumpton', href)
-          if match and not match2 and not match3:
+          match2 = re.search('exeter', href)
+          match3 = re.search('deauville', href)
+          match4 = re.search('kempton-aw', href)
+          match5 = re.search('curragh', href)
+          match6 = re.match('/results', href)
+          if match and not match2 and not match3 and not match4 and not match5 and not match6:
             href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
-    total_windows = len(browser.window_handles)
-    current_window = browser.current_window_handle
-    print("You are on window : " , current_window)
     #if no of racecards is e.g 42 then we are at window.handles[43]
     no_of_racecards=len(href_list)
     print("No of racecards:", no_of_racecards)
     i=1
-
-    print("After opening the", i, 'th', 'racecard there are:' , total_windows, "windows")
     n=0
     while i <= no_of_racecards:
         browser.switch_to.window(browser.window_handles[i])
@@ -48,21 +44,19 @@ def racecards_list():
         for el in elements:
             profile=el.get_attribute("href")
             runners_profile_hrefs.append(profile)
-        new_total_windows = len(browser.window_handles)
         no_of_runners=len(runners_profile_hrefs)
-        print("No of runners:", no_of_runners)
 
 
         # Append to results_list the results from each profile
         results_list=[]
+
         c=1
-        d=1
         e=0
         while c <= no_of_runners:
             browser.execute_script("window.open()")
-            browser.switch_to.window(browser.window_handles[no_of_racecards + d])
-            new_current_window = browser.current_window_handle
-            print("You are on window : " , current_window)
+            no_of_windows = len(browser.window_handles)
+            print(no_of_windows)
+            browser.switch_to.window(browser.window_handles[no_of_windows-1])
             browser.get(runners_profile_hrefs[e])
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
 
@@ -70,12 +64,10 @@ def racecards_list():
                 result_href=res.get_attribute("href")
                 results_list.append(result_href)
 
-            i+=1
-            n+=1
             c+=1
-            d+=1
             e+=1
-
+        i+=1
+        n+=1
 
     results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
     return results_list_without_string
