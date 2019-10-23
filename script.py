@@ -4,12 +4,12 @@ from selenium.webdriver.common.keys import Keys
 from collections import Counter
 from urllib.parse import urlparse, urlsplit
 import re
-chrome_options = webdriver.ChromeOptions()
-chrome_options.add_argument('--headless')
-chrome_options.add_argument('--no-sandbox')
-chrome_options.add_argument('--disable-dev-shm-usage')
+#chrome_options = webdriver.ChromeOptions()
+#chrome_options.add_argument('--headless')
+#chrome_options.add_argument('--no-sandbox')
+#chrome_options.add_argument('--disable-dev-shm-usage')
 
-browser = webdriver.Chrome(chrome_options=chrome_options)
+browser = webdriver.Firefox()
 url = ''
 browser.get(url)
 window_before = browser.window_handles[0]
@@ -21,12 +21,16 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('exeter', href)
+          match2 = re.search('wolverhampton-aw', href)
           match3 = re.search('deauville', href)
-          match4 = re.search('kempton-aw', href)
-          match5 = re.search('curragh', href)
-          match6 = re.match('/results', href)
-          if match and not match2 and not match3 and not match4 and not match5 and not match6:
+          match4 = re.search('fontwell', href)
+          match5 = re.search('newmarket', href)
+          match6 = re.search('geelong', href)
+          match7 = re.search('happy-valley', href)
+          match8 = re.search('navan', href)
+          match9 = re.search('worcester', href)
+         #match10 = re.match('/results/', href)
+          if match and not match2 and not match3 and not match4 and not match5 and not match6 and not match7 and not match8 and not match9:
             href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
@@ -59,10 +63,11 @@ def racecards_list():
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
             browser.get(runners_profile_hrefs[e])
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
-
             for res in results:
                 result_href=res.get_attribute("href")
-                results_list.append(result_href)
+                match10 = re.match('/results/', result_href)
+                if not match10:
+                    results_list.append(result_href)
 
             c+=1
             e+=1
