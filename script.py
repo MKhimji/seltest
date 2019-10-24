@@ -1,16 +1,8 @@
-from selenium import webdriver
-from selenium.webdriver import ActionChains
-from selenium.webdriver.common.keys import Keys
-from collections import Counter
-from urllib.parse import urlparse, urlsplit
 import re
-#chrome_options = webdriver.ChromeOptions()
-#chrome_options.add_argument('--headless')
-#chrome_options.add_argument('--no-sandbox')
-#chrome_options.add_argument('--disable-dev-shm-usage')
+from selenium import webdriver
 
 browser = webdriver.Firefox()
-url = 'http://www.racingpost.com'
+url = 'https://www.racingpost.com'
 browser.get(url)
 window_before = browser.window_handles[0]
 def racecards_list():
@@ -21,22 +13,19 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('wolverhampton-aw', href)
-          match3 = re.search('deauville', href)
-          match4 = re.search('fontwell', href)
-          match5 = re.search('newmarket', href)
-          match6 = re.search('geelong', href)
-          match7 = re.search('happy-valley', href)
-          match8 = re.search('navan', href)
-          match9 = re.search('worcester', href)
-         #match10 = re.match('https://www.racingpost.com/results/', href)
-          if match and not match2 and not match3 and not match4 and not match5 and not match6 and not match7 and not match8 and not match9:
+          match2 = re.search('thurles', href)
+          match3 = re.search('meydan', href)
+          match4 = re.search('chelmsford', href)
+          match5 = re.search('ludlow', href)
+          match6 = re.search('southwell', href)
+          if match and not match2 and not match3 and not match4 and not match5 and not match6:
             href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
-    #if no of racecards is e.g 42 then we are at window.handles[43]
     no_of_racecards=len(href_list)
+    total_racecard_windows=len(browser.window_handles)
     print("No of racecards:", no_of_racecards)
+    print("No of windows:", total_racecard_windows)
     i=1
     n=0
     while i <= no_of_racecards:
@@ -59,16 +48,16 @@ def racecards_list():
         while c <= no_of_runners:
             browser.execute_script("window.open()")
             no_of_windows = len(browser.window_handles)
-            print(no_of_windows)
+            print("No of windows:", no_of_windows)
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
             browser.get(runners_profile_hrefs[e])
+
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
             for res in results:
                 result_href=res.get_attribute("href")
-                match10 = re.match('https://www.racingpost.com/results/', result_href)
-                if not match10:
-                    results_list.append(result_href)
-
+                # match10 = re.match('https://www.racingpost.com/results/', result_href)
+                # if not match10:
+                results_list.append(result_href)
             c+=1
             e+=1
         i+=1
