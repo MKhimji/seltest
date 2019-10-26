@@ -2035,3 +2035,5 @@ JavaScript warning: https://d9.flashtalking.com/d9core, line 1: Error: WebGL war
 (firefox:19267): GLib-GObject-CRITICAL **: g_object_ref: assertion 'object->ref_count > 0' failed
 
 (firefox:19267): GLib-GObject-CRITICAL **: g_object_unref: assertion 'object->ref_count > 0' failed
+1572111743551	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-foreground" "-no-remote" "-profile" "/tmp/rust_mozprofilend8chq"
+Error: no DISPLAY environment variable specified
