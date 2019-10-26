@@ -1,7 +1,12 @@
 import re
 from selenium import webdriver
+from selenium.webdriver.common.keys import Keys
+chrome_options = webdriver.ChromeOptions()
+chrome_options.add_argument('--headless')
+chrome_options.add_argument('--no-sandbox')
+chrome_options.add_argument('--disable-dev-shm-usage')
 
-browser = webdriver.Firefox()
+browser = webdriver.Chrome(chrome_options=chrome_options)
 url = ''
 browser.get(url)
 window_before = browser.window_handles[0]
@@ -13,13 +18,13 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('thurles', href)
-          match3 = re.search('meydan', href)
-          match4 = re.search('chelmsford', href)
-          match5 = re.search('ludlow', href)
-          match6 = re.search('southwell', href)
-          if match and not match2 and not match3 and not match4 and not match5 and not match6:
-            href_list.append(href)
+          # match2 = re.search('thurles', href)
+          # match3 = re.search('meydan', href)
+          # match4 = re.search('chelmsford', href)
+          # match5 = re.search('ludlow', href)
+          # match6 = re.search('southwell', href)
+          if match:
+              href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
     no_of_racecards=len(href_list)
@@ -46,7 +51,7 @@ def racecards_list():
         c=1
         e=0
         while c <= no_of_runners:
-            browser.execute_script("window.open()")
+            browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 't')
             no_of_windows = len(browser.window_handles)
             print("No of windows:", no_of_windows)
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
@@ -58,6 +63,8 @@ def racecards_list():
                 # match10 = re.match('/results/', result_href)
                 # if not match10:
                 results_list.append(result_href)
+
+            browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 'w')
             c+=1
             e+=1
         i+=1
