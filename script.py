@@ -10,6 +10,8 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 url = 'https://www.racingpost.com'
 browser.get(url)
 window_before = browser.window_handles[0]
+global n1_list
+n1_list=[]
 def racecards_list():
     # Append to href_list the list of hrefs of all racecards
     racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
@@ -36,7 +38,9 @@ def racecards_list():
     n=0
     while i <= no_of_racecards:
         browser.switch_to.window(browser.window_handles[i])
+        print("Switching to window:", i)
         browser.get(href_list[n])
+        print(browser.current_url)
         elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
 
         runners_profile_hrefs = []
@@ -44,7 +48,7 @@ def racecards_list():
             profile=el.get_attribute("href")
             runners_profile_hrefs.append(profile)
         no_of_runners=len(runners_profile_hrefs)
-
+        print("No of runners:", no_of_runners)
 
         # Append to results_list the results from each profile
         results_list=[]
@@ -56,25 +60,27 @@ def racecards_list():
             no_of_windows = len(browser.window_handles)
             print("No of windows:", no_of_windows)
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
-            print(browser.current_url)
             browser.get(runners_profile_hrefs[e])
-
+            print(browser.current_url)
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
             for res in results:
                 result_href=res.get_attribute("href")
                 # match10 = re.match('https://www.racingpost.com/results/', result_href)
                 # if not match10:
                 results_list.append(result_href)
-                results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
-
             browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 'w')
             c+=1
             e+=1
+            results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+            n1_list.extend(results_list_without_string)
         i+=1
         n+=1
+        yield n1_list
 
-    # results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
-    return results_list_without_string
+
+
+    #results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+
 # browser.get('https://www.racingpost.com/racecards/513/wolverhampton-aw/2019-10-18/742635')
 # window_before = browser.window_handles[0]
 
