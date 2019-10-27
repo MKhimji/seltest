@@ -42,7 +42,8 @@ def racecards_list():
         browser.get(href_list[n])
         print(browser.current_url)
         elements = browser.find_elements_by_xpath("//a[contains(@class, 'RC-runnerName ui-link ui-link_marked js-popupLink js-bestOddsRunnerHorseName')]")
-
+        racecard_time = browser.find_element_by_css_selector("body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseInfo > div.RC-courseHeader > div.RC-courseHeader__timeHolder > span")
+        print(racecard_time.text)
         runners_profile_hrefs = []
         for el in elements:
             profile=el.get_attribute("href")
