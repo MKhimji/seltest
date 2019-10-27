@@ -1,6 +1,7 @@
 import re
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
+from itertools import islice
 chrome_options = webdriver.ChromeOptions()
 chrome_options.add_argument('--headless')
 chrome_options.add_argument('--no-sandbox')
@@ -10,8 +11,6 @@ browser = webdriver.Chrome(chrome_options=chrome_options)
 url = ''
 browser.get(url)
 window_before = browser.window_handles[0]
-global n1_list
-n1_list=[]
 def racecards_list():
     # Append to href_list the list of hrefs of all racecards
     racecards = browser.find_elements_by_xpath("//a[contains(@href, '/racecards/')]")
@@ -72,18 +71,16 @@ def racecards_list():
             c+=1
             e+=1
             results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
-            n1_list.extend(results_list_without_string)
         i+=1
         n+=1
         # yield results_list_without_string
         b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
-        f= open("results2.txt","w+")
+        yield b
+        f= open("results3.txt","w+")
         for duplicate in b:
             f.write(duplicate + '\n')
-        yield b
-    return n1_list
-
-
+# si = iter(b)
+# return next(islice(b,4))
 
 
 
