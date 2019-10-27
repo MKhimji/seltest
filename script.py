@@ -75,7 +75,11 @@ def racecards_list():
             n1_list.extend(results_list_without_string)
         i+=1
         n+=1
-        yield n1_list
+        yield results_list_without_string
+    return n1_list
+
+
+
 
 
 
