@@ -59,7 +59,6 @@ def racecards_list():
         while c <= no_of_runners:
             browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 't')
             no_of_windows = len(browser.window_handles)
-            print("No of windows:", no_of_windows)
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
             browser.get(runners_profile_hrefs[e])
             print(browser.current_url)
@@ -76,7 +75,12 @@ def racecards_list():
             n1_list.extend(results_list_without_string)
         i+=1
         n+=1
-        yield results_list_without_string
+        # yield results_list_without_string
+        b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
+        f= open("results2.txt","w+")
+        for duplicate in b:
+            f.write(duplicate + '\n')
+        yield b
     return n1_list
 
 
