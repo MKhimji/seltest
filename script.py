@@ -18,12 +18,13 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          # match2 = re.search('thurles', href)
-          # match3 = re.search('meydan', href)
-          # match4 = re.search('chelmsford', href)
-          # match5 = re.search('ludlow', href)
-          # match6 = re.search('southwell', href)
-          if match:
+          match2 = re.search('galway', href)
+          match3 = re.search('sha-tin', href)
+          match4 = re.search('kyoto', href)
+          match5 = re.search('longchamp', href)
+          match6 = re.search('hanover', href)
+          match7 = re.search('wexford', href)
+          if match and not match2 and not match3 and not match4 and not match5 and not match6 and not match7:
               href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
@@ -55,6 +56,7 @@ def racecards_list():
             no_of_windows = len(browser.window_handles)
             print("No of windows:", no_of_windows)
             browser.switch_to.window(browser.window_handles[no_of_windows-1])
+            print(browser.current_url)
             browser.get(runners_profile_hrefs[e])
 
             results = browser.find_elements_by_xpath("//a[contains(@href, '/results/')]")
@@ -63,6 +65,7 @@ def racecards_list():
                 # match10 = re.match('/results/', result_href)
                 # if not match10:
                 results_list.append(result_href)
+                results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
 
             browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 'w')
             c+=1
@@ -70,7 +73,7 @@ def racecards_list():
         i+=1
         n+=1
 
-    results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+    # results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
     return results_list_without_string
 # browser.get('/racecards/513/wolverhampton-aw/2019-10-18/742635')
 # window_before = browser.window_handles[0]
