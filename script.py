@@ -37,6 +37,7 @@ def racecards_list():
     print("No of windows:", total_racecard_windows)
     i=1
     n=0
+
     while i <= no_of_racecards:
         browser.switch_to.window(browser.window_handles[i])
         print("Switching to window:", i)
@@ -78,8 +79,10 @@ def racecards_list():
             b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
             for duplicate in b:
                 f.write(duplicate + '\n')
+
         i+=1
         n+=1
+    f.close()
     yield b
 
 
