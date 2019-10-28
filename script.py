@@ -74,7 +74,7 @@ def racecards_list():
             browser.find_element_by_css_selector("body").send_keys(Keys.CONTROL + 'w')
             c+=1
             e+=1
-            results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j]
+            results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j if len(j)>35]
             b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
             for duplicate in b:
                 f.write(duplicate + '\n')
