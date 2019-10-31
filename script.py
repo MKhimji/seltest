@@ -20,14 +20,14 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          match2 = re.search('galway', href)
-          match3 = re.search('sha-tin', href)
-          match4 = re.search('kyoto', href)
-          match5 = re.search('longchamp', href)
-          match6 = re.search('hanover', href)
-          match7 = re.search('wexford', href)
-          match8 = re.search('kempton-aw', href)
-          if match and not match2 and not match3 and not match4 and not match5 and not match6 and not match7 and not match8:
+          # match2 = re.search('dundalk', href)
+          match3 = re.search('clonmel', href)
+          match4 = re.search('stratford', href)
+          match5 = re.search('chelmsford', href)
+          # match6 = re.search('fakenham', href)
+          # match7 = re.search('kempton-aw', href)
+          # match8 = re.search('nottingham', href)
+          if match and not match3 and not match4 and not match5:
               href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
@@ -76,15 +76,16 @@ def racecards_list():
             c+=1
             e+=1
             results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j if len(j)>35]
-            b = set([x for x in results_list_without_string if results_list_without_string.count(x) > 2])
-            for duplicate in b:
-                f.write(duplicate + '\n')
+            b = [x for x in results_list_without_string if results_list_without_string.count(x) > 2]
+            # for duplicate in b:
+                # f.write(duplicate + '\n')
 
         i+=1
         n+=1
-    f.close()
+        set_b = set(b)
+        for duplicate in set_b:
+            f.write(duplicate + '\n')
     yield b
-
 
 
 
