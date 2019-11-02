@@ -5,3 +5,24 @@
 
 
 problem : print correctly returned the list of runners, but when i tried to append them to a list it kept returning many lists. the solution was to introduce a function into the script and return the list instead of printing it. 
+
+021119
+
+write new function that finds runners
+not necessarily in the current event
+that have beaten the chosen runner
+at the distance of the current event
+and print the result
+
+EG yugioh not in current racecard
+but beat market leader in the past. 
+market leader comes up against kojihen
+who beat yugioh
+
+print something like
+
+yugioh beat market leader
+kojihen beat yugioh
+
+
+
