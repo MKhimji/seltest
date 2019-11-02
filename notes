@@ -8,6 +8,18 @@ problem : print correctly returned the list of runners, but when i tried to appe
 
 021119
 
+still need to finish racecards_list()
+
+- pep8 (vim col 80)
+- multiconditionals - read from list 
+  and use urllib to check if any from list matches xth part of url
+- confirm file closure - ask online
+- could filter further to return results only at the distance of current event
+- did manage to get program to return results in terminal
+  by running python script.py but if i have other defintions
+  then it wont work but maybe be able to run as script.def1 or sth
+
+
 write new function that finds runners
 not necessarily in the current event
 that have beaten the chosen runner
@@ -25,4 +37,13 @@ yugioh beat market leader
 kojihen beat yugioh
 
 
+to do 021119 18:17
 
+- filter results by distance 
+- go through every result returning a tuple?(x,y) or dict? 
+  tuple is ordereed and cant be edited or added to(immutable)
+  dict is unordered - i dont need order here really just need the
+  distance between two runners do key value will do
+- Then need to find key,values where the key(runner)
+  is present in both sets of results(i.e results of runner a and b)
+  Then need to go the next runner and do same
