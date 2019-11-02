@@ -20,14 +20,16 @@ def racecards_list():
     for racecard in racecards:
           href = racecard.get_attribute("href")
           match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-          # match2 = re.search('dundalk', href)
-          match3 = re.search('clonmel', href)
-          match4 = re.search('stratford', href)
-          match5 = re.search('chelmsford', href)
-          # match6 = re.search('fakenham', href)
-          # match7 = re.search('kempton-aw', href)
-          # match8 = re.search('nottingham', href)
-          if match and not match3 and not match4 and not match5:
+          match2 = re.search('dundalk-aw', href)
+          match3 = re.search('newmarket', href)
+          match4 = re.search('down-royal', href)
+          match5 = re.search('uttoxeter', href)
+          match6 = re.search('wetherby', href)
+          match8 = re.search('santa-anita', href)
+          match9 = re.search('compiegne', href)
+          match10 = re.search('jebel-ali', href)
+
+          if match and not match2 and not match3 and not match4 and not match5 and not match6 and not match8 and not match9 and not match10:
               href_list.append(href)
     for hr in href_list:
           browser.execute_script("window.open()")
@@ -48,6 +50,7 @@ def racecards_list():
         venue = browser.find_element_by_css_selector("body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseInfo > div.RC-courseHeader > div.RC-courseHeader__mainContentHolder > a > h1")
         print(venue.text)
         print(racecard_time.text)
+
         f.write('{} {}'.format(venue.text, racecard_time.text))
         f.write("\n")
         runners_profile_hrefs = []
@@ -77,17 +80,14 @@ def racecards_list():
             e+=1
             results_list_without_string = [j for j in results_list if not "fullReplay-profiles" in j if len(j)>35]
             b = [x for x in results_list_without_string if results_list_without_string.count(x) > 2]
-            # for duplicate in b:
-                # f.write(duplicate + '\n')
 
         i+=1
         n+=1
         set_b = set(b)
         for duplicate in set_b:
             f.write(duplicate + '\n')
-    yield b
-
-
+    f.close()
+    yield set_b
 
 
 
