@@ -15,7 +15,7 @@ CHROME_OPTIONS.add_argument('--no-sandbox')
 CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
-COURSE_LIST = open("course_list.txt", "r")
+#COURSE_LIST = open("course_list.txt", "r")
 
 def racecards_list():
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
@@ -29,14 +29,13 @@ def racecards_list():
     # Find '/racecards/2019-10-18/some 6-9 digit number'
     for racecard in racecards:
         href = racecard.get_attribute("href")
-        if len(href.split("/")) > 5:
-            # match = re.search(r'\W/\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-            course = href.split("/")[5]
-            contents = COURSE_LIST.read()
-            if course in contents:
-                href_list.append(href)
-        else:
-            continue
+        match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
+        if match:
+            with open('course_list.txt', 'r') as COURSE_LIST:
+                course = href.split("/")[5]
+                contents = COURSE_LIST.read()
+                if course in contents:
+                    href_list.append(href)
     for hr in href_list:
         browser.execute_script("window.open()")
     no_of_racecards = len(href_list)
@@ -115,7 +114,7 @@ def racecards_list():
         for duplicate in set_b:
             F.write(duplicate + '\n')
     F.close()
-    COURSE_LIST.close()
+   #COURSE_LIST.close()
     yield set_b
 
 
