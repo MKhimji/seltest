@@ -15,10 +15,10 @@ CHROME_OPTIONS.add_argument('--no-sandbox')
 CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
-
+COURSE_LIST = open("course_list.txt", 'r')
 
 def racecards_list():
-    browser = webdriver.Chrome(chrome_options=CHROME_OPTIONS)
+    browser = webdriver.Chrome(options=CHROME_OPTIONS)
     url = 'https://www.racingpost.com'
     browser.get(url)
     # Append to href_list the list of hrefs of all racecards
@@ -29,12 +29,10 @@ def racecards_list():
     # Find '/racecards/2019-10-18/some 6-9 digit number'
     for racecard in racecards:
         href = racecard.get_attribute("href")
-        match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-        course_list=open("course_list.txt", 'r')
-        course = href.split("/")[3]
-
-        if match:
-            if course not in course_list.read():
+        if len(href.split("/")) > 5:
+            # match = re.search(r'\W/\d{4}-\d{2}-\d{2}/\d{6,9}', href)
+            course = href.split("/")[5]
+            if course not in COURSE_LIST.read():
                 href_list.append(href)
     for hr in href_list:
         browser.execute_script("window.open()")
@@ -70,7 +68,6 @@ def racecards_list():
             "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
             "> div.RC-courseHeader__mainContentHolder > a > h1"
         )
-    
         print(venue.text)
         print(racecard_time.text)
 
@@ -86,7 +83,7 @@ def racecards_list():
         # Append to results_list the results from each profile
         results_list = []
 
-        c = 2
+        c = 1
         e = 0
         while c <= no_of_runners:
             browser.find_element_by_css_selector(
@@ -115,6 +112,7 @@ def racecards_list():
         for duplicate in set_b:
             F.write(duplicate + '\n')
     F.close()
+    COURSE_LIST.close()
     yield set_b
 
 
