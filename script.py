@@ -15,7 +15,7 @@ CHROME_OPTIONS.add_argument('--no-sandbox')
 CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
-COURSE_LIST = open("course_list.txt", 'r')
+COURSE_LIST = open("course_list.txt", "r")
 
 def racecards_list():
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
@@ -32,8 +32,11 @@ def racecards_list():
         if len(href.split("/")) > 5:
             # match = re.search(r'\W/\d{4}-\d{2}-\d{2}/\d{6,9}', href)
             course = href.split("/")[5]
-            if course not in COURSE_LIST.read():
+            contents = COURSE_LIST.read()
+            if course in contents:
                 href_list.append(href)
+        else:
+            continue
     for hr in href_list:
         browser.execute_script("window.open()")
     no_of_racecards = len(href_list)
