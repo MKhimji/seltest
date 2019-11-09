@@ -120,6 +120,7 @@ def find_common_hrefs_between_runners():
 
         i += 1
         n += 1
+        # common_hrefs still produces duplicates
         set_common_hrefs = set(common_hrefs)
         for duplicate in set_common_hrefs:
             F.write(duplicate + '\n')
