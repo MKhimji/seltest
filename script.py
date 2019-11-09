@@ -4,8 +4,6 @@ Web scraping rp.com.
 """
 
 import re
-
-from urllib.parse import urlparse
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 
@@ -15,9 +13,8 @@ CHROME_OPTIONS.add_argument('--no-sandbox')
 CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
-#COURSE_LIST = open("course_list.txt", "r")
 
-def racecards_list():
+def find_common_hrefs_between_runners():
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
     url = 'https://www.racingpost.com'
     browser.get(url)
@@ -26,17 +23,19 @@ def racecards_list():
         "//a[contains(@href, '/racecards/')]"
         )
     href_list = []
-    # Find '/racecards/2019-10-18/some 6-9 digit number'
+    # Find and append '/racecards/2019-10-18/some 6-9 digit number'
     for racecard in racecards:
         href = racecard.get_attribute("href")
-        match = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-        if match:
-            with open('course_list.txt', 'r') as COURSE_LIST:
+        # Filter hrefs by regex to omit racecards of the form
+        # '/racecards/next-race/ 
+        string = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
+        if string:
+            with open('course_list.txt', 'r') as course_list:
                 course = href.split("/")[5]
-                contents = COURSE_LIST.read()
+                contents = course_list.read()
                 if course in contents:
                     href_list.append(href)
-    for hr in href_list:
+    for href in href_list:
         browser.execute_script("window.open()")
     no_of_racecards = len(href_list)
     total_racecard_windows = len(browser.window_handles)
@@ -87,6 +86,8 @@ def racecards_list():
 
         c = 1
         e = 0
+        # Get the profile of each runner in a new tab
+        # Collect and filter their results
         while c <= no_of_runners:
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 't')
@@ -103,21 +104,24 @@ def racecards_list():
                 "body").send_keys(Keys.CONTROL + 'w')
             c += 1
             e += 1
+            # Filter out '/racingpost.com/results/'
             results_list_without_string = [
-                j for j in results_list if "fullReplay-profiles" not in j if len(j) > 35]
-            b = [
-                x for x in results_list_without_string if results_list_without_string.count(x) > 2]
+                j for j in results_list
+                if "fullReplay-profiles" not in j
+                if len(j) > 35
+                ]
+            # Min of 2 links to same result on one runner profile
+            # So if there is 3 or more that means two or more runners
+            # have common result hrefs
+            common_hrefs = [
+                x for x in results_list_without_string
+                if results_list_without_string.count(x) > 2
+                ]
 
         i += 1
         n += 1
-        set_b = set(b)
-        for duplicate in set_b:
+        set_common_hrefs = set(common_hrefs)
+        for duplicate in set_common_hrefs:
             F.write(duplicate + '\n')
     F.close()
-   #COURSE_LIST.close()
-    yield set_b
-
-
-
-
-
+    yield set_common_hrefs
