@@ -14,124 +14,124 @@ CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
 # find runners which have competed in the same race
-def find_common_hrefs_between_runners():
-    browser = webdriver.Chrome(options=CHROME_OPTIONS)
-    url = ''
-    browser.get(url)
-    # Append to href_list the list of hrefs of all racecards
-    racecards = browser.find_elements_by_xpath(
-        "//a[contains(@href, '/racecards/')]"
-        )
-    href_list = []
-    # Find and append '/racecards/2019-10-18/some 6-9 digit number'
-    for racecard in racecards:
-        href = racecard.get_attribute("href")
-        # Filter hrefs by regex to omit racecards of the form
-        # '/racecards/next-race/
-        string = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
-        if string:
-            with open('course_list.txt', 'r') as course_list:
-                course = href.split("/")[5]
-                contents = course_list.read()
-                if course in contents:
-                    href_list.append(href)
-    for href in href_list:
-        browser.execute_script("window.open()")
-    no_of_racecards = len(href_list)
-    # total_racecard_windows = len(browser.window_handles)
-    # print("No of racecards:", no_of_racecards)
-    # print("No of windows:", total_racecard_windows)
-    i = 1
-    n = 0
 
-    while i <= no_of_racecards:
-        browser.switch_to.window(browser.window_handles[i])
-        # print("Switching to window:", i)
-        browser.get(href_list[n])
-        # print(browser.current_url)
-        runner_names = browser.find_elements_by_xpath(
-            "//a[contains(@class, "
-            "'RC-runnerName ui-link ui-link_marked js-popupLink "
-            "js-bestOddsRunnerHorseName' "
-            ")]"
-        )
-        racecard_time = browser.find_element_by_css_selector(
-            "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
-            "> div > main > section > div.RC-cardHeader"
-            "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
-            "> div.RC-courseHeader__timeHolder > span"
-        )
-        venue = browser.find_element_by_css_selector(
-            "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
-            "> div > main > section > div.RC-cardHeader"
-            "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
-            "> div.RC-courseHeader__mainContentHolder > a > h1"
-        )
-        # print(venue.text)
-        # print(racecard_time.text)
+# def find_common_hrefs_between_runners():
+#     browser = webdriver.Chrome(options=CHROME_OPTIONS)
+#     url = ''
+#     browser.get(url)
+#     # Append to href_list the list of hrefs of all racecards
+#     racecards = browser.find_elements_by_xpath(
+#         "//a[contains(@href, '/racecards/')]"
+#         )
+#     href_list = []
+#     # Find and append '/racecards/2019-10-18/some 6-9 digit number'
+#     for racecard in racecards:
+#         href = racecard.get_attribute("href")
+#         # Filter hrefs by regex to omit racecards of the form
+#         # '/racecards/next-race/
+#         string = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', href)
+#         if string:
+#             with open('course_list.txt', 'r') as course_list:
+#                 course = href.split("/")[5]
+#                 contents = course_list.read()
+#                 if course in contents:
+#                     href_list.append(href)
+#     for href in href_list:
+#         browser.execute_script("window.open()")
+#     no_of_racecards = len(href_list)
+#     # total_racecard_windows = len(browser.window_handles)
+#     # print("No of racecards:", no_of_racecards)
+#     # print("No of windows:", total_racecard_windows)
+#     i = 1
+#     n = 0
 
-        F.write('{} {}'.format(venue.text, racecard_time.text))
-        F.write("\n")
-        runners_profile_hrefs = []
-        for runner_name in runner_names:
-            profile = runner_name.get_attribute("href")
-            runners_profile_hrefs.append(profile)
-        no_of_runners = len(runners_profile_hrefs)
-        # print("No of runners:", no_of_runners)
+#     while i <= no_of_racecards:
+#         browser.switch_to.window(browser.window_handles[i])
+#         # print("Switching to window:", i)
+#         browser.get(href_list[n])
+#         # print(browser.current_url)
+#         runner_names = browser.find_elements_by_xpath(
+#             "//a[contains(@class, "
+#             "'RC-runnerName ui-link ui-link_marked js-popupLink "
+#             "js-bestOddsRunnerHorseName' "
+#             ")]"
+#         )
+#         racecard_time = browser.find_element_by_css_selector(
+#             "body > div.ui-canvas.js-contentWrapper.ui-advert"
+#             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
+#             "> div > main > section > div.RC-cardHeader"
+#             "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
+#             "> div.RC-courseHeader__timeHolder > span"
+#         )
+#         venue = browser.find_element_by_css_selector(
+#             "body > div.ui-canvas.js-contentWrapper.ui-advert"
+#             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
+#             "> div > main > section > div.RC-cardHeader"
+#             "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
+#             "> div.RC-courseHeader__mainContentHolder > a > h1"
+#         )
+#         # print(venue.text)
+#         # print(racecard_time.text)
 
-        # Append to results_list the results from each profile
-        results_list = []
+#         F.write('{} {}'.format(venue.text, racecard_time.text))
+#         F.write("\n")
+#         runners_profile_hrefs = []
+#         for runner_name in runner_names:
+#             profile = runner_name.get_attribute("href")
+#             runners_profile_hrefs.append(profile)
+#         no_of_runners = len(runners_profile_hrefs)
+#         # print("No of runners:", no_of_runners)
 
-        c = 1
-        e = 0
-        # Get the profile of each runner in a new tab
-        # Collect and filter their results
-        while c <= no_of_runners:
-            browser.find_element_by_css_selector(
-                "body").send_keys(Keys.CONTROL + 't')
-            no_of_windows = len(browser.window_handles)
-            browser.switch_to.window(browser.window_handles[no_of_windows - 1])
-            browser.get(runners_profile_hrefs[e])
-            # print(browser.current_url)
-            results = browser.find_elements_by_xpath(
-                "//a[contains(@href, '/results/')]")
-            for res in results:
-                result_href = res.get_attribute("href")
-                results_list.append(result_href)
-            browser.find_element_by_css_selector(
-                "body").send_keys(Keys.CONTROL + 'w')
-            c += 1
-            e += 1
-            # Filter out '/***REMOVED***/results/'
-            results_list_without_string = [
-                j for j in results_list
-                if "fullReplay-profiles" not in j
-                if len(j) > 35
-                ]
-            # Min of 2 links to same result on one runner profile
-            # So if there is 3 or more that means two or more runners
-            # have common result hrefs
-            common_hrefs = [
-                x for x in results_list_without_string
-                if results_list_without_string.count(x) > 2
-                ]
+#         # Append to results_list the results from each profile
+#         results_list = []
 
-        i += 1
-        n += 1
-        # common_hrefs still produces duplicates
-        set_common_hrefs = set(common_hrefs)
-        for duplicate in set_common_hrefs:
-            F.write(duplicate + '\n')
-    F.close()
-    yield set_common_hrefs
+#         c = 1
+#         e = 0
+#         # Get the profile of each runner in a new tab
+#         # Collect and filter their results
+#         while c <= no_of_runners:
+#             browser.find_element_by_css_selector(
+#                 "body").send_keys(Keys.CONTROL + 't')
+#             no_of_windows = len(browser.window_handles)
+#             browser.switch_to.window(browser.window_handles[no_of_windows - 1])
+#             browser.get(runners_profile_hrefs[e])
+#             # print(browser.current_url)
+#             results = browser.find_elements_by_xpath(
+#                 "//a[contains(@href, '/results/')]")
+#             for res in results:
+#                 result_href = res.get_attribute("href")
+#                 results_list.append(result_href)
+#             browser.find_element_by_css_selector(
+#                 "body").send_keys(Keys.CONTROL + 'w')
+#             c += 1
+#             e += 1
+#             # Filter out '/***REMOVED***/results/'
+#             results_list_without_string = [
+#                 j for j in results_list
+#                 if "fullReplay-profiles" not in j
+#                 if len(j) > 35
+#                 ]
+#             # Min of 2 links to same result on one runner profile
+#             # So if there is 3 or more that means two or more runners
+#             # have common result hrefs
+#             common_hrefs = [
+#                 x for x in results_list_without_string
+#                 if results_list_without_string.count(x) > 2
+#                 ]
+
+#         i += 1
+#         n += 1
+#         # common_hrefs still produces duplicates
+#         set_common_hrefs = set(common_hrefs)
+#         for duplicate in set_common_hrefs:
+#             F.write(duplicate + '\n')
+#     F.close()
+#     yield set_common_hrefs
 
 
 # find runners in any profile which have runners in common with
 # current runne
 def find_distances_between_common_runners():
-
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
     url = ''
     browser.get(url)
@@ -229,16 +229,18 @@ def find_distances_between_common_runners():
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(browser.window_handles[no_of_windows - 1])
                 browser.get(results_list[counter_e])
-                print(browser.current_url)
+                # print(browser.current_url)
+                runners_in_results_href = browser.find_elements_by_xpath(
+                    "//a[contains(@href, '/profile/horse')]"
                     
-                runners_in_results_hrefs = browser.find_elements_by_css_selector("body > -scope > main > section > div.rp-horseTable > table > tbody > tr:nth-child(1) > td.rp-horseTable__horseCell > div > div > div.rp-horseTable__horse > a")
-
+                )
+                for runner in runners_in_results_href:
+                    print(runner.text)
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
-                for runner in runners_in_results_hrefs:
-                    print(runner.text)
-                counter+=1
-                counter_e+=1 
+                counter += 1
+                counter_e += 1
+
 
             c += 1
             e += 1
