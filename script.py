@@ -231,9 +231,8 @@ def find_distances_between_common_runners():
                 browser.get(results_list[counter_e])
                 # print(browser.current_url)
                 runners_in_results_href = browser.find_elements_by_xpath(
-                    "//a[contains(@href, '/profile/horse')]"
-                    
-                )
+                    "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                    )
                 for runner in runners_in_results_href:
                     print(runner.text)
                 browser.find_element_by_css_selector(
