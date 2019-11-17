@@ -232,6 +232,8 @@ def find_distances_between_common_runners():
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
+            d = 0
+            runner_counter = 0
             result_runners = []
             distances_beaten = []
             while counter <= len(results_list_without_string):
@@ -251,15 +253,14 @@ def find_distances_between_common_runners():
                     result_runners.append(runner.text)
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
-                d = 1
-                runner_counter = 0
-                while d <= len(result_runners):
+                while d <= len(result_runners) - 1:
                     new_list = [profile_names[runner_counter]
-                                + result_runners[runner_counter]
+                                + result_runners[d]
                                 + distances_beaten[d]]
 
-                    yield new_list
                     d += 1
+                runner_counter += 1
+                yield new_list
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 counter += 1
