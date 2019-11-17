@@ -220,16 +220,23 @@ def find_distances_between_common_runners():
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
 
+                results_list_without_string = [
+                    j for j in results_list
+                    if "fullReplay-profiles" not in j
+                    if len(j) > 35
+                    ]
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
-            while counter <= len(results_list):
+            result_runners = []
+            distances_beaten = []
+            while counter <= len(results_list_without_string):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(browser.window_handles[no_of_windows - 1])
-                browser.get(results_list[counter_e])
+                browser.get(results_list_without_string[counter_e])
                 # print(browser.current_url)
                 runners_in_results_href = browser.find_elements_by_xpath(
                     "//a[contains(@class, 'rp-horseTable__horse__name')]"
@@ -237,41 +244,44 @@ def find_distances_between_common_runners():
                 distance_beaten = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'rp-horseTable__pos__length')]"
                     )
-                result_runners = []
                 for runner in runners_in_results_href:
-                    result_runners.append(runner)
+                    result_runners.append(runner.text)
                 for distance in distance_beaten:
-                    result_runners.extend(distance)
-                for p in result_runners:
-                    combinations(result_runners,2)
-                
+                    distances_beaten.append(distance.text)
+                runner_counter = 0
+                d = 1
+                while d <= len(result_runners):
+                    new_list = [result_runners[runner_counter]
+                                + result_runners[d]
+                                + distances_beaten[d]]
+                    yield new_list
+                    runner_counter += 1
+                    d += 1
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 counter += 1
                 counter_e += 1
-
-
             c += 1
             e += 1
             # Filter out '/racingpost.com/results/'
-            results_list_without_string = [
-                j for j in results_list
-                if "fullReplay-profiles" not in j
-                if len(j) > 35
-                ]
+            # results_list_without_string = [
+            #     j for j in results_list
+            #     if "fullReplay-profiles" not in j
+            #     if len(j) > 35
+            #     ]
             # Min of 2 links to same result on one runner profile
             # So if there is 3 or more that means two or more runners
             # have common result hrefs
-            common_hrefs = [
-                x for x in results_list_without_string
-                if results_list_without_string.count(x) > 2
-                ]
+            # common_hrefs = [
+            #     x for x in results_list_without_string
+            #     if results_list_without_string.count(x) > 2
+            #     ]
 
         i += 1
         n += 1
         # common_hrefs still produces duplicates
-        set_common_hrefs = set(common_hrefs)
-        for duplicate in set_common_hrefs:
-            F.write(duplicate + '\n')
+        # set_common_hrefs = set(common_hrefs)
+        # for duplicate in set_common_hrefs:
+            # F.write(duplicate + '\n')
     F.close()
-    yield set_common_hrefs
+    yield new_list

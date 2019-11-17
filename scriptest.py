@@ -15,16 +15,24 @@ def f():
     distance_beaten = browser.find_elements_by_xpath(
         "//span[contains(@class, 'rp-horseTable__pos__length')]"
         )
-    # for ru in r:
-    #     print(ru.text)
     runners_in_results_href = browser.find_elements_by_xpath(
         "//a[contains(@class, 'rp-horseTable__horse__name')]"
         )
+
+    distances_beaten = []
     result_runners = []
     for runner in runners_in_results_href:
-        result_runners.append(runner)
+        result_runners.append(runner.text)
     for distance in distance_beaten:
-        result_runners.extend(distance)
-    for p in result_runners:
-        combinations(result_runners)
-    print(zip(*p))
+        distances_beaten.append(distance.text)
+    new_list = [result_runners[0] + "," + " " + result_runners[1] + " " + ":" + " " +  distances_beaten[1]]
+    return new_list
+    # i=0
+    # while i <= len(result_runners):
+    #     q = result_runners[i]
+    #     comb = combinations(
+    # for distance in distance_beaten:
+    #     result_runners.extend(distance)
+    # for p in result_runners:
+    #     combinations(result_runners)
+    # print(zip(*p))
