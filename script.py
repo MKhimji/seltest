@@ -193,9 +193,12 @@ def find_distances_between_common_runners():
         F.write('{} {}'.format(venue.text, racecard_time.text))
         F.write("\n")
         runners_profile_hrefs = []
+        profile_names = []
         for runner_name in runner_names:
             profile = runner_name.get_attribute("href")
+            profile_name = runner_name.text
             runners_profile_hrefs.append(profile)
+            profile_names.append(profile_name)
         no_of_runners = len(runners_profile_hrefs)
         print("No of runners:", no_of_runners)
 
@@ -248,14 +251,14 @@ def find_distances_between_common_runners():
                     result_runners.append(runner.text)
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
-                runner_counter = 0
                 d = 1
+                runner_counter = 0
                 while d <= len(result_runners):
-                    new_list = [result_runners[runner_counter]
-                                + result_runners[d]
+                    new_list = [profile_names[runner_counter]
+                                + result_runners[runner_counter]
                                 + distances_beaten[d]]
+
                     yield new_list
-                    runner_counter += 1
                     d += 1
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
@@ -282,6 +285,6 @@ def find_distances_between_common_runners():
         # common_hrefs still produces duplicates
         # set_common_hrefs = set(common_hrefs)
         # for duplicate in set_common_hrefs:
-            # F.write(duplicate + '\n')
+        # F.write(duplicate + '\n')
     F.close()
     yield new_list
