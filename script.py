@@ -204,9 +204,13 @@ def find_distances_between_common_runners():
 
         # Append to results_list the results from each profile
         results_list = []
-        runner_counter = 0
         c = 1
         e = 0
+
+        runner_counter = 0
+        counter = 1
+        counter_e = 0
+
         # Get the profile of each runner in a new tab
         # Collect and filter their results
         # Close the tab
@@ -216,7 +220,7 @@ def find_distances_between_common_runners():
             no_of_windows = len(browser.window_handles)
             browser.switch_to.window(browser.window_handles[no_of_windows - 1])
             browser.get(runners_profile_hrefs[e])
-            # print(browser.current_url)
+            print(browser.current_url)
             results = browser.find_elements_by_xpath(
                 "//a[contains(@href, '/results/')]")
             for res in results:
@@ -228,18 +232,17 @@ def find_distances_between_common_runners():
                     if "fullReplay-profiles" not in j
                     if len(j) > 35
                     ]
+                set_results_list_without_string = set(results_list_without_string)
+                unique_results = list(set_results_list_without_string)
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
-
-            counter = 1
-            counter_e = 0
-            while counter <= len(results_list_without_string):
+            while counter <= len(unique_results):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(browser.window_handles[no_of_windows - 1])
-                browser.get(results_list_without_string[counter_e])
-                # print(browser.current_url)
+                browser.get(unique_results[counter_e])
+                print(browser.current_url)
                 runners_in_results_href = browser.find_elements_by_xpath(
                     "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
@@ -263,29 +266,14 @@ def find_distances_between_common_runners():
 
                     d += 1
                     yield new_list
+
+                # browser.find_element_by_css_selector(
+                #     "body").send_keys(Keys.CONTROL + 'w')
                 runner_counter += 1
                 counter += 1
                 counter_e += 1
             c += 1
             e += 1
-            # Filter out '/racingpost.com/results/'
-            # results_list_without_string = [
-            #     j for j in results_list
-            #     if "fullReplay-profiles" not in j
-            #     if len(j) > 35
-            #     ]
-            # Min of 2 links to same result on one runner profile
-            # So if there is 3 or more that means two or more runners
-            # have common result hrefs
-            # common_hrefs = [
-            #     x for x in results_list_without_string
-            #     if results_list_without_string.count(x) > 2
-            #     ]
         i += 1
         n += 1
-        # common_hrefs still produces duplicates
-        # set_common_hrefs = set(common_hrefs)
-        # for duplicate in set_common_hrefs:
-        # F.write(duplicate + '\n')
     F.close()
-    yield new_list
