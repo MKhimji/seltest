@@ -204,11 +204,12 @@ def find_distances_between_common_runners():
 
         # Append to results_list the results from each profile
         results_list = []
-
+        runner_counter = 0
         c = 1
         e = 0
         # Get the profile of each runner in a new tab
         # Collect and filter their results
+        # Close the tab
         while c <= no_of_runners:
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 't')
@@ -222,7 +223,6 @@ def find_distances_between_common_runners():
                 # browser.execute_script("window.open()")
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
-
                 results_list_without_string = [
                     j for j in results_list
                     if "fullReplay-profiles" not in j
@@ -230,12 +230,9 @@ def find_distances_between_common_runners():
                     ]
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
+
             counter = 1
             counter_e = 0
-            d = 0
-            runner_counter = 0
-            result_runners = []
-            distances_beaten = []
             while counter <= len(results_list_without_string):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
@@ -249,20 +246,24 @@ def find_distances_between_common_runners():
                 distance_beaten = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'rp-horseTable__pos__length')]"
                     )
+
+                browser.find_element_by_css_selector(
+                    "body").send_keys(Keys.CONTROL + 'w')
+                result_runners = []
+                distances_beaten = []
                 for runner in runners_in_results_href:
                     result_runners.append(runner.text)
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
+                d = 0
                 while d <= len(result_runners) - 1:
                     new_list = [profile_names[runner_counter]
                                 + result_runners[d]
                                 + distances_beaten[d]]
 
                     d += 1
+                    yield new_list
                 runner_counter += 1
-                yield new_list
-                browser.find_element_by_css_selector(
-                    "body").send_keys(Keys.CONTROL + 'w')
                 counter += 1
                 counter_e += 1
             c += 1
@@ -280,7 +281,6 @@ def find_distances_between_common_runners():
             #     x for x in results_list_without_string
             #     if results_list_without_string.count(x) > 2
             #     ]
-
         i += 1
         n += 1
         # common_hrefs still produces duplicates
