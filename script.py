@@ -207,7 +207,6 @@ def find_distances_between_common_runners():
         c = 1
         e = 0
 
-        runner_counter = 0
         counter = 1
         counter_e = 0
 
@@ -236,6 +235,7 @@ def find_distances_between_common_runners():
                 unique_results = list(set_results_list_without_string)
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
+            runner_counter = 0
             while counter <= len(unique_results):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
@@ -259,6 +259,7 @@ def find_distances_between_common_runners():
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
                 d = 0
+                runner_counter = 0
                 while d <= len(result_runners) - 1:
                     new_list = [profile_names[runner_counter]
                                 + result_runners[d]
