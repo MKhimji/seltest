@@ -224,8 +224,11 @@ def find_distances_between_common_runners():
             # appending the urls of the results of
             # that runner to results_list
 
-            another_list=[]
             results_list = []
+
+            # on one racecard
+            distances_between_each_runner=[]
+
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -269,20 +272,20 @@ def find_distances_between_common_runners():
                 d = 0
                 # runner_counter = 0
                 while d <= len(result_runners) - 1:
-                    new_list = [profile_names[runner_counter]
+                    names_and_distance_between_runners = [profile_names[runner_counter]
                                 + result_runners[d]
                                 + distances_beaten[d]]
 
                     d += 1
-                    yield new_list
-                    another_list.extend(new_list)
+                    yield names_and_distance_between_runners
+                    distances_between_each_runner.extend(names_and_distance_between_runners)
                 counter += 1
                 counter_e += 1
             runner_counter += 1
             c += 1
             e += 1
             # another_list.extend(new_list)
-            yield another_list
+            yield distances_between_each_runner
         i += 1
         n += 1
     F.close()
