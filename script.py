@@ -202,9 +202,6 @@ def find_distances_between_common_runners():
         no_of_runners = len(runners_profile_hrefs)
         print("No of runners:", no_of_runners)
 
-        # Append to results_list the results from each profile
-        # results_list = []
-
         c = 1
         e = 0
         runner_counter = 0
@@ -212,6 +209,7 @@ def find_distances_between_common_runners():
         # Get the profile of each runner in a new tab
         # Collect and filter their results
         # Close the tab
+
         while c <= no_of_runners:
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 't')
@@ -222,9 +220,13 @@ def find_distances_between_common_runners():
             results = browser.find_elements_by_xpath(
                 "//a[contains(@href, '/results/')]")
 
+            # Loop through one runner at a time
+            # appending the urls of the results of
+            # that runner to results_list
+
+            another_list=[]
             results_list = []
             for res in results:
-                # browser.execute_script("window.open()")
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
                 results_list_without_string = [
@@ -252,14 +254,14 @@ def find_distances_between_common_runners():
                 distance_beaten = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'rp-horseTable__pos__length')]"
                     )
-
-                # browser.find_element_by_css_selector(
-                #     "body").send_keys(Keys.CONTROL + 'w')
                 result_runners = []
                 distances_beaten = []
+              
                 for runner in runners_in_results_href:
+                    if runner != profile_names[runner_counter]
                     result_runners.append(runner.text)
                 for distance in distance_beaten:
+                    if distance != the distance related to profile_name[runner_counter]
                     distances_beaten.append(distance.text)
 
                 browser.find_element_by_css_selector(
@@ -273,16 +275,14 @@ def find_distances_between_common_runners():
 
                     d += 1
                     yield new_list
-
-                # browser.find_element_by_css_selector(
-                #     "body").send_keys(Keys.CONTROL + 'w')
-                # runner_counter += 1
+                    another_list.extend(new_list)
                 counter += 1
                 counter_e += 1
-                
             runner_counter += 1
             c += 1
             e += 1
+            # another_list.extend(new_list)
+            yield another_list
         i += 1
         n += 1
     F.close()
