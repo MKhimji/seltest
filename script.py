@@ -230,11 +230,14 @@ def find_distances_between_common_runners():
 
             distances_between_each_runner = []
             finishing_positions = []
-            finishing_position = browser.find_elements_by_css_selector(
-                       'strong' 
+            finishing_position = browser.find_elements_by_xpath(
+                    "//span[contains(@class, 'false')]"
                         )
             for pos in finishing_position:
                 finishing_positions.append(pos.text)
+                for pos_text in finishing_positions:
+                    first_char = pos_text[0]
+
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
