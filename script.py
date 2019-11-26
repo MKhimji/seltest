@@ -231,8 +231,7 @@ def find_distances_between_common_runners():
             distances_between_each_runner = []
             finishing_positions = []
             finishing_position = browser.find_elements_by_css_selector(
-                        "body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(6) > span > span > strong"
-                        
+                       'strong' 
                         )
             for pos in finishing_position:
                 finishing_positions.append(pos.text)
@@ -244,8 +243,8 @@ def find_distances_between_common_runners():
                     if "fullReplay-profiles" not in j
                     if len(j) > 35
                     ]
-                seen = set()
-                unique_results = [x for x in results_list_without_string if not (x in seen or seen.add(x))]
+            seen = set()
+            unique_results = [x for x in results_list_without_string if not (x in seen or seen.add(x))]
             href_and_pos = zip(unique_results, finishing_positions)
             href_and_pos_list = list(href_and_pos)
             yield href_and_pos_list
@@ -253,6 +252,7 @@ def find_distances_between_common_runners():
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
+            kk = 0
             while counter <= len(unique_results):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
@@ -261,7 +261,9 @@ def find_distances_between_common_runners():
                     browser.window_handles[no_of_windows - 1]
                     )
                 browser.get(unique_results[counter_e])
-                print(browser.current_url)
+                new_tuple = (href_and_pos_list[kk])
+                # print(browser.current_url)
+                yield new_tuple
                 runners_in_results_href = browser.find_elements_by_xpath(
                     "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
@@ -292,6 +294,7 @@ def find_distances_between_common_runners():
                         ]
 
                     d += 1
+
                     yield names_and_distance_between_runners
                     distances_between_each_runner.extend(
                         names_and_distance_between_runners
@@ -299,10 +302,10 @@ def find_distances_between_common_runners():
 
                 counter += 1
                 counter_e += 1
+                kk += 1
             runner_counter += 1
             c += 1
             e += 1
-            # another_list.extend(new_list)
             yield distances_between_each_runner
         i += 1
         n += 1
