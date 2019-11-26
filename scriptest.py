@@ -36,13 +36,29 @@ def f():
     al_list = list(al)
     return al_list
 
-    # return new_list
-    # i=0
-    # while i <= len(result_runners):
-    #     q = result_runners[i]
-    #     comb = combinations(
-    # for distance in distance_beaten:
-    #     result_runners.extend(distance)
-    # for p in result_runners:
-    #     combinations(result_runners)
-    # print(zip(*p))
+def yy():
+    browser = webdriver.Chrome(options=CHROME_OPTIONS)
+    url = 'https://www.racingpost.com/profile/horse/801004/duhallowcountry/form'
+    browser.get(url)
+    finishing_positions = []
+    results_list = []
+    results = browser.find_elements_by_xpath(
+        "//a[contains(@href, '/results/')]")
+    finishing_position = browser.find_elements_by_css_selector(
+            'strong'
+                   )
+    for pos in finishing_position:
+        finishing_positions.append(pos.text)
+    for res in results:
+        result_href = res.get_attribute("href")
+        results_list.append(result_href)
+        results_list_without_string = [ 
+                j for j in results_list
+                if "fullReplay-profiles" not in j 
+                if len(j) > 35
+                ]
+    seen = set()
+    unique_results = [x for x in results_list_without_string if not (x in seen or seen.add(x))]
+    href_and_pos = zip(unique_results, finishing_positions)
+    href_and_pos_list = list(href_and_pos)
+    return href_and_pos_list
