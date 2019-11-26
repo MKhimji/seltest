@@ -25,8 +25,10 @@ def f():
         result_runners.append(runner.text)
     for distance in distance_beaten:
         distances_beaten.append(distance.text)
-    new_list = [result_runners[0] + "," + " " + result_runners[1] + " " + ":" + " " +  distances_beaten[1]]
-    return new_list
+    # new_list = [result_runners[0] + "," + " " + result_runners[1] + " " + ":" + " " +  distances_beaten[1]]
+    q = distances_beaten[0:6]
+    return q
+    # return new_list
     # i=0
     # while i <= len(result_runners):
     #     q = result_runners[i]

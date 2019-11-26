@@ -227,8 +227,14 @@ def find_distances_between_common_runners():
             results_list = []
 
             # on one racecard
-            distances_between_each_runner=[]
 
+            distances_between_each_runner = []
+            finishing_positions = []
+
+            finishing position = browser.find_elements_by_xpath(
+                "//span[contains(@class, 'rp-horseTable__pos__number rp-horseTable__pos__number_noDraw')]"
+                    )
+            finishing_positions.append(finishing_position)    
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -237,8 +243,9 @@ def find_distances_between_common_runners():
                     if "fullReplay-profiles" not in j
                     if len(j) > 35
                     ]
-                set_results_list_without_string = set(results_list_without_string)
-                unique_results = list(set_results_list_without_string)
+                seen = set()
+                return [x for x in results_list_without_string if not (results_list_without_string in seen or seen.add(results_list_without_string))]
+ 
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
 
@@ -248,7 +255,9 @@ def find_distances_between_common_runners():
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
-                browser.switch_to.window(browser.window_handles[no_of_windows - 1])
+                browser.switch_to.window(
+                    browser.window_handles[no_of_windows - 1]
+                    )
                 browser.get(unique_results[counter_e])
                 print(browser.current_url)
                 runners_in_results_href = browser.find_elements_by_xpath(
@@ -257,28 +266,44 @@ def find_distances_between_common_runners():
                 distance_beaten = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'rp-horseTable__pos__length')]"
                     )
+
+
                 result_runners = []
                 distances_beaten = []
-              
                 for runner in runners_in_results_href:
-                    if runner != profile_names[runner_counter]
                     result_runners.append(runner.text)
                 for distance in distance_beaten:
-                    if distance != the distance related to profile_name[runner_counter]
+                    # if distance != the distance
+                    # related to profile_name[runner_counter]
                     distances_beaten.append(distance.text)
 
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
-                # runner_counter = 0
+                z = 1 
+                r = (pos_from_profile_page - 1)
+                q = distances_beaten[r:z]
+                # for i in range(distances_beaten):
+                    # i.
+                # cnter_rr = 0
+                # cnter_db = 1
+                # while cnter_rr <= len(result_runners):
+                #     names_and_distance_between_runners = [result_runners[cnter_rr] + result_runners[cnter_db] + distances_beaten[cnter_db]]
+                #     cnter_rr += 1
+                #     cnter_db += 1
+
                 while d <= len(result_runners) - 1:
-                    names_and_distance_between_runners = [profile_names[runner_counter]
-                                + result_runners[d]
-                                + distances_beaten[d]]
+                    names_and_distance_between_runners = [
+                        profile_names[runner_counter]
+                        + result_runners[d]
+                        + distances_beaten[q]
+                        ]
 
                     d += 1
                     yield names_and_distance_between_runners
-                    distances_between_each_runner.extend(names_and_distance_between_runners)
+                    distances_between_each_runner.extend(
+                        names_and_distance_between_runners
+                    )
                 counter += 1
                 counter_e += 1
             runner_counter += 1
