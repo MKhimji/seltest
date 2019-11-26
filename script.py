@@ -230,12 +230,12 @@ def find_distances_between_common_runners():
 
             distances_between_each_runner = []
             finishing_positions = []
-
-            finishing position = browser.find_elements_by_xpath(
-                "//span[contains(@class, 'rp-horseTable__pos__number rp-horseTable__pos__number_noDraw')]"
-                    )
+            finishing_position = browser.find_elements_by_css_selector(
+                        "body > main > div > section:nth-child(3) > section:nth-child(2) > div:nth-child(2) > table > tbody > tr:nth-child(1) > td:nth-child(6) > span > span > strong"
+                        
+                        )
             for pos in finishing_position:
-                finishing_positions.append(finishing_position)    
+                finishing_positions.append(pos.text)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -245,12 +245,12 @@ def find_distances_between_common_runners():
                     if len(j) > 35
                     ]
                 seen = set()
-                unique_results = [x for x in results_list_without_string if not (results_list_without_string in seen or seen.add(results_list_without_string))]
-            href_and_pos = zip(unique_results, finishing_position)
+                unique_results = [x for x in results_list_without_string if not (x in seen or seen.add(x))]
+            href_and_pos = zip(unique_results, finishing_positions)
             href_and_pos_list = list(href_and_pos)
+            yield href_and_pos_list
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
-            yield href_and_pos_list
             counter = 1
             counter_e = 0
             while counter <= len(unique_results):
@@ -288,7 +288,7 @@ def find_distances_between_common_runners():
                     names_and_distance_between_runners = [
                         profile_names[runner_counter]
                         + result_runners[d]
-                        + q
+                        + distances_beaten[d]
                         ]
 
                     d += 1
@@ -296,6 +296,7 @@ def find_distances_between_common_runners():
                     distances_between_each_runner.extend(
                         names_and_distance_between_runners
                     )
+
                 counter += 1
                 counter_e += 1
             runner_counter += 1

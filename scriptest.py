@@ -20,14 +20,22 @@ def f():
         )
 
     distances_beaten = []
-    result_runners = []
+    result_runners = []   
+    finishing_positions = []
+    finishing_position = browser.find_elements_by_xpath("//span[contains(@class, 'rp-horseTable__pos__number')]")
+    for pos in finishing_position:
+        finishing_positions.append(pos.text)
     for runner in runners_in_results_href:
         result_runners.append(runner.text)
     for distance in distance_beaten:
         distances_beaten.append(distance.text)
     # new_list = [result_runners[0] + "," + " " + result_runners[1] + " " + ":" + " " +  distances_beaten[1]]
-    q = distances_beaten[0:6]
-    return q
+    # q = distances_beaten[0:6]
+    # return q
+    al = zip(result_runners, finishing_positions)
+    al_list = list(al)
+    return al_list
+
     # return new_list
     # i=0
     # while i <= len(result_runners):
