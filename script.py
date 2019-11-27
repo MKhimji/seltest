@@ -129,6 +129,8 @@ def find_common_hrefs_between_runners():
     F.close()
     yield set_common_hrefs
 
+def firstTwo(string):
+    return string[:2]
 
 # find runners in any profile which have runners in common with
 # current runne
@@ -268,7 +270,8 @@ def find_distances_between_common_runners():
                     )
                 browser.get(unique_results[counter_e])
                 href_and_pos_tuple = (href_and_pos_list[href_and_pos_counter])
-                yield href_and_pos_tuple
+                href_and_pos_tuple_list = list(href_and_pos_tuple)
+                yield href_and_pos_tuple_list
                 runners_in_results_href = browser.find_elements_by_xpath(
                     "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
@@ -277,6 +280,7 @@ def find_distances_between_common_runners():
                     )
                 result_runners = []
                 distances_beaten = []
+                final_distances_beaten = []
                 for runner in runners_in_results_href:
                     if runner.text != profile_names[runner_counter]:
                         result_runners.append(runner.text)
@@ -284,22 +288,31 @@ def find_distances_between_common_runners():
                     # if distance != the distance
                     # related to profile_name[runner_counter]
                     distances_beaten.append(distance.text)
+                    for dist in distances_beaten:
+                        first2 = firstTwo(dist)
+                        final_distances_beaten.append(first2)
 
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
-                # z = 1 
-                # r = (href_and_pos_tuple[1] - 1)
+                z = 1 
+                # r = (int(href_and_pos_tuple[1]) - 1)
                 # q = distances_beaten[r:z]
 
                 while d <= len(result_runners) - 1:
+
+                    r = (int(href_and_pos_tuple_list[1][1]-1))
+                    q = [int(i) for i in distances_beaten]
+                    qa = q[r:z]
+                    qa_sum = sum(qa)
                     names_and_distance_between_runners = [
                         profile_names[runner_counter]
                         + result_runners[d]
-                        + distances_beaten[d]
+                        + distances_beaten[qa_sum]
                         ]
 
                     d += 1
+                    z += 1
 
                     yield names_and_distance_between_runners
                     distances_between_each_runner.extend(
