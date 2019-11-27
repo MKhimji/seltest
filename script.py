@@ -230,6 +230,8 @@ def find_distances_between_common_runners():
 
             distances_between_each_runner = []
             finishing_positions = []
+            final_finishing_positions = []
+            
             finishing_position = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'false')]"
                         )
@@ -237,7 +239,7 @@ def find_distances_between_common_runners():
                 finishing_positions.append(pos.text)
                 for pos_text in finishing_positions:
                     first_char = pos_text[0]
-
+                    final_finishing_positions.append(first_char)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -247,15 +249,16 @@ def find_distances_between_common_runners():
                     if len(j) > 35
                     ]
             seen = set()
-            unique_results = [x for x in results_list_without_string if not (x in seen or seen.add(x))]
-            href_and_pos = zip(unique_results, finishing_positions)
+            unique_results = [x for x in results_list_without_string
+                              if not (x in seen or seen.add(x))]
+            href_and_pos = zip(unique_results, final_finishing_positions)
             href_and_pos_list = list(href_and_pos)
             yield href_and_pos_list
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
-            kk = 0
+            href_and_pos_counter = 0
             while counter <= len(unique_results):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
@@ -264,9 +267,8 @@ def find_distances_between_common_runners():
                     browser.window_handles[no_of_windows - 1]
                     )
                 browser.get(unique_results[counter_e])
-                new_tuple = (href_and_pos_list[kk])
-                # print(browser.current_url)
-                yield new_tuple
+                href_and_pos_tuple = (href_and_pos_list[href_and_pos_counter])
+                yield href_and_pos_tuple
                 runners_in_results_href = browser.find_elements_by_xpath(
                     "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
@@ -276,7 +278,8 @@ def find_distances_between_common_runners():
                 result_runners = []
                 distances_beaten = []
                 for runner in runners_in_results_href:
-                    result_runners.append(runner.text)
+                    if runner.text != profile_names[runner_counter]:
+                        result_runners.append(runner.text)
                 for distance in distance_beaten:
                     # if distance != the distance
                     # related to profile_name[runner_counter]
@@ -286,7 +289,7 @@ def find_distances_between_common_runners():
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
                 # z = 1 
-                # r = ( - 1)
+                # r = (href_and_pos_tuple[1] - 1)
                 # q = distances_beaten[r:z]
 
                 while d <= len(result_runners) - 1:
@@ -305,7 +308,7 @@ def find_distances_between_common_runners():
 
                 counter += 1
                 counter_e += 1
-                kk += 1
+                href_and_pos_counter += 1
             runner_counter += 1
             c += 1
             e += 1
