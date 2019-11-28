@@ -4,7 +4,8 @@ Web scraping rp.com.
 """
 
 import re
-from itertools import permutations, combinations
+from fractions import Fraction
+from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 
@@ -129,11 +130,14 @@ def find_common_hrefs_between_runners():
     F.close()
     yield set_common_hrefs
 
-def firstTwo(string):
-    return string[:2]
+
+def cut_first_n_characters(string, n):
+    return string[:n]
 
 # find runners in any profile which have runners in common with
 # current runne
+
+
 def find_distances_between_common_runners():
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
     url = 'https://www.racingpost.com'
@@ -233,15 +237,15 @@ def find_distances_between_common_runners():
             distances_between_each_runner = []
             finishing_positions = []
             final_finishing_positions = []
-            
             finishing_position = browser.find_elements_by_xpath(
                     "//span[contains(@class, 'false')]"
                         )
             for pos in finishing_position:
                 finishing_positions.append(pos.text)
                 for pos_text in finishing_positions:
-                    first_char = pos_text[0]
-                    final_finishing_positions.append(first_char)
+                    pos_text_final = pos_text.replace('/', '')
+                    first_two_char = int(pos_text_final[:2])
+                    final_finishing_positions.append(first_two_char)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -285,30 +289,27 @@ def find_distances_between_common_runners():
                     if runner.text != profile_names[runner_counter]:
                         result_runners.append(runner.text)
                 for distance in distance_beaten:
-                    # if distance != the distance
-                    # related to profile_name[runner_counter]
                     distances_beaten.append(distance.text)
-                    for dist in distances_beaten:
-                        first2 = firstTwo(dist)
-                        final_distances_beaten.append(first2)
+                for final_distance in distances_beaten:
+                    # could be up to say '100 1/2' but no more than 4 characters
+                    first4 = cut_first_n_characters(final_distance, 4)
+                    first4_decimal = float(sum(fractions.Fraction(x) for x in unidecode.unidecode(first4).split())) 
+                    final_distances_beaten.append(first4_decimal)
 
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
                 z = 1 
-                # r = (int(href_and_pos_tuple[1]) - 1)
-                # q = distances_beaten[r:z]
 
                 while d <= len(result_runners) - 1:
 
-                    r = (int(href_and_pos_tuple_list[1][1]-1))
-                    q = [int(i) for i in distances_beaten]
-                    qa = q[r:z]
+                    r = int(href_and_pos_tuple_list[1]) - 1
+                    qa = final_distances_beaten[r:z]
                     qa_sum = sum(qa)
                     names_and_distance_between_runners = [
                         profile_names[runner_counter]
                         + result_runners[d]
-                        + distances_beaten[qa_sum]
+                        + qa_sum
                         ]
 
                     d += 1
