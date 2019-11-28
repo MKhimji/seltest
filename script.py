@@ -89,7 +89,7 @@ def find_common_hrefs_between_runners():
 
         c = 1
         e = 0
-        # Get the profile of each runner in a new tab
+        # Get the profile of each runner inew tab
         # Collect and filter their results
         while c <= no_of_runners:
             browser.find_element_by_css_selector(
@@ -242,10 +242,9 @@ def find_distances_between_common_runners():
                         )
             for pos in finishing_position:
                 finishing_positions.append(pos.text)
-                for pos_text in finishing_positions:
-                    pos_text_final = pos_text.replace('/', '')
-                    first_two_char = int(pos_text_final[:2])
-                    final_finishing_positions.append(first_two_char)
+            for pos_text in finishing_positions:
+                pos_text_final = int(pos_text.split("/")[0])
+                final_finishing_positions.append(pos_text_final)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -285,16 +284,22 @@ def find_distances_between_common_runners():
                 result_runners = []
                 distances_beaten = []
                 final_distances_beaten = []
+                final_distances_beaten_decimal = []
                 for runner in runners_in_results_href:
                     if runner.text != profile_names[runner_counter]:
                         result_runners.append(runner.text)
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
+
                 for final_distance in distances_beaten:
                     # could be up to say '100 1/2' but no more than 4 characters
-                    first4 = cut_first_n_characters(final_distance, 4)
-                    first4_decimal = float(sum(fractions.Fraction(x) for x in unidecode.unidecode(first4).split())) 
-                    final_distances_beaten.append(first4_decimal)
+                    final_distance_split = final_distance.split("[")[0]
+                    if final_distance_split == 'nse' or 'shd' or 'hd' or 'nk':
+                        final_distance_split.replace(final_distance_split, '0')
+                        final_distances_beaten.append(final_distance_split)
+                for final_distance_beaten in final_distances_beaten:
+                    final_distance_decimal = float(sum(Fraction(x) for x in unidecode(final_distance_split).split())) 
+                    final_distances_beaten_decimal.append(final_distance_decimal)
 
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
@@ -304,12 +309,12 @@ def find_distances_between_common_runners():
                 while d <= len(result_runners) - 1:
 
                     r = int(href_and_pos_tuple_list[1]) - 1
-                    qa = final_distances_beaten[r:z]
+                    qa = final_distances_beaten_decimal[r:z]
                     qa_sum = sum(qa)
                     names_and_distance_between_runners = [
                         profile_names[runner_counter]
                         + result_runners[d]
-                        + qa_sum
+                        + str(qa_sum)
                         ]
 
                     d += 1
