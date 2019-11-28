@@ -131,8 +131,8 @@ def find_common_hrefs_between_runners():
     yield set_common_hrefs
 
 
-def cut_first_n_characters(string, n):
-    return string[:n]
+# def cut_first_n_characters(string, n):
+    # return string[:n]
 
 # find runners in any profile which have runners in common with
 # current runne
@@ -293,12 +293,15 @@ def find_distances_between_common_runners():
 
                 for final_distance in distances_beaten:
                     # could be up to say '100 1/2' but no more than 4 characters
-                    final_distance_split = final_distance.split("[")[0]
-                    if final_distance_split == 'nse' or 'shd' or 'hd' or 'nk':
-                        final_distance_split.replace(final_distance_split, '0')
-                        final_distances_beaten.append(final_distance_split)
+                    final_isolated_distance = final_distance.split("[")[0]
+                    final_distances_beaten.append(final_isolated_distance)
+                for final_isolated_distance in final_distances_beaten:
+                    match_words = re.match(r'\D{2,3}', final_isolated_distance)
+                    if match_words:
+                        final_isolated_distance.replace(final_isolated_distance, '0')
+                        yield final_distances_beaten
                 for final_distance_beaten in final_distances_beaten:
-                    final_distance_decimal = float(sum(Fraction(x) for x in unidecode(final_distance_split).split())) 
+                    final_distance_decimal = float(sum(Fraction(x) for x in unidecode(final_distance_beaten).split())) 
                     final_distances_beaten_decimal.append(final_distance_decimal)
 
                 browser.find_element_by_css_selector(
