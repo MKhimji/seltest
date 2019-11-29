@@ -292,27 +292,27 @@ def find_distances_between_common_runners():
                     distances_beaten.append(distance.text)
 
                 for final_distance in distances_beaten:
-                    # could be up to say '100 1/2' but no more than 4 characters
                     final_isolated_distance = final_distance.split("[")[0]
                     final_distances_beaten.append(final_isolated_distance)
                 for final_isolated_distance in final_distances_beaten:
-                    match_words = re.match(r'\D{2,3}', final_isolated_distance)
+                    match_words = re.search(r'\D{2,3}', final_isolated_distance)
                     if match_words:
                         final_isolated_distance.replace(final_isolated_distance, '0')
-                        yield final_distances_beaten
-                for final_distance_beaten in final_distances_beaten:
-                    final_distance_decimal = float(sum(Fraction(x) for x in unidecode(final_distance_beaten).split())) 
+                yield final_distances_beaten
+                for final_isolated_distance in final_distances_beaten:
+                    final_distance_decimal = float(sum(Fraction(x) for x in unidecode(final_isolated_distance).split())) 
                     final_distances_beaten_decimal.append(final_distance_decimal)
+                yield final_distances_beaten_decimal
 
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
-                z = 1 
+                z = 0 
 
                 while d <= len(result_runners) - 1:
 
-                    r = int(href_and_pos_tuple_list[1]) - 1
-                    qa = final_distances_beaten_decimal[r:z]
+                    r = href_and_pos_tuple_list[1]  
+                    qa = final_distances_beaten_decimal[z:r]
                     qa_sum = sum(qa)
                     names_and_distance_between_runners = [
                         profile_names[runner_counter]
