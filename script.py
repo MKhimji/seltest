@@ -293,18 +293,21 @@ def find_distances_between_common_runners():
 
                 for final_distance in distances_beaten:
                     final_isolated_distance = final_distance.split("[")[0]
-                    final_distances_beaten.append(final_isolated_distance)
-                new = ['0' if x == 'nk' or x == 'sh' or x == 'shd' or x == 'hd'
-                       or x == 'nse' or x == 'dist'
-                       else x for x in final_distances_beaten
-                       ]
+                    final_isolated_distance_no_whitespace = final_isolated_distance.strip()
+
+                    final_distances_beaten.append(final_isolated_distance_no_whitespace)
+                final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' else x for x in final_distances_beaten]
+
+
+                yield final_distances_beaten[:]
+                # new = ['0' if x == 'nk' if x == 'sh' if x == 'shd' if x == 'hd' if x == 'nse' if x == 'dist' else x for x in final_distances_beaten]
                 # for final_isolated_distance in final_distances_beaten:
                     # match_words = re.search(r'\D{2,4}', final_isolated_distance)
                     # if match_words:
                         # final_isolated_distance.replace(final_isolated_distance, '0')
-                yield new
-                for new_one in new:
-                    final_distance_decimal = float(sum(Fraction(y) for y in unidecode(new_one).split()))
+                # yield new
+                for fd in final_distances_beaten:
+                    final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
                     final_distances_beaten_decimal.append(final_distance_decimal)
                 yield final_distances_beaten_decimal
 
