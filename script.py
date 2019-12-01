@@ -299,14 +299,14 @@ def find_distances_between_common_runners():
                 final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' else x for x in final_distances_beaten]
 
 
-                yield final_distances_beaten[:]
+                yield final_distances_beaten[:][1:]
                 # new = ['0' if x == 'nk' if x == 'sh' if x == 'shd' if x == 'hd' if x == 'nse' if x == 'dist' else x for x in final_distances_beaten]
                 # for final_isolated_distance in final_distances_beaten:
                     # match_words = re.search(r'\D{2,4}', final_isolated_distance)
                     # if match_words:
                         # final_isolated_distance.replace(final_isolated_distance, '0')
                 # yield new
-                for fd in final_distances_beaten:
+                for fd in final_distances_beaten[:][1:]:
                     final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
                     final_distances_beaten_decimal.append(final_distance_decimal)
                 yield final_distances_beaten_decimal
@@ -314,24 +314,41 @@ def find_distances_between_common_runners():
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
-                z = 1 
-
+                z = 0
+                r = href_and_pos_tuple_list[1] - 1
                 while d <= len(result_runners) - 1:
-
-                    r = href_and_pos_tuple_list[1]  
-                    # if r < href_and_pos_tuple_list[1]:
-                    qa = final_distances_beaten_decimal[z:r]
-                    # if r == href_and_pos_tuple_list[1]:
-                        # qa = final_distances_beaten_decimal[r:r]
-                    # if r > href_and_pos_tuple_list[1]:
-                        # qa = final_distances_beaten_decimal[r:z]
-
-                    qa_sum = sum(qa)
-                    names_and_distance_between_runners = [
-                        profile_names[runner_counter]
-                        + result_runners[d]
-                        + str(qa_sum)
-                        ]
+                    if href_and_pos_tuple_list[1] == 1:
+                        qa = final_distances_beaten_decimal[1:]
+                        qa_sum = sum(qa)
+                        names_and_distance_between_runners = [
+                            profile_names[runner_counter]
+                            + result_runners[d]
+                            + str(qa_sum)
+                            ]
+                    if href_and_pos_tuple_list != 1:
+                        if z < r:
+                            distances_up = final_distances_beaten_decimal[z:r]
+                    
+                            names_and_distance_between_runners = [
+                                profile_names[runner_counter]
+                                + result_runners[d]
+                                + str(sum(distances_up))
+                                ]
+                        if z == r:
+                            
+                            qa = final_distances_beaten_decimal[r]
+                            names_and_distance_between_runners = [
+                                profile_names[runner_counter]
+                                + result_runners[d]
+                                + str(qa)
+                                ]
+                        if z > r:
+                            distances_down = final_distances_beaten_decimal[r:z+1]
+                            names_and_distance_between_runners = [
+                                profile_names[runner_counter]
+                                + result_runners[d]
+                                + str(sum(distances_down))
+                                ]
 
 
                     d += 1
