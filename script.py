@@ -259,14 +259,15 @@ def find_distances_between_common_runners():
                               if not (x in seen or seen.add(x))]
             href_and_pos = zip(unique_results, final_finishing_positions)
             href_and_pos_list = list(href_and_pos)
-            if href_and_pos_list[1] != 'F':
-                yield href_and_pos_list
+            if href_and_pos_list[runner_counter][1] != 'F':
+                cc = href_and_pos_list[1:]
+                yield cc
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
             href_and_pos_counter = 0
-            while counter <= len(unique_results):
+            while counter <= len(cc):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
