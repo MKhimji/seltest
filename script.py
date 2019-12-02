@@ -243,8 +243,9 @@ def find_distances_between_common_runners():
             for pos in finishing_position:
                 finishing_positions.append(pos.text)
             for pos_text in finishing_positions:
-                pos_text_final = int(pos_text.split("/")[0])
-                final_finishing_positions.append(pos_text_final)
+                pos_text_final = pos_text.split("/")[0]
+                if pos_text_final != 'F':
+                    final_finishing_positions.append(pos_text_final)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -258,7 +259,8 @@ def find_distances_between_common_runners():
                               if not (x in seen or seen.add(x))]
             href_and_pos = zip(unique_results, final_finishing_positions)
             href_and_pos_list = list(href_and_pos)
-            yield href_and_pos_list
+            if href_and_pos_list[1] != 'F':
+                yield href_and_pos_list
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
@@ -271,7 +273,7 @@ def find_distances_between_common_runners():
                 browser.switch_to.window(
                     browser.window_handles[no_of_windows - 1]
                     )
-                browser.get(unique_results[counter_e])
+                browser.get(href_and_pos_list[counter_e][0])
                 href_and_pos_tuple = (href_and_pos_list[href_and_pos_counter])
                 href_and_pos_tuple_list = list(href_and_pos_tuple)
                 yield href_and_pos_tuple_list
@@ -295,17 +297,10 @@ def find_distances_between_common_runners():
                     final_isolated_distance = final_distance.split("[")[0]
                     final_isolated_distance_no_whitespace = final_isolated_distance.strip()
 
-                    final_distances_beaten.append(final_isolated_distance_no_whitespace)
+                final_distances_beaten.append(final_isolated_distance_no_whitespace)
                 final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' else x for x in final_distances_beaten]
 
-
                 yield final_distances_beaten[:][1:]
-                # new = ['0' if x == 'nk' if x == 'sh' if x == 'shd' if x == 'hd' if x == 'nse' if x == 'dist' else x for x in final_distances_beaten]
-                # for final_isolated_distance in final_distances_beaten:
-                    # match_words = re.search(r'\D{2,4}', final_isolated_distance)
-                    # if match_words:
-                        # final_isolated_distance.replace(final_isolated_distance, '0')
-                # yield new
                 for fd in final_distances_beaten[:][1:]:
                     final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
                     final_distances_beaten_decimal.append(final_distance_decimal)
@@ -315,12 +310,12 @@ def find_distances_between_common_runners():
                     "body").send_keys(Keys.CONTROL + 'w')
                 d = 0
                 z = 0
-                r = href_and_pos_tuple_list[1] - 1
+                r = int(href_and_pos_tuple_list[1]) - 1
                 while d <= len(result_runners) - 1:
                     if href_and_pos_tuple_list[1] == 1:
                         qa = final_distances_beaten_decimal[1:]
                         qa_sum = sum(qa)
-                        names_and_distance_between_runners = (
+                        names_and_distance_between_runners_tuple = (
                             profile_names[runner_counter],
                             result_runners[d],
                             str(qa_sum)
@@ -333,9 +328,6 @@ def find_distances_between_common_runners():
                                 result_runners[d],
                                 str(sum(distances_up))
                                 )
-                            names_and_distance_between_runners.append(
-                                    names_and_distance_between_runners_tuple
-                                    )
                         if z == r:
                             qa = final_distances_beaten_decimal[r]
                             names_and_distance_between_runners_tuple = (
@@ -344,29 +336,22 @@ def find_distances_between_common_runners():
                                 str(qa)
                                 )
 
-                            names_and_distance_between_runners.append(
-                                    names_and_distance_between_runners_tuple
-                                    )
-
                         if z > r:
                             distances_down = final_distances_beaten_decimal[r:z+1]
-                            names_and_distance_between_runners = (
+                            names_and_distance_between_runners_tuple = (
                                 profile_names[runner_counter],
                                 result_runners[d],
                                 str(sum(distances_down))
                                 )
 
-                            names_and_distance_between_runners.append(
-                                    names_and_distance_between_runners_tuple
-                                    )
 
                     d += 1
                     z += 1
 
-                    yield names_and_distance_between_runners
-                    distances_between_each_runner.extend(
-                        names_and_distance_between_runners
-                    )
+                    yield names_and_distance_between_runners_tuple
+                    distances_between_each_runner.extend[
+                        names_and_distance_between_runners_tuple
+                    ]
 
                 counter += 1
                 counter_e += 1
