@@ -259,23 +259,24 @@ def find_distances_between_common_runners():
                               if not (x in seen or seen.add(x))]
             href_and_pos = zip(unique_results, final_finishing_positions)
             href_and_pos_list = list(href_and_pos)
-            if href_and_pos_list[runner_counter][1] != 'F':
-                cc = href_and_pos_list[1:]
-                yield cc
+            o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR']
+
+            # o = [' ' if i[1] == 'F' or i[1] == 'PU' else 
+            yield o
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
             counter = 1
             counter_e = 0
             href_and_pos_counter = 0
-            while counter <= len(cc):
+            while counter <= len(o):
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(
                     browser.window_handles[no_of_windows - 1]
                     )
-                browser.get(href_and_pos_list[counter_e][0])
-                href_and_pos_tuple = (href_and_pos_list[href_and_pos_counter])
+                browser.get(o[counter_e][0])
+                href_and_pos_tuple = (o[href_and_pos_counter])
                 href_and_pos_tuple_list = list(href_and_pos_tuple)
                 yield href_and_pos_tuple_list
                 runners_in_results_href = browser.find_elements_by_xpath(
@@ -350,9 +351,9 @@ def find_distances_between_common_runners():
                     z += 1
 
                     yield names_and_distance_between_runners_tuple
-                    distances_between_each_runner.extend[
+                    distances_between_each_runner.extend(
                         names_and_distance_between_runners_tuple
-                    ]
+                    )
 
                 counter += 1
                 counter_e += 1
