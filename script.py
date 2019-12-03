@@ -244,8 +244,7 @@ def find_distances_between_common_runners():
                 finishing_positions.append(pos.text)
             for pos_text in finishing_positions:
                 pos_text_final = pos_text.split("/")[0]
-                if pos_text_final != 'F':
-                    final_finishing_positions.append(pos_text_final)
+                final_finishing_positions.append(pos_text_final)
             for res in results:
                 result_href = res.get_attribute("href")
                 results_list.append(result_href)
@@ -260,8 +259,6 @@ def find_distances_between_common_runners():
             href_and_pos = zip(unique_results, final_finishing_positions)
             href_and_pos_list = list(href_and_pos)
             o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR']
-
-            # o = [' ' if i[1] == 'F' or i[1] == 'PU' else 
             yield o
             browser.find_element_by_css_selector(
                 "body").send_keys(Keys.CONTROL + 'w')
@@ -294,12 +291,10 @@ def find_distances_between_common_runners():
                         result_runners.append(runner.text)
                 for distance in distance_beaten:
                     distances_beaten.append(distance.text)
-
                 for final_distance in distances_beaten:
                     final_isolated_distance = final_distance.split("[")[0]
                     final_isolated_distance_no_whitespace = final_isolated_distance.strip()
-
-                final_distances_beaten.append(final_isolated_distance_no_whitespace)
+                    final_distances_beaten.append(final_isolated_distance_no_whitespace)
                 final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' else x for x in final_distances_beaten]
 
                 yield final_distances_beaten[:][1:]
