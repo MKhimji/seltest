@@ -155,6 +155,7 @@ def find_distances_between_common_runners():
         string = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', racecard_href)
         if string:
             with open('course_list.txt', 'r') as course_list:
+                #racecard_href.split("/")[5] is the course name
                 course = racecard_href.split("/")[5]
                 contents = course_list.read()
                 if course in contents:
@@ -193,170 +194,180 @@ def find_distances_between_common_runners():
             "> div.RC-cardHeader__courseInfo > div.RC-courseHeader"
             "> div.RC-courseHeader__mainContentHolder > a > h1"
         )
+        age_bracket = browser.find_element_by_css_selector(
+        "body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop > span:nth-child(4)")
+        
         print(venue.text)
         print(racecard_time.text)
+        print(age_bracket.text)
+        if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] == 2:
 
-        F.write('{} {}'.format(venue.text, racecard_time.text))
-        F.write("\n")
-        runners_profile_hrefs = []
-        profile_names = []
-        for runner_name in runner_names:
-            profile = runner_name.get_attribute("href")
-            profile_name = runner_name.text
-            runners_profile_hrefs.append(profile)
-            profile_names.append(profile_name)
-        no_of_runners = len(runners_profile_hrefs)
-        print("No of runners:", no_of_runners)
 
-        c = 1
-        e = 0
-        runner_counter = 0
+            F.write('{} {}'.format(venue.text, racecard_time.text))
+            F.write("\n")
+            runners_profile_hrefs = []
+            profile_names = []
+            for runner_name in runner_names:
+                profile = runner_name.get_attribute("href")
+                profile_name = runner_name.text
+                runners_profile_hrefs.append(profile)
+                profile_names.append(profile_name)
+            no_of_runners = len(runners_profile_hrefs)
+            print("No of runners:", no_of_runners)
 
-        # Get the profile of each runner in a new tab
-        # Collect and filter their results
-        # Close the tab
+            c = 1
+            e = 0
+            runner_counter = 0
 
-        while c <= no_of_runners:
-            browser.find_element_by_css_selector(
-                "body").send_keys(Keys.CONTROL + 't')
-            no_of_windows = len(browser.window_handles)
-            browser.switch_to.window(browser.window_handles[no_of_windows - 1])
-            browser.get(runners_profile_hrefs[e])
-            print(browser.current_url)
-            results = browser.find_elements_by_xpath(
-                "//a[contains(@href, '/results/')]")
+            # Get the profile of each runner in a new tab
+            # Collect and filter their results
+            # Close the tab
 
-            # Loop through one runner at a time
-            # appending the urls of the results of
-            # that runner to results_list
-
-            results_list = []
-
-            # on one racecard
-
-            distances_between_each_runner = []
-            finishing_positions = []
-            final_finishing_positions = []
-            finishing_position = browser.find_elements_by_xpath(
-                    "//span[contains(@class, 'false')]"
-                        )
-            for pos in finishing_position:
-                finishing_positions.append(pos.text)
-            for pos_text in finishing_positions:
-                pos_text_final = pos_text.split("/")[0]
-                final_finishing_positions.append(pos_text_final)
-            for res in results:
-                result_href = res.get_attribute("href")
-                results_list.append(result_href)
-                results_list_without_string = [
-                    j for j in results_list
-                    if "fullReplay-profiles" not in j
-                    if len(j) > 35
-                    ]
-            seen = set()
-            unique_results = [x for x in results_list_without_string
-                              if not (x in seen or seen.add(x))]
-            href_and_pos = zip(unique_results, final_finishing_positions)
-            href_and_pos_list = list(href_and_pos)
-            o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR']
-            yield o
-            browser.find_element_by_css_selector(
-                "body").send_keys(Keys.CONTROL + 'w')
-            counter = 1
-            counter_e = 0
-            href_and_pos_counter = 0
-            while counter <= len(o):
+            while c <= no_of_runners:
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 't')
                 no_of_windows = len(browser.window_handles)
-                browser.switch_to.window(
-                    browser.window_handles[no_of_windows - 1]
-                    )
-                browser.get(o[counter_e][0])
-                href_and_pos_tuple = (o[href_and_pos_counter])
-                href_and_pos_tuple_list = list(href_and_pos_tuple)
-                yield href_and_pos_tuple_list
-                runners_in_results_href = browser.find_elements_by_xpath(
-                    "//a[contains(@class, 'rp-horseTable__horse__name')]"
-                    )
-                distance_beaten = browser.find_elements_by_xpath(
-                    "//span[contains(@class, 'rp-horseTable__pos__length')]"
-                    )
-                result_runners = []
-                distances_beaten = []
-                final_distances_beaten = []
-                final_distances_beaten_decimal = []
-                for runner in runners_in_results_href:
-                    if runner.text != profile_names[runner_counter]:
-                        result_runners.append(runner.text)
-                for distance in distance_beaten:
-                    distances_beaten.append(distance.text)
-                for final_distance in distances_beaten:
-                    final_isolated_distance = final_distance.split("[")[0]
-                    final_isolated_distance_no_whitespace = final_isolated_distance.strip()
-                    final_distances_beaten.append(final_isolated_distance_no_whitespace)
-                final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' else x for x in final_distances_beaten]
+                browser.switch_to.window(browser.window_handles[no_of_windows - 1])
+                browser.get(runners_profile_hrefs[e])
+                print(browser.current_url)
+                results = browser.find_elements_by_xpath(
+                    "//a[contains(@href, '/results/')]")
 
-                yield final_distances_beaten[:][1:]
-                for fd in final_distances_beaten[:][1:]:
-                    final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
-                    final_distances_beaten_decimal.append(final_distance_decimal)
-                yield final_distances_beaten_decimal
+                # Loop through one runner at a time
+                # appending the urls of the results of
+                # that runner to results_list
 
+                results_list = []
+
+                # on one racecard
+
+                distances_between_each_runner = []
+                finishing_positions = []
+                final_finishing_positions = []
+                finishing_position = browser.find_elements_by_xpath(
+                        "//span[contains(@class, 'false')]"
+                            )
+                for pos in finishing_position:
+                    finishing_positions.append(pos.text)
+                for pos_text in finishing_positions:
+                    pos_text_final = pos_text.split("/")[0]
+                    final_finishing_positions.append(pos_text_final)
+                for res in results:
+                    result_href = res.get_attribute("href")
+                    results_list.append(result_href)
+                    results_list_without_string = [
+                        j for j in results_list
+                        if "fullReplay-profiles" not in j
+                        if len(j) > 35
+                        ]
+                seen = set()
+                unique_results = [x for x in results_list_without_string
+                                  if not (x in seen or seen.add(x))]
+                href_and_pos = zip(unique_results, final_finishing_positions)
+                href_and_pos_list = list(href_and_pos)
+                o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR']
+                yield o
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
-                d = 0
-                z = 0
-                r = int(href_and_pos_tuple_list[1]) - 1
-                while d <= len(result_runners) - 1:
-                    if href_and_pos_tuple_list[1] == 1:
-                        qa = final_distances_beaten_decimal[1:]
-                        qa_sum = sum(qa)
-                        names_and_distance_between_runners_tuple = (
-                            profile_names[runner_counter],
-                            result_runners[d],
-                            str(qa_sum)
-                            )
-                    if href_and_pos_tuple_list != 1:
-                        if z < r:
-                            distances_up = final_distances_beaten_decimal[z:r]
+                counter = 1
+                counter_e = 0
+                href_and_pos_counter = 0
+                while counter <= len(o):
+                    browser.find_element_by_css_selector(
+                        "body").send_keys(Keys.CONTROL + 't')
+                    no_of_windows = len(browser.window_handles)
+                    browser.switch_to.window(
+                        browser.window_handles[no_of_windows - 1]
+                        )
+                    browser.get(o[counter_e][0])
+                    href_and_pos_tuple = (o[href_and_pos_counter])
+                    href_and_pos_tuple_list = list(href_and_pos_tuple)
+                    yield href_and_pos_tuple_list
+                    runners_in_results_href = browser.find_elements_by_xpath(
+                        "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                        )
+                    distance_beaten = browser.find_elements_by_xpath(
+                        "//span[contains(@class, 'rp-horseTable__pos__length')]"
+                        )
+                    result_runners = []
+                    distances_beaten = []
+                    final_distances_beaten = []
+                    final_distances_beaten_decimal = []
+                    for runner in runners_in_results_href:
+                        if runner.text != profile_names[runner_counter]:
+                            result_runners.append(runner.text)
+                    for distance in distance_beaten:
+                        distances_beaten.append(distance.text)
+                    for final_distance in distances_beaten:
+                        final_isolated_distance = final_distance.split("[")[0]
+                        final_isolated_distance_no_whitespace = final_isolated_distance.strip()
+                        final_distances_beaten.append(final_isolated_distance_no_whitespace)
+                    final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' or x == 'dht' or x == 'snk' else x for x in final_distances_beaten]
+
+                    yield final_distances_beaten[:][1:]
+                    for fd in final_distances_beaten[:][1:]:
+                        final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
+                        final_distances_beaten_decimal.append(final_distance_decimal)
+                    yield final_distances_beaten_decimal
+
+                    browser.find_element_by_css_selector(
+                        "body").send_keys(Keys.CONTROL + 'w')
+                    d = 0
+                    z = 0
+                    r = int(href_and_pos_tuple_list[1]) - 1
+                    while d <= len(result_runners) - 1:
+                        if href_and_pos_tuple_list[1] == 1:
+                            qa = final_distances_beaten_decimal[1:]
+                            qa_sum = sum(qa)
                             names_and_distance_between_runners_tuple = (
                                 profile_names[runner_counter],
                                 result_runners[d],
-                                str(sum(distances_up))
+                                str(qa_sum)
                                 )
-                        if z == r:
-                            qa = final_distances_beaten_decimal[r]
-                            names_and_distance_between_runners_tuple = (
-                                profile_names[runner_counter],
-                                result_runners[d],
-                                str(qa)
-                                )
+                        if href_and_pos_tuple_list != 1:
+                            if z < r:
+                                distances_up = final_distances_beaten_decimal[z:r]
+                                names_and_distance_between_runners_tuple = (
+                                    profile_names[runner_counter],
+                                    result_runners[d],
+                                    str(sum(distances_up))
+                                    )
+                            if z == r:
+                                qa = final_distances_beaten_decimal[r]
+                                names_and_distance_between_runners_tuple = (
+                                    profile_names[runner_counter],
+                                    result_runners[d],
+                                    str(qa)
+                                    )
 
-                        if z > r:
-                            distances_down = final_distances_beaten_decimal[r:z+1]
-                            names_and_distance_between_runners_tuple = (
-                                profile_names[runner_counter],
-                                result_runners[d],
-                                str(sum(distances_down))
-                                )
+                            if z > r:
+                                distances_down = final_distances_beaten_decimal[r:z+1]
+                                names_and_distance_between_runners_tuple = (
+                                    profile_names[runner_counter],
+                                    result_runners[d],
+                                    str(sum(distances_down))
+                                    )
 
 
-                    d += 1
-                    z += 1
+                        d += 1
+                        z += 1
 
-                    yield names_and_distance_between_runners_tuple
-                    distances_between_each_runner.extend(
-                        names_and_distance_between_runners_tuple
-                    )
+                        yield names_and_distance_between_runners_tuple
+                        distances_between_each_runner.extend(
+                            names_and_distance_between_runners_tuple
+                        )
 
-                counter += 1
-                counter_e += 1
-                href_and_pos_counter += 1
-            runner_counter += 1
-            c += 1
-            e += 1
-            yield distances_between_each_runner
+                    counter += 1
+                    counter_e += 1
+                    href_and_pos_counter += 1
+                runner_counter += 1
+                c += 1
+                e += 1
+                yield distances_between_each_runner
         i += 1
         n += 1
     F.close()
+
+for item in find_distances_between_common_runners():
+    print(item)
+
