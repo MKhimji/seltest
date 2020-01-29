@@ -265,7 +265,7 @@ def find_distances_between_common_runners():
                                   if not (x in seen or seen.add(x))]
                 href_and_pos = zip(unique_results, final_finishing_positions)
                 href_and_pos_list = list(href_and_pos)
-                o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR']
+                o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD']
                 yield o
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
@@ -330,7 +330,7 @@ def find_distances_between_common_runners():
                                 names_and_distance_between_runners_tuple = (
                                     profile_names[runner_counter],
                                     result_runners[d],
-                                    str(sum(distances_up))
+                                    str(-sum(distances_up))
                                     )
                             if z == r:
                                 qa = final_distances_beaten_decimal[r]
