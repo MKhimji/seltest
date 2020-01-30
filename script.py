@@ -229,6 +229,15 @@ def find_distances_between_common_runners():
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(browser.window_handles[no_of_windows - 1])
                 browser.get(runners_profile_hrefs[e])
+
+                form_table = browser.find_element_by_xpath(
+                "//table[contains(@class, "
+                "'ui-table hp-formTable ui-table_type1 ui-table_sortable' "
+                ")]"
+                )
+
+                for row in form_table.find_elements_by_xpath(".//tr"):
+                    print([td.text for td in row.find_elements_by_xpath(".//td[@class='ui-table__cell']")])
                 print(browser.current_url)
                 results = browser.find_elements_by_xpath(
                     "//a[contains(@href, '/results/')]")
