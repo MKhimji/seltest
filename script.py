@@ -237,7 +237,11 @@ def find_distances_between_common_runners():
                 )
 
                 for row in form_table.find_elements_by_xpath(".//tr"):
-                    print([td.text for td in row.find_elements_by_xpath(".//td[@class='ui-table__cell']")])
+                    form_line = ([td.text for td in row.find_elements_by_xpath(".//td[@class='ui-table__cell']")])
+                    for fl in form_line:
+                        form_line[0] = form_line[0].strip("'\n'video")
+                        print(form_line)
+                
                 print(browser.current_url)
                 results = browser.find_elements_by_xpath(
                     "//a[contains(@href, '/results/')]")
