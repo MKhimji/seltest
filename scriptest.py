@@ -63,3 +63,7 @@ def yy():
     href_and_pos = zip(unique_results, finishing_positions)
     href_and_pos_list = list(href_and_pos)
     return href_and_pos_list
+
+
+def get_table():
+
