@@ -176,7 +176,7 @@ def find_distances_between_common_runners():
         # print(browser.current_url)
         runner_names = browser.find_elements_by_xpath(
             "//a[contains(@class, "
-            "'RC-runnerName ui-link ui-link_marked js-popupLink "
+            "'RC-runnerName ui-link ui-link_table js-popupLink "
             "js-bestOddsRunnerHorseName' "
             ")]"
         )
@@ -195,14 +195,25 @@ def find_distances_between_common_runners():
             "> div.RC-courseHeader__mainContentHolder > a > h1"
         )
         age_bracket = browser.find_element_by_css_selector(
-        "body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop > span:nth-child(4)")
-        
+            "body > div.ui-canvas.js-contentWrapper.ui-advert"
+            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
+            "> div > main > section > div.RC-cardHeader"
+            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
+            "Details--desktop > span:nth-child(4)"
+        )
+        initial_racecard_distance = browser.find_element_by_css_selector(
+            "body > div.ui-canvas.js-contentWrapper.ui-advert"
+            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
+            "> div > main > section > div.RC-cardHeader"
+            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
+            "Details--desktop > strong"
+        )
         print(venue.text)
+        print(initial_racecard_distance.text)
         print(racecard_time.text)
         print(age_bracket.text)
-        if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] == 2:
 
-
+        if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
             F.write('{} {}'.format(venue.text, racecard_time.text))
             F.write("\n")
             runners_profile_hrefs = []
@@ -212,6 +223,7 @@ def find_distances_between_common_runners():
                 profile_name = runner_name.text
                 runners_profile_hrefs.append(profile)
                 profile_names.append(profile_name)
+            print(profile_names)
             no_of_runners = len(runners_profile_hrefs)
             print("No of runners:", no_of_runners)
 
@@ -236,15 +248,21 @@ def find_distances_between_common_runners():
                 ")]"
                 )
 
-                for row in form_table.find_elements_by_xpath(".//tr[@class='ui-table__row']"):
-                    form_line = ([td.text for td in row.find_elements_by_xpath(".//td[@class='ui-table__cell']")])
+                for row in form_table.find_elements_by_xpath(
+                        ".//tr[@class='ui-table__row']"
+                    ):
+                    form_line = ([td.text for td in row.find_elements_by_xpath(
+                        ".//td[@class='ui-table__cell']"
+                        )])
                     form_line_slice = form_line[:4]
-                    for fl in form_line_slice:
-                        form_line_slice[0] = form_line_slice[0].strip("'\n'video")
+                    for form in form_line_slice:
+                        form_line_slice[0] = form_line_slice[0].strip(
+                            "hollow video icon'\n'"
+                        )
 
                     print(form_line_slice)
-                
                 print(browser.current_url)
+
                 results = browser.find_elements_by_xpath(
                     "//a[contains(@href, '/results/')]")
 
@@ -260,8 +278,8 @@ def find_distances_between_common_runners():
                 finishing_positions = []
                 final_finishing_positions = []
                 finishing_position = browser.find_elements_by_xpath(
-                        "//span[contains(@class, 'false')]"
-                            )
+                    "//span[contains(@class, 'false')]"
+                )
                 for pos in finishing_position:
                     finishing_positions.append(pos.text)
                 for pos_text in finishing_positions:
@@ -280,22 +298,23 @@ def find_distances_between_common_runners():
                                   if not (x in seen or seen.add(x))]
                 href_and_pos = zip(unique_results, final_finishing_positions)
                 href_and_pos_list = list(href_and_pos)
-                o = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD']
-                yield o
+                href_and_pos_list_final = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD']
+                yield href_and_pos_list_final
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
                 counter = 1
                 counter_e = 0
                 href_and_pos_counter = 0
-                while counter <= len(o):
+                while counter <= len(href_and_pos_list_final):
                     browser.find_element_by_css_selector(
                         "body").send_keys(Keys.CONTROL + 't')
                     no_of_windows = len(browser.window_handles)
                     browser.switch_to.window(
                         browser.window_handles[no_of_windows - 1]
                         )
-                    browser.get(o[counter_e][0])
-                    href_and_pos_tuple = (o[href_and_pos_counter])
+
+                    browser.get(href_and_pos_list_final[counter_e][0])
+                    href_and_pos_tuple = (href_and_pos_list_final[href_and_pos_counter])
                     href_and_pos_tuple_list = list(href_and_pos_tuple)
                     yield href_and_pos_tuple_list
                     runners_in_results_href = browser.find_elements_by_xpath(
@@ -309,19 +328,32 @@ def find_distances_between_common_runners():
                     final_distances_beaten = []
                     final_distances_beaten_decimal = []
                     for runner in runners_in_results_href:
-                        if runner.text != profile_names[runner_counter]:
-                            result_runners.append(runner.text)
+                        if (runner.text).rsplit(" ", 1)[0] != profile_names[runner_counter]:
+                            result_runners.append((runner.text).rsplit(" ", 1)[0])
+                    print(result_runners)
                     for distance in distance_beaten:
                         distances_beaten.append(distance.text)
                     for final_distance in distances_beaten:
                         final_isolated_distance = final_distance.split("[")[0]
                         final_isolated_distance_no_whitespace = final_isolated_distance.strip()
                         final_distances_beaten.append(final_isolated_distance_no_whitespace)
-                    final_distances_beaten[:] = ['0' if x == 'nk' or x == 'hd' or x == 'sh' or x == 'nse' or x == 'shd' or x == 'dist' or x == 'dht' or x == 'snk' else x for x in final_distances_beaten]
+                    final_distances_beaten[:] = [
+                        '0' if x == 'nk' or\
+                               x == 'hd' or\
+                               x == 'sh' or\
+                               x == 'nse' or\
+                               x == 'shd' or\
+                               x == 'dist' or\
+                               x == 'dht' or\
+                               x == 'snk' else 
+                        x for x in final_distances_beaten
+                    ]
 
                     yield final_distances_beaten[:][1:]
                     for fd in final_distances_beaten[:][1:]:
-                        final_distance_decimal = float(sum(Fraction(y) for y in unidecode(fd).split()))
+                        final_distance_decimal = float(sum(
+                            Fraction(y) for y in unidecode(fd).split()
+                            ))
                         final_distances_beaten_decimal.append(final_distance_decimal)
                     yield final_distances_beaten_decimal
 
@@ -385,4 +417,3 @@ def find_distances_between_common_runners():
 
 for item in find_distances_between_common_runners():
     print(item)
-
