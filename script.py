@@ -8,6 +8,7 @@ from fractions import Fraction
 from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
 
 CHROME_OPTIONS = webdriver.ChromeOptions()
 CHROME_OPTIONS.add_argument('--headless')
@@ -241,12 +242,17 @@ def find_distances_between_common_runners():
                 no_of_windows = len(browser.window_handles)
                 browser.switch_to.window(browser.window_handles[no_of_windows - 1])
                 browser.get(runners_profile_hrefs[e])
+                form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
+                    "//table[contains(@class, "
+                    "'ui-table hp-formTable ui-table_type1' "
+                    ")]"
+                    ))
 
-                form_table = browser.find_element_by_xpath(
-                "//table[contains(@class, "
-                "'ui-table hp-formTable ui-table_type1 ui-table_sortable' "
-                ")]"
-                )
+                # form_table = browser.find_element_by_xpath(
+                # "//table[contains(@class, "
+                # "'ui-table hp-formTable ui-table_type1 ui-table_sortable' "
+                # ")]"
+                # )
 
                 for row in form_table.find_elements_by_xpath(
                         ".//tr[@class='ui-table__row']"
@@ -298,7 +304,7 @@ def find_distances_between_common_runners():
                                   if not (x in seen or seen.add(x))]
                 href_and_pos = zip(unique_results, final_finishing_positions)
                 href_and_pos_list = list(href_and_pos)
-                href_and_pos_list_final = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD']
+                href_and_pos_list_final = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD' if i[1] != 'RR']
                 yield href_and_pos_list_final
                 browser.find_element_by_css_selector(
                     "body").send_keys(Keys.CONTROL + 'w')
