@@ -200,7 +200,7 @@ def find_distances_between_common_runners():
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
             "> div > main > section > div.RC-cardHeader"
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
-            "Details--desktop > span:nth-child(4)"
+            "Details--desktop > span:nth-child(5)"
         )
         initial_racecard_distance = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
@@ -209,12 +209,20 @@ def find_distances_between_common_runners():
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
             "Details--desktop > strong"
         )
+        race_description = browser.find_element_by_css_selector(
+            "body > div.ui-canvas.js-contentWrapper.ui-advert"
+            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
+            "> div > main > section > div.RC-cardHeader"
+            "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
+            "> span:nth-child(3)")
+
+        print(race_description.text)
         print(venue.text)
         print(initial_racecard_distance.text)
         print(racecard_time.text)
         print(age_bracket.text)
-
-        if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
+        exclude_novices = re.search("Novices'", race_description.text)
+        if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2 or exclude_novices:
             F.write('{} {}'.format(venue.text, racecard_time.text))
             F.write("\n")
             runners_profile_hrefs = []
@@ -248,11 +256,6 @@ def find_distances_between_common_runners():
                     ")]"
                     ))
 
-                # form_table = browser.find_element_by_xpath(
-                # "//table[contains(@class, "
-                # "'ui-table hp-formTable ui-table_type1 ui-table_sortable' "
-                # ")]"
-                # )
 
                 for row in form_table.find_elements_by_xpath(
                         ".//tr[@class='ui-table__row']"
