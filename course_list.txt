@@ -42,13 +42,14 @@ newton-abbot
 nottingham
 perth
 plumpton
-pontegract
+pontefract
 redcar
 ripon
 salisbury
 sandown
 sedgefield
 southwell
+southwell-aw
 stratford
 taunton
 thirsk

@@ -9,7 +9,7 @@ from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-
+import psycopg2
 CHROME_OPTIONS = webdriver.ChromeOptions()
 CHROME_OPTIONS.add_argument('--headless')
 CHROME_OPTIONS.add_argument('--no-sandbox')
@@ -216,15 +216,17 @@ def find_distances_between_common_runners():
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
             "> span:nth-child(3)")
 
-        print(race_description.text)
-        print(venue.text)
-        print(initial_racecard_distance.text)
-        print(racecard_time.text)
-        print(age_bracket.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
         juveniles = re.search("Juvenile", race_description.text)
+
         if not novices or maidens or juveniles:
+            print(race_description.text)
+            print(venue.text)
+            print(initial_racecard_distance.text)
+            print(racecard_time.text)
+            print(age_bracket.text)
+            
             if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
                 F.write('{} {}'.format(venue.text, racecard_time.text))
                 F.write("\n")
