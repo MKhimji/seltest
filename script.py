@@ -137,7 +137,21 @@ def find_common_hrefs_between_runners():
 
 # find runners in any profile which have runners in common with
 # current runne
-
+def connect_to_db():
+    
+    con = psycopg2.connect("dbname= user= password=''")
+    cur = con.cursor()
+    cur.execute("DROP TABLE IF EXISTS distances")
+    sql = '''CREATE TABLE DISTANCES(
+        id SERIAL PRIMARY KEY, 
+        event_date DATE 
+        meeting VARCHAR(30) 
+        runner_1 VARCHAR(50), 
+        runner_2 VARCHAR(50), 
+        distance_beaten REAL,
+        going VARCHAR(10)
+)'''
+    cur.execute(sql)
 
 def find_distances_between_common_runners():
     browser = webdriver.Chrome(options=options)
@@ -237,6 +251,12 @@ def find_distances_between_common_runners():
                     profile_name = runner_name.text
                     runners_profile_hrefs.append(profile)
                     profile_names.append(profile_name)
+                    con = psycopg2.connect("dbname= user= password=''")
+                    cur = con.cursor()
+                    cur.execute("DROP TABLE IF EXISTS distances")
+                    cur.execute("CREATE TABLE distances(id SERIAL PRIMARY KEY, event_date DATE meeting VARCHAR(30) runner_1 VARCHAR(50), runner_2 VARCHAR(50), distance_beaten REAL going VARCHAR(10)")
+
+
                 print(profile_names)
                 no_of_runners = len(runners_profile_hrefs)
                 print("No of runners:", no_of_runners)
