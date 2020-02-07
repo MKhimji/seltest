@@ -10,16 +10,16 @@ from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 import psycopg2
-CHROME_OPTIONS = webdriver.ChromeOptions()
-CHROME_OPTIONS.add_argument('--headless')
-CHROME_OPTIONS.add_argument('--no-sandbox')
-CHROME_OPTIONS.add_argument('--disable-dev-shm-usage')
+options = webdriver.ChromeOptions()
+options.add_argument('--headless')
+options.add_argument('--no-sandbox')
+options.add_argument('--disable-dev-shm-usage')
 
 F = open("results.txt", "w+")
 # find runners which have competed in the same race
 
 def find_common_hrefs_between_runners():
-    browser = webdriver.Chrome(options=CHROME_OPTIONS)
+    browser = webdriver.Chrome(options=options)
     url = 'https://www.racingpost.com'
     browser.get(url)
     # Append to href_list the list of hrefs of all racecards
@@ -140,7 +140,7 @@ def find_common_hrefs_between_runners():
 
 
 def find_distances_between_common_runners():
-    browser = webdriver.Chrome(options=CHROME_OPTIONS)
+    browser = webdriver.Chrome(options=options)
     url = 'https://www.racingpost.com'
     browser.get(url)
     # Append to href_list the list of hrefs of all racecards
