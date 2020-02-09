@@ -144,8 +144,9 @@ def connect_to_db():
     cur.execute("DROP TABLE IF EXISTS distances")
     sql = '''CREATE TABLE DISTANCES(
         id SERIAL PRIMARY KEY, 
-        event_date DATE 
-        meeting VARCHAR(30) 
+        event_distance REAL,
+        event_date DATE, 
+        meeting_details VARCHAR(30) 
         runner_1 VARCHAR(50), 
         runner_2 VARCHAR(50), 
         distance_beaten REAL,
@@ -237,6 +238,7 @@ def find_distances_between_common_runners():
         if not novices or maidens or juveniles:
             print(race_description.text)
             print(venue.text)
+            print(float(unidecode(initial_racecard_distance.text).split()))
             print(initial_racecard_distance.text)
             print(racecard_time.text)
             print(age_bracket.text)
@@ -251,10 +253,9 @@ def find_distances_between_common_runners():
                     profile_name = runner_name.text
                     runners_profile_hrefs.append(profile)
                     profile_names.append(profile_name)
-                    con = psycopg2.connect("dbname= user= password=''")
-                    cur = con.cursor()
-                    cur.execute("DROP TABLE IF EXISTS distances")
-                    cur.execute("CREATE TABLE distances(id SERIAL PRIMARY KEY, event_date DATE meeting VARCHAR(30) runner_1 VARCHAR(50), runner_2 VARCHAR(50), distance_beaten REAL going VARCHAR(10)")
+                    # con = psycopg2.connect("dbname= user= password=''")
+                    # cur = con.cursor()
+                    # cur.execute("SELECT * FROM DISTANCES WHERE event_distance <= 3 and event_distance >= 2.5")
 
 
                 print(profile_names)
