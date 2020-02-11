@@ -254,7 +254,7 @@ def find_distances_between_common_runners():
                     scale_initial_racecard_distance_text = 1
                 if initial_racecard_distance_text == '2m':
                     scale_initial_racecard_distance_text = 2
-                if initial_racecard_distance_text != '1m' or if initial_racecard_distance_text != '2m':
+                if initial_racecard_distance_text != '1m' or initial_racecard_distance_text != '2m':
                     scale_initial_racecard_distance_text = int(remove_f_m)/10
             print(float(scale_initial_racecard_distance_text))
 
@@ -425,14 +425,22 @@ def find_distances_between_common_runners():
                                     names_and_distance_between_runners_tuple = (
                                         profile_names[runner_counter],
                                         result_runners[d],
-                                        str(-sum(distances_up))
+                                        str(-sum(distances_up)),
+                                        float(scale_initial_racecard_distance_text),
+                                        form_line_slice[0],
+                                        form_line_slice[1],
+                                        form_line_slice[3]
                                         )
                                 if z == r:
                                     qa = final_distances_beaten_decimal[r]
                                     names_and_distance_between_runners_tuple = (
                                         profile_names[runner_counter],
                                         result_runners[d],
-                                        str(qa)
+                                        str(qa),
+                                        float(scale_initial_racecard_distance_text),
+                                        form_line_slice[0],
+                                        form_line_slice[1],
+                                        form_line_slice[3]
                                         )
 
                                 if z > r:
@@ -440,7 +448,11 @@ def find_distances_between_common_runners():
                                     names_and_distance_between_runners_tuple = (
                                         profile_names[runner_counter],
                                         result_runners[d],
-                                        str(sum(distances_down))
+                                        str(sum(distances_down)),
+                                        float(scale_initial_racecard_distance_text),
+                                        form_line_slice[0],
+                                        form_line_slice[1],
+                                        form_line_slice[3]
                                         )
 
 
