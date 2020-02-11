@@ -215,7 +215,7 @@ def find_distances_between_common_runners():
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
             "> div > main > section > div.RC-cardHeader"
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
-            "Details--desktop > span:nth-child(5)"
+            "Details--desktop > span:nth-child(4)"
         )
         initial_racecard_distance = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
@@ -238,10 +238,26 @@ def find_distances_between_common_runners():
         if not novices or maidens or juveniles:
             print(race_description.text)
             print(venue.text)
-            print(float(unidecode(initial_racecard_distance.text).split()))
             print(initial_racecard_distance.text)
             print(racecard_time.text)
             print(age_bracket.text)
+            initial_racecard_distance_text = initial_racecard_distance.text
+            remove_f_m = str(initial_racecard_distance_text).replace("f", "").replace("m", ".")
+            if len(initial_racecard_distance_text) > 2:
+                # unidecode for distances with fractions, e.g. 3m41/2 furlong
+                # allows us to turn the 1/2 from initial_racecard_distance.text(as unicode) 
+                # into 1/2 (ascii) so we can convert it to float
+                ud_remove_f_m = unidecode(remove_f_m).split()
+            print float(ud_remove_f_m)
+            if len(initial_racecard_distance_text) = 2: 
+                if initial_racecard_distance_text == '1m':
+                    scale_initial_racecard_distance_text = 1
+                if initial_racecard_distance_text != '1m':
+                    scale_initial_racecard_distance_text = int(remove_f_m)/10
+
+
+
+                
             
             if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
                 F.write('{} {}'.format(venue.text, racecard_time.text))

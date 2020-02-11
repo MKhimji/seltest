@@ -13,7 +13,7 @@ options.add_argument('--disable-dev-shm-usage')
 #     return [:2]
 def f():
     browser = webdriver.Chrome(options=options)
-    url = 'https://www.racingpost.com/racecards/195/punchestown/2020-02-09/750220/'
+    url = 'https://www.racingpost.com/racecards/195/punchestown/2020-02-11/751227/'
     browser.get(url)
     distance_beaten = browser.find_elements_by_xpath(
         "//span[contains(@class, 'rp-horseTable__pos__length')]"
@@ -28,11 +28,12 @@ def f():
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
             "Details--desktop > strong"
         )
-    i = initial_racecard_distance.text
-    b = str(i).replace("f", "")
-    kk = unidecode(b).split()
-    kk2 = kk[0].replace("m", ".")
-    return float(kk2)
+    return initial_racecard_distance
+    # i = initial_racecard_distance.text
+    # b = str(i).replace("f", "")
+    # kk = unidecode(b).split()
+    # kk2 = kk[0].replace("m", ".")
+    # return float(kk2)
     # b = Fraction(i) for i in unidecode
     # distances_beaten = []
     # result_runners = []   
