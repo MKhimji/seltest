@@ -296,7 +296,7 @@ def find_distances_between_common_runners():
                         "'ui-table hp-formTable ui-table_type1' "
                         ")]"
                         ))
-
+                    form_line_list = []
 
                     for row in form_table.find_elements_by_xpath(
                             ".//tr[@class='ui-table__row']"
@@ -305,12 +305,15 @@ def find_distances_between_common_runners():
                             ".//td[@class='ui-table__cell']"
                             )])
                         form_line_slice = form_line[:4]
-                        for form in form_line_slice:
+                        for form_line in form_line_slice:
                             form_line_slice[0] = form_line_slice[0].strip(
                                 "hollow video icon'\n'"
                             )
+                            form_line_slice_tuple = tuple(form_line_slice)
 
-                        print(form_line_slice)
+                            form_line_list.append(form_line_slice_tuple)
+
+                    yield form_line_list
                     print(browser.current_url)
 
                     results = browser.find_elements_by_xpath(
@@ -414,6 +417,7 @@ def find_distances_between_common_runners():
                         d = 0
                         z = 0
                         r = int(href_and_pos_tuple_list[1]) - 1
+                        nn = 0
                         while d <= len(result_runners) - 1:
                             if href_and_pos_tuple_list[1] == 1:
                                 qa = final_distances_beaten_decimal[1:]
@@ -421,8 +425,15 @@ def find_distances_between_common_runners():
                                 names_and_distance_between_runners_tuple = (
                                     profile_names[runner_counter],
                                     result_runners[d],
-                                    str(qa_sum)
+                                    str(qa_sum),
+
+                                    form_line_list[nn][0],
+                                    form_line_list[nn][1],
+                                    form_line_list[nn][2],
+                                    form_line_list[nn][3]
+
                                     )
+                            nn += 1
                             if href_and_pos_tuple_list != 1:
                                 if z < r:
                                     distances_up = final_distances_beaten_decimal[z:r]
@@ -430,10 +441,12 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(-sum(distances_up)),
-                                        scale_initial_racecard_distance_text,
-                                        form_line_slice[0],
-                                        form_line_slice[1],
-                                        form_line_slice[3]
+
+                                        form_line_list[nn][0],
+                                        form_line_list[nn][1],
+                                        form_line_list[nn][2],
+                                        form_line_list[nn][3]
+
                                         )
                                 if z == r:
                                     qa = final_distances_beaten_decimal[r]
@@ -441,10 +454,11 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(qa),
-                                        scale_initial_racecard_distance_text,
-                                        form_line_slice[0],
-                                        form_line_slice[1],
-                                        form_line_slice[3]
+
+                                        form_line_list[nn][0],
+                                        form_line_list[nn][1],
+                                        form_line_list[nn][2],
+                                        form_line_list[nn][3]
                                         )
 
                                 if z > r:
@@ -453,13 +467,13 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(sum(distances_down)),
-                                        scale_initial_racecard_distance_text,
-                                        form_line_slice[0],
-                                        form_line_slice[1],
-                                        form_line_slice[3]
+
+                                        form_line_list[nn][0],
+                                        form_line_list[nn][1],
+                                        form_line_list[nn][2],
+                                        form_line_list[nn][3]
                                         )
-
-
+                            nn += 1
                             d += 1
                             z += 1
 
