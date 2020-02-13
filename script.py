@@ -243,21 +243,22 @@ def find_distances_between_common_runners():
             initial_racecard_distance_text = initial_racecard_distance.text
             print(initial_racecard_distance.text)
             remove_f_m = str(initial_racecard_distance_text).replace("f", "").replace("m", ".")
-            if len(initial_racecard_distance_text) > 2:
+            if len(remove_f_m) > 2:
                 # unidecode for distances with fractions, e.g. 3m41/2 furlong
                 # allows us to turn the 1/2 from initial_racecard_distance.text(as unicode)
                 # into 1/2 (ascii) so we can convert it to float
                 ud_remove_f_m = unidecode(remove_f_m).split()
 
                 scale_initial_racecard_distance_text = float(ud_remove_f_m[0])
-            if len(initial_racecard_distance_text) == 2:
+            if len(remove_f_m) == 2:
                 if initial_racecard_distance_text == '1m':
-                    scale_initial_racecard_distance_text = 1
+                    scale_initial_racecard_distance_text = float(remove_f_m)
                 if initial_racecard_distance_text == '2m':
-                    scale_initial_racecard_distance_text = 2
-                if initial_racecard_distance_text != '1m' or initial_racecard_distance_text != '2m':
+                    scale_initial_racecard_distance_text = float(remove_f_m)
+                else:
                     scale_initial_racecard_distance_text = float(remove_f_m)/10
-            yield scale_initial_racecard_distance_text
+                yield scale_initial_racecard_distance_text
+
 
 
             if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
@@ -411,7 +412,6 @@ def find_distances_between_common_runners():
                             final_distances_beaten_decimal.append(final_distance_decimal)
                         yield final_distances_beaten_decimal
 
-                        yield scale_initial_racecard_distance_text
 
                         browser.find_element_by_css_selector(
                             "body").send_keys(Keys.CONTROL + 'w')
