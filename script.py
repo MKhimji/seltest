@@ -144,12 +144,12 @@ def connect_to_db():
     cur.execute("DROP TABLE IF EXISTS distances")
     sql = '''CREATE TABLE DISTANCES(
         id SERIAL PRIMARY KEY, 
-        event_distance REAL,
         event_date DATE, 
-        meeting_details VARCHAR(30) 
         runner_1 VARCHAR(50), 
         runner_2 VARCHAR(50), 
         distance_beaten REAL,
+        event_distance REAL,
+        event_details VARCHAR(30) 
         going VARCHAR(10)
 )'''
     cur.execute(sql)
@@ -372,6 +372,9 @@ def find_distances_between_common_runners():
                         href_and_pos_tuple = (href_and_pos_list_final[href_and_pos_counter])
                         href_and_pos_tuple_list = list(href_and_pos_tuple)
                         yield href_and_pos_tuple_list
+
+                        extract_date_from_result_href = browser.current_url.split("/")[6]
+                        yield extract_date_from_result_href
                         runners_in_results_href = browser.find_elements_by_xpath(
                             "//a[contains(@class, 'rp-horseTable__horse__name')]"
                             )
@@ -423,11 +426,10 @@ def find_distances_between_common_runners():
                                 qa = final_distances_beaten_decimal[1:]
                                 qa_sum = sum(qa)
                                 names_and_distance_between_runners_tuple = (
+                                    extract_date_from_result_href,
                                     profile_names[runner_counter],
                                     result_runners[d],
                                     str(qa_sum),
-
-                                    form_line_list[nn][0],
                                     form_line_list[nn][1],
                                     form_line_list[nn][2],
                                     form_line_list[nn][3]
@@ -437,11 +439,10 @@ def find_distances_between_common_runners():
                                 if z < r:
                                     distances_up = final_distances_beaten_decimal[z:r]
                                     names_and_distance_between_runners_tuple = (
+                                        extract_date_from_result_href,
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(-sum(distances_up)),
-
-                                        form_line_list[nn][0],
                                         form_line_list[nn][1],
                                         form_line_list[nn][2],
                                         form_line_list[nn][3]
@@ -450,11 +451,10 @@ def find_distances_between_common_runners():
                                 if z == r:
                                     qa = final_distances_beaten_decimal[r]
                                     names_and_distance_between_runners_tuple = (
+                                        extract_date_from_result_href,
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(qa),
-
-                                        form_line_list[nn][0],
                                         form_line_list[nn][1],
                                         form_line_list[nn][2],
                                         form_line_list[nn][3]
@@ -463,11 +463,10 @@ def find_distances_between_common_runners():
                                 if z > r:
                                     distances_down = final_distances_beaten_decimal[r:z+1]
                                     names_and_distance_between_runners_tuple = (
+                                        extract_date_from_result_href,
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(sum(distances_down)),
-
-                                        form_line_list[nn][0],
                                         form_line_list[nn][1],
                                         form_line_list[nn][2],
                                         form_line_list[nn][3]
