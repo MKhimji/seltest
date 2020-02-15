@@ -155,6 +155,25 @@ def connect_to_db():
 )'''
     cur.execute(sql)
 
+def convert_unicode_distance_to_ascii(distance):
+    format_distance = str(distance).replace("f", "").replace("m", ".")
+    if len(format_distance) > 2:
+	# unidecode for distances with fractions, e.g. 3m41/2 furlong
+	# allows us to turn the 1/2 from racecard_distance.text(as unicode)
+	# into 1/2 (ascii) so we can then convert it to float
+        unidecode_to_ascii = unidecode(format_distance).split()
+        scale_distance = float(unidecode_to_ascii[0])
+    if len(format_distance) == 2:
+        if (distance == '1m' or\
+            distance == '2m' or\
+            distance == '3m' or \
+            distance == '4m'):
+            scale_distance = float(format_distance)
+        else:
+            scale_distance = float(format_distance)/10
+        return scale_distance
+
+
 def find_distances_between_common_runners():
     browser = webdriver.Chrome(options=options)
     url = ''
@@ -308,7 +327,7 @@ def find_distances_between_common_runners():
                             )])
                         form_line_slice = form_line[:4]
                         for form_line in form_line_slice:
-                            form_line_slice[0] = form_line_slice[0].strip(
+                            form_line_slice[2] = form_line_slice[2].strip(
                                 "hollow video icon'\n'"
                             )
                         form_line_slice_tuple = tuple(form_line_slice)
@@ -504,5 +523,5 @@ def find_distances_between_common_runners():
         n += 1
     F.close()
 
-for item in find_distances_between_common_runners():
-    print(item)
+# for item in find_distances_between_common_runners():
+#     print(item)
