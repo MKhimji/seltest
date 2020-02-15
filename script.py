@@ -4,12 +4,13 @@ Web scraping .
 """
 
 import re
+import psycopg2
 from fractions import Fraction
 from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-import psycopg2
+from collections import deque
 options = webdriver.ChromeOptions()
 options.add_argument('--headless')
 options.add_argument('--no-sandbox')
@@ -251,10 +252,11 @@ def find_distances_between_common_runners():
 
                 scale_initial_racecard_distance_text = float(ud_remove_f_m[0])
             if len(remove_f_m) == 2:
-                if initial_racecard_distance_text == '1m':
-                    scale_initial_racecard_distance_text = float(remove_f_m)
-                if initial_racecard_distance_text == '2m':
-                    scale_initial_racecard_distance_text = float(remove_f_m)
+                if (initial_racecard_distance_text == '1m' or\
+                   initial_racecard_distance_text == '2m' or\
+                   initial_racecard_distance_text == '3m' or \
+                   initial_racecard_distance_text == '4m'):
+                   scale_initial_racecard_distance_text = float(remove_f_m)
                 else:
                     scale_initial_racecard_distance_text = float(remove_f_m)/10
                 yield scale_initial_racecard_distance_text
@@ -346,17 +348,27 @@ def find_distances_between_common_runners():
                             j for j in results_list
                             if "fullReplay-profiles" not in j
                             if len(j) > 35
-                            ]
+                        ]
                     seen = set()
                     unique_results = [x for x in results_list_without_string
                                       if not (x in seen or seen.add(x))]
                     href_and_pos = zip(unique_results, final_finishing_positions)
                     href_and_pos_list = list(href_and_pos)
-                    href_and_pos_list_final = [i for i in href_and_pos_list if i[1] != 'PU' if i[1] != 'F' if i[1] != 'SU' if i[1] != 'UR' if i[1] != 'DSQ' if i[1] != 'RO' if i[1] != 'BD' if i[1] != 'RR']
+                    href_and_pos_list_final = [
+                        i for i in href_and_pos_list
+                        if i[1] != 'PU'\
+                        if i[1] != 'F'\
+                        if i[1] != 'SU'\
+                        if i[1] != 'UR' \
+                        if i[1] != 'DSQ' \
+                        if i[1] != 'RO' \
+                        if i[1] != 'BD' \
+                        if i[1] != 'RR'
+                    ]
                     yield href_and_pos_list_final
                     browser.find_element_by_css_selector(
                         "body").send_keys(Keys.CONTROL + 'w')
-                    nn = 0
+                    form_counter = 0
                     counter = 1
                     counter_e = 0
                     href_and_pos_counter = 0
@@ -422,6 +434,8 @@ def find_distances_between_common_runners():
                         z = 0
                         r = int(href_and_pos_tuple_list[1]) - 1
                         while d <= len(result_runners) - 1:
+                            # d = deque(form_line_list[nn][1], form_line_list[nn][2], form_line_list[nn][3])
+
                             if href_and_pos_tuple_list[1] == 1:
                                 qa = final_distances_beaten_decimal[1:]
                                 qa_sum = sum(qa)
@@ -430,9 +444,9 @@ def find_distances_between_common_runners():
                                     profile_names[runner_counter],
                                     result_runners[d],
                                     str(qa_sum),
-                                    form_line_list[nn][1],
-                                    form_line_list[nn][2],
-                                    form_line_list[nn][3]
+                                    form_line_list[form_counter][1],
+                                    form_line_list[form_counter][2],
+                                    form_line_list[form_counter][3]
 
                                     )
                             if href_and_pos_tuple_list != 1:
@@ -443,9 +457,9 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(-sum(distances_up)),
-                                        form_line_list[nn][1],
-                                        form_line_list[nn][2],
-                                        form_line_list[nn][3]
+                                        form_line_list[form_counter][1],
+                                        form_line_list[form_counter][2],
+                                        form_line_list[form_counter][3]
 
                                         )
                                 if z == r:
@@ -455,9 +469,9 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(qa),
-                                        form_line_list[nn][1],
-                                        form_line_list[nn][2],
-                                        form_line_list[nn][3]
+                                        form_line_list[form_counter][1],
+                                        form_line_list[form_counter][2],
+                                        form_line_list[form_counter][3]
                                         )
 
                                 if z > r:
@@ -467,9 +481,9 @@ def find_distances_between_common_runners():
                                         profile_names[runner_counter],
                                         result_runners[d],
                                         str(sum(distances_down)),
-                                        form_line_list[nn][1],
-                                        form_line_list[nn][2],
-                                        form_line_list[nn][3]
+                                        form_line_list[form_counter][1],
+                                        form_line_list[form_counter][2],
+                                        form_line_list[form_counter][3]
                                         )
                             d += 1
                             z += 1
@@ -478,7 +492,7 @@ def find_distances_between_common_runners():
                             distances_between_each_runner.extend(
                                 names_and_distance_between_runners_tuple
                             )
-                        nn += 1
+                        form_counter += 1
                         counter += 1
                         counter_e += 1
                         href_and_pos_counter += 1
