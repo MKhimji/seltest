@@ -10,6 +10,7 @@ from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from collections import deque
 options = webdriver.ChromeOptions()
 options.add_argument('--headless')
@@ -155,19 +156,23 @@ def connect_to_db():
 )'''
     cur.execute(sql)
 
-def convert_unicode_distance_to_ascii(distance):
+def scale_mile_furlong(distance):
+    
+    """
+    3m1f to 3.1 and 6f to 0.6
+
+    """
+    
     format_distance = str(distance).replace("f", "").replace("m", ".").strip()
     if len(format_distance) > 2:
 	# unidecode for distances with fractions, e.g. 3m41/2 furlong
-	# allows us to turn the 1/2 from racecard_distance.text(as unicode)
+	# allows us to turn the 1/2 from racecard_distance_text(as unicode)
 	# into 1/2 (ascii) so we can then convert it to float
         unidecode_to_ascii = unidecode(format_distance).split()
         scale_distance = float(unidecode_to_ascii[0])
     if len(format_distance) == 2:
-        if (distance == '1m' or\
-            distance == '2m' or\
-            distance == '3m' or \
-            distance == '4m'):
+        if (distance == '1m') or (distance == '2m') or \
+           (distance == '3m') or (distance == '4m'):
             scale_distance = float(format_distance)
         else:
             scale_distance = float(format_distance)/10
@@ -176,8 +181,12 @@ def convert_unicode_distance_to_ascii(distance):
 
 def find_distances_between_common_runners():
     browser = webdriver.Chrome(options=options)
-    url = 'https://www.racingpost.com'
-    browser.get(url)
+    try:
+        url = 'https://www.racingpost.com'
+        url = 'https://www.racingpost.com/racecards/'
+        url = 'https://www.racingpost.com/racecards/tomorrow'
+    finally:
+        browser.get(url)
     # Append to href_list the list of hrefs of all racecards
     racecards = browser.find_elements_by_xpath(
         "//a[contains(@href, '/racecards/')]"
@@ -186,6 +195,8 @@ def find_distances_between_common_runners():
     # Find and append '/racecards/2019-10-18/some 6-9 digit number'
     for racecard in racecards:
         racecard_href = racecard.get_attribute("href")
+        # wait = WebDriverWait(browser, 10)
+        # element = wait.until(EC.element_to_be_clickable((By.ID, ''))) 
         # Filter hrefs by regex to omit racecards of the form
         # '/racecards/next-race/
         string = re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', racecard_href)
@@ -262,28 +273,7 @@ def find_distances_between_common_runners():
             print(age_bracket.text)
             racecard_distance_text = racecard_distance.text
             print(racecard_distance_text)
-            yield convert_unicode_distance_to_ascii(racecard_distance_text)
-
-
-
-            # remove_f_m = str(racecard_distance_text).replace("f", "").replace("m", ".")
-            # if len(remove_f_m) > 2:
-            #     # unidecode for distances with fractions, e.g. 3m41/2 furlong
-            #     # allows us to turn the 1/2 from racecard_distance.text(as unicode)
-            #     # into 1/2 (ascii) so we can convert it to float
-            #     ud_remove_f_m = unidecode(remove_f_m).split()
-            #     scale_racecard_distance_text = float(ud_remove_f_m[0])
-            # if len(remove_f_m) == 2:
-            #     if (racecard_distance_text == '1m' or\
-            #         racecard_distance_text == '2m' or\
-            #         racecard_distance_text == '3m' or \
-            #         racecard_distance_text == '4m'):
-            #        scale_racecard_distance_text = float(remove_f_m)
-            #     else:
-            #         scale_racecard_distance_text = float(remove_f_m)/10
-            #     yield scale_racecard_distance_text
-
-
+            yield scale_mile_furlong(racecard_distance_text)
 
             if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
                 F.write('{} {}'.format(venue.text, racecard_time.text))
@@ -331,10 +321,7 @@ def find_distances_between_common_runners():
                             )])
                         form_line_slice = form_line[:4]
                         for form_line in form_line_slice:
-                            form_line_slice[0] = form_line_slice[0].strip(
-                                "hollow video icon'\n'"
-                            )
-                            form_line_slice[2] = convert_unicode_distance_to_ascii(form_line_slice[2])
+                            form_line_slice[2] = scale_mile_furlong(form_line_slice[2])
                         form_line_slice_tuple = tuple(form_line_slice)
                         if form_line_slice_tuple:
                             form_line_list.append(form_line_slice_tuple)
@@ -528,5 +515,5 @@ def find_distances_between_common_runners():
         n += 1
     F.close()
 
-# for item in find_distances_between_common_runners():
-#     print(item)
+for item in find_distances_between_common_runners():
+    print(item)
