@@ -218,7 +218,7 @@ def find_distances_between_common_runners():
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
             "Details--desktop > span:nth-child(4)"
         )
-        initial_racecard_distance = browser.find_element_by_css_selector(
+        racecard_distance = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
             "> div > main > section > div.RC-cardHeader"
@@ -241,25 +241,24 @@ def find_distances_between_common_runners():
             print(venue.text)
             print(racecard_time.text)
             print(age_bracket.text)
-            initial_racecard_distance_text = initial_racecard_distance.text
-            print(initial_racecard_distance.text)
-            remove_f_m = str(initial_racecard_distance_text).replace("f", "").replace("m", ".")
+            racecard_distance_text = racecard_distance.text
+            print(racecard_distance.text)
+            remove_f_m = str(racecard_distance_text).replace("f", "").replace("m", ".")
             if len(remove_f_m) > 2:
                 # unidecode for distances with fractions, e.g. 3m41/2 furlong
-                # allows us to turn the 1/2 from initial_racecard_distance.text(as unicode)
+                # allows us to turn the 1/2 from racecard_distance.text(as unicode)
                 # into 1/2 (ascii) so we can convert it to float
                 ud_remove_f_m = unidecode(remove_f_m).split()
-
-                scale_initial_racecard_distance_text = float(ud_remove_f_m[0])
+                scale_racecard_distance_text = float(ud_remove_f_m[0])
             if len(remove_f_m) == 2:
-                if (initial_racecard_distance_text == '1m' or\
-                   initial_racecard_distance_text == '2m' or\
-                   initial_racecard_distance_text == '3m' or \
-                   initial_racecard_distance_text == '4m'):
-                   scale_initial_racecard_distance_text = float(remove_f_m)
+                if (racecard_distance_text == '1m' or\
+                    racecard_distance_text == '2m' or\
+                    racecard_distance_text == '3m' or \
+                    racecard_distance_text == '4m'):
+                   scale_racecard_distance_text = float(remove_f_m)
                 else:
-                    scale_initial_racecard_distance_text = float(remove_f_m)/10
-                yield scale_initial_racecard_distance_text
+                    scale_racecard_distance_text = float(remove_f_m)/10
+                yield scale_racecard_distance_text
 
 
 
@@ -273,7 +272,7 @@ def find_distances_between_common_runners():
                     profile_name = runner_name.text
                     runners_profile_hrefs.append(profile)
                     profile_names.append(profile_name)
-                    # con = psycopg2.connect("dbname= user= password=''")
+                    # con = psycopg2.connect("dbname= user=m password=''")
                     # cur = con.cursor()
                     # cur.execute("SELECT * FROM DISTANCES WHERE event_distance <= 3 and event_distance >= 2.5")
                 print(profile_names)
