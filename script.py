@@ -282,7 +282,7 @@ def find_distances_between_common_runners():
 
                 c = 1
                 e = 0
-                runner_counter = 0
+                racecard_runner_counter = 0
 
                 # Get the profile of each runner in a new tab
                 # Collect and filter their results
@@ -370,7 +370,7 @@ def find_distances_between_common_runners():
                         "body").send_keys(Keys.CONTROL + 'w')
                     form_counter = 0
                     counter = 1
-                    counter_e = 0
+                    counter_1 = 0
                     href_and_pos_counter = 0
                     while counter <= len(href_and_pos_list_final):
                         browser.find_element_by_css_selector(
@@ -380,7 +380,7 @@ def find_distances_between_common_runners():
                             browser.window_handles[no_of_windows - 1]
                             )
 
-                        browser.get(href_and_pos_list_final[counter_e][0])
+                        browser.get(href_and_pos_list_final[counter_1][0])
                         href_and_pos_tuple = (href_and_pos_list_final[href_and_pos_counter])
                         href_and_pos_tuple_list = list(href_and_pos_tuple)
                         yield href_and_pos_tuple_list
@@ -398,7 +398,7 @@ def find_distances_between_common_runners():
                         final_distances_beaten = []
                         final_distances_beaten_decimal = []
                         for runner in runners_in_results_href:
-                            if (runner.text).rsplit(" ", 1)[0] != profile_names[runner_counter]:
+                            if (runner.text).rsplit(" ", 1)[0] != profile_names[racecard_runner_counter]:
                                 result_runners.append((runner.text).rsplit(" ", 1)[0])
                         print(result_runners)
                         for distance in distance_beaten:
@@ -415,14 +415,14 @@ def find_distances_between_common_runners():
                                    x == 'shd' or\
                                    x == 'dist' or\
                                    x == 'dht' or\
-                                   x == 'snk' else 
+                                   x == 'snk' else
                             x for x in final_distances_beaten
                         ]
 
                         yield final_distances_beaten[:][1:]
-                        for fd in final_distances_beaten[:][1:]:
+                        for f_d_b in final_distances_beaten[:][1:]:
                             final_distance_decimal = float(sum(
-                                Fraction(y) for y in unidecode(fd).split()
+                                Fraction(y) for y in unidecode(f_d_b).split()
                                 ))
                             final_distances_beaten_decimal.append(final_distance_decimal)
                         yield final_distances_beaten_decimal
@@ -441,7 +441,7 @@ def find_distances_between_common_runners():
                                 qa_sum = sum(qa)
                                 names_and_distance_between_runners_tuple = (
                                     extract_date_from_result_href,
-                                    profile_names[runner_counter],
+                                    profile_names[racecard_runner_counter],
                                     result_runners[d],
                                     str(qa_sum),
                                     form_line_list[form_counter][1],
@@ -454,7 +454,7 @@ def find_distances_between_common_runners():
                                     distances_up = final_distances_beaten_decimal[z:r]
                                     names_and_distance_between_runners_tuple = (
                                         extract_date_from_result_href,
-                                        profile_names[runner_counter],
+                                        profile_names[racecard_runner_counter],
                                         result_runners[d],
                                         str(-sum(distances_up)),
                                         form_line_list[form_counter][1],
@@ -466,7 +466,7 @@ def find_distances_between_common_runners():
                                     qa = final_distances_beaten_decimal[r]
                                     names_and_distance_between_runners_tuple = (
                                         extract_date_from_result_href,
-                                        profile_names[runner_counter],
+                                        profile_names[racecard_runner_counter],
                                         result_runners[d],
                                         str(qa),
                                         form_line_list[form_counter][1],
@@ -478,7 +478,7 @@ def find_distances_between_common_runners():
                                     distances_down = final_distances_beaten_decimal[r:z+1]
                                     names_and_distance_between_runners_tuple = (
                                         extract_date_from_result_href,
-                                        profile_names[runner_counter],
+                                        profile_names[racecard_runner_counter],
                                         result_runners[d],
                                         str(sum(distances_down)),
                                         form_line_list[form_counter][1],
@@ -494,10 +494,10 @@ def find_distances_between_common_runners():
                             )
                         form_counter += 1
                         counter += 1
-                        counter_e += 1
+                        counter_1 += 1
                         href_and_pos_counter += 1
                     
-                    runner_counter += 1
+                    racecard_runner_counter += 1
                     c += 1
                     e += 1
                     yield distances_between_each_runner
