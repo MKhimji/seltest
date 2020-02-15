@@ -156,7 +156,7 @@ def connect_to_db():
     cur.execute(sql)
 
 def convert_unicode_distance_to_ascii(distance):
-    format_distance = str(distance).replace("f", "").replace("m", ".")
+    format_distance = str(distance).replace("f", "").replace("m", ".").strip()
     if len(format_distance) > 2:
 	# unidecode for distances with fractions, e.g. 3m41/2 furlong
 	# allows us to turn the 1/2 from racecard_distance.text(as unicode)
@@ -171,7 +171,7 @@ def convert_unicode_distance_to_ascii(distance):
             scale_distance = float(format_distance)
         else:
             scale_distance = float(format_distance)/10
-        return scale_distance
+    return scale_distance
 
 
 def find_distances_between_common_runners():
@@ -261,23 +261,27 @@ def find_distances_between_common_runners():
             print(racecard_time.text)
             print(age_bracket.text)
             racecard_distance_text = racecard_distance.text
-            print(racecard_distance.text)
-            remove_f_m = str(racecard_distance_text).replace("f", "").replace("m", ".")
-            if len(remove_f_m) > 2:
-                # unidecode for distances with fractions, e.g. 3m41/2 furlong
-                # allows us to turn the 1/2 from racecard_distance.text(as unicode)
-                # into 1/2 (ascii) so we can convert it to float
-                ud_remove_f_m = unidecode(remove_f_m).split()
-                scale_racecard_distance_text = float(ud_remove_f_m[0])
-            if len(remove_f_m) == 2:
-                if (racecard_distance_text == '1m' or\
-                    racecard_distance_text == '2m' or\
-                    racecard_distance_text == '3m' or \
-                    racecard_distance_text == '4m'):
-                   scale_racecard_distance_text = float(remove_f_m)
-                else:
-                    scale_racecard_distance_text = float(remove_f_m)/10
-                yield scale_racecard_distance_text
+            print(racecard_distance_text)
+            yield convert_unicode_distance_to_ascii(racecard_distance_text)
+
+
+
+            # remove_f_m = str(racecard_distance_text).replace("f", "").replace("m", ".")
+            # if len(remove_f_m) > 2:
+            #     # unidecode for distances with fractions, e.g. 3m41/2 furlong
+            #     # allows us to turn the 1/2 from racecard_distance.text(as unicode)
+            #     # into 1/2 (ascii) so we can convert it to float
+            #     ud_remove_f_m = unidecode(remove_f_m).split()
+            #     scale_racecard_distance_text = float(ud_remove_f_m[0])
+            # if len(remove_f_m) == 2:
+            #     if (racecard_distance_text == '1m' or\
+            #         racecard_distance_text == '2m' or\
+            #         racecard_distance_text == '3m' or \
+            #         racecard_distance_text == '4m'):
+            #        scale_racecard_distance_text = float(remove_f_m)
+            #     else:
+            #         scale_racecard_distance_text = float(remove_f_m)/10
+            #     yield scale_racecard_distance_text
 
 
 
@@ -327,9 +331,10 @@ def find_distances_between_common_runners():
                             )])
                         form_line_slice = form_line[:4]
                         for form_line in form_line_slice:
-                            form_line_slice[2] = form_line_slice[2].strip(
+                            form_line_slice[0] = form_line_slice[0].strip(
                                 "hollow video icon'\n'"
                             )
+                            form_line_slice[2] = convert_unicode_distance_to_ascii(form_line_slice[2])
                         form_line_slice_tuple = tuple(form_line_slice)
                         if form_line_slice_tuple:
                             form_line_list.append(form_line_slice_tuple)
