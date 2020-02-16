@@ -10,7 +10,8 @@ from unidecode import unidecode
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+# from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import StaleElementReferenceException
 from collections import deque
 options = webdriver.ChromeOptions()
 options.add_argument('--headless')
@@ -157,25 +158,29 @@ def connect_to_db():
     cur.execute(sql)
 
 def scale_mile_furlong(distance):
-    
     """
     3m1f to 3.1 and 6f to 0.6
 
     """
-    
     format_distance = str(distance).replace("f", "").replace("m", ".").strip()
-    if len(format_distance) > 2:
+    if len(format_distance) >= 3:
 	# unidecode for distances with fractions, e.g. 3m41/2 furlong
 	# allows us to turn the 1/2 from racecard_distance_text(as unicode)
 	# into 1/2 (ascii) so we can then convert it to float
-        unidecode_to_ascii = unidecode(format_distance).split()
-        scale_distance = float(unidecode_to_ascii[0])
+        unicode_to_ascii = unidecode(format_distance).split()
+        if unicode_to_ascii[1] == '1/2':
+            scale_distance = round(float(unicode_to_ascii[0]) + 0.05, 2)
+        if unicode_to_ascii[1] == '1/4':
+            scale_distance = round(float(unicode_to_ascii[0]) + 0.25, 2)
+    # if len(format_distance) == 3:
+    #     unicode_to_ascii = unidecode(format_distance).split()
+    #     scale_distance = float(format_distance)
     if len(format_distance) == 2:
         if (distance == '1m') or (distance == '2m') or \
            (distance == '3m') or (distance == '4m'):
             scale_distance = float(format_distance)
-        else:
-            scale_distance = float(format_distance)/10
+    if len(format_distance) == 1:
+        scale_distance = float(format_distance)/10
     return scale_distance
 
 
@@ -183,7 +188,7 @@ def find_distances_between_common_runners():
     browser = webdriver.Chrome(options=options)
     try:
         url = 'https://www.racingpost.com'
-        url = 'https://www.racingpost.com/racecards/'
+    except StaleElementReferenceException:
         url = 'https://www.racingpost.com/racecards/tomorrow'
     finally:
         browser.get(url)
@@ -515,5 +520,5 @@ def find_distances_between_common_runners():
         n += 1
     F.close()
 
-for item in find_distances_between_common_runners():
-    print(item)
+# for item in find_distances_between_common_runners():
+#     print(item)
