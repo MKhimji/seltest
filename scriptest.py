@@ -13,8 +13,8 @@ options.add_argument('--disable-dev-shm-usage')
 #     return [:2]
 def f():
     browser = webdriver.Chrome(options=options)
-    url = 'https://www.racingpost.com/racecards/35/market-rasen/2020-02-16/749477/'
-    'https://www.racingpost.com/racecards/8/carlisle/2020-02-17/749483/' 
+    # url = 'https://www.racingpost.com/racecards/35/market-rasen/2020-02-16/749477/'
+    url = 'https://www.racingpost.com/racecards/8/carlisle/2020-02-17/749483/' 
     browser.get(url)
     distance_beaten = browser.find_elements_by_xpath(
         "//span[contains(@class, 'rp-horseTable__pos__length')]"

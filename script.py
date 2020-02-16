@@ -168,13 +168,12 @@ def scale_mile_furlong(distance):
 	# allows us to turn the 1/2 from racecard_distance_text(as unicode)
 	# into 1/2 (ascii) so we can then convert it to float
         unicode_to_ascii = unidecode(format_distance).split()
-        if unicode_to_ascii[1] == '1/2':
+        if len(unicode_to_ascii) == 1:
+            scale_distance = float(unicode_to_ascii[0])
+        elif unicode_to_ascii[1] == '1/2':
             scale_distance = round(float(unicode_to_ascii[0]) + 0.05, 2)
-        if unicode_to_ascii[1] == '1/4':
+        elif unicode_to_ascii[1] == '1/4':
             scale_distance = round(float(unicode_to_ascii[0]) + 0.25, 2)
-    # if len(format_distance) == 3:
-    #     unicode_to_ascii = unidecode(format_distance).split()
-    #     scale_distance = float(format_distance)
     if len(format_distance) == 2:
         if (distance == '1m') or (distance == '2m') or \
            (distance == '3m') or (distance == '4m'):
