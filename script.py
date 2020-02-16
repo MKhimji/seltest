@@ -189,6 +189,7 @@ def find_distances_between_common_runners():
         url = 'https://www.racingpost.com'
     except StaleElementReferenceException:
         url = 'https://www.racingpost.com/racecards/tomorrow'
+        url = 'https://www.racingpost.com/racecards'
     finally:
         browser.get(url)
     # Append to href_list the list of hrefs of all racecards
@@ -264,13 +265,13 @@ def find_distances_between_common_runners():
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
             "> div > main > section > div.RC-cardHeader"
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
-            "> span:nth-child(3)")
-
+            "> span:nth-child(2)")
+        novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
         juveniles = re.search("Juvenile", race_description.text)
 
-        if not novices or maidens or juveniles:
+        if not novice or novices or maidens or juveniles:
             print(race_description.text)
             print(venue.text)
             print(racecard_time.text)
@@ -519,5 +520,5 @@ def find_distances_between_common_runners():
         n += 1
     F.close()
 
-# for item in find_distances_between_common_runners():
-#     print(item)
+for item in find_distances_between_common_runners():
+    print(item)
