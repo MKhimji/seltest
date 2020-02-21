@@ -216,6 +216,9 @@ def find_distances_between_common_runners():
                 contents = course_list.read()
                 if course in contents:
                     racecard_href_list.append(racecard_href)
+    # Need to try go one racecard at a time instead of opening up
+    # all the tabs at once
+    # if not rc[i]: where rc[i] is i'th element of racecard href 
     for racecard_href in racecard_href_list:
         browser.execute_script("window.open()")
     no_of_racecards = len(racecard_href_list)
@@ -383,7 +386,8 @@ def find_distances_between_common_runners():
                             if i[1] != 'DSQ' \
                             if i[1] != 'RO' \
                             if i[1] != 'BD' \
-                            if i[1] != 'RR'
+                            if i[1] != 'RR'\
+                            if i[1] != 'REF'
                         ]
                         yield href_and_pos_list_final
                         browser.find_element_by_css_selector(
@@ -418,14 +422,16 @@ def find_distances_between_common_runners():
                             final_distances_beaten = []
                             final_distances_beaten_decimal = []
                             for runner in runners_in_results_href:
-                                if (runner.text).rsplit(" ", 1)[0] != profile_names[racecard_runner_counter]:
+                                if ((runner.text).rsplit(" ", 1)[0] != \
+                                    profile_names[racecard_runner_counter]):
                                     result_runners.append((runner.text).rsplit(" ", 1)[0])
                             print(result_runners)
                             for distance in distance_beaten:
                                 distances_beaten.append(distance.text)
                             for final_distance in distances_beaten:
                                 final_isolated_distance = final_distance.split("[")[0]
-                                final_isolated_distance_no_whitespace = final_isolated_distance.strip()
+                                final_isolated_distance_no_whitespace = \
+                                final_isolated_distance.strip()
                                 final_distances_beaten.append(final_isolated_distance_no_whitespace)
                             final_distances_beaten[:] = [
                                 '0' if x == 'nk' or\
