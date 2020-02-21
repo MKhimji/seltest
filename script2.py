@@ -195,8 +195,15 @@ def find_distances_between_common_runners():
     url = ''
     browser.get(url)
 
-    # wait = WebDriverWait(browser, 20) 
-    # element = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]')))
+    # wait to prevent StaleElementReferenceException
+
+    wait = WebDriverWait(browser, 20)
+    element = wait.until(EC.element_to_be_clickable(
+        (
+            By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]'
+        )
+        ))
+
     racecards = browser.find_elements_by_xpath(
         "//a[contains(@href, '/racecards/')]"
         )
@@ -214,11 +221,7 @@ def find_distances_between_common_runners():
     n = 0
     while n <= len(racecard_href_list) - 1:
         browser.get(racecard_href_list[n])
-        print(browser.current_url)
-        print(len(browser.window_handles))
         no_of_racecards = len(racecard_href_list)
-
-        
         runner_names = browser.find_elements_by_xpath(
             "//a[contains(@class, "
             "'RC-runnerName ui-link ui-link_table js-popupLink "
@@ -255,10 +258,13 @@ def find_distances_between_common_runners():
         )
         race_description = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
-            "> div > main > section > div.RC-cardHeader"
-            "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
-            "> span:nth-child(2)")
+            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
+            "> div > main > section > div.RC-cardHeader" 
+            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
+            "Details--desktop"
+            )
+
+
         novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)

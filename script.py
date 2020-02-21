@@ -272,7 +272,7 @@ def find_distances_between_common_runners():
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
             "> div > main > section > div.RC-cardHeader"
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
-            "> span:nth-child(3)")
+            "> span:nth-child(2)")
         novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
