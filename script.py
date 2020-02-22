@@ -269,23 +269,25 @@ def find_distances_between_common_runners():
         )
         race_description = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
-            "> div > main > section > div.RC-cardHeader"
-            "> div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop"
-            "> span:nth-child(2)")
+            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
+            "> div > main > section > div.RC-cardHeader" 
+            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
+            "Details--desktop"
+            ) 
+        
         novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
         juveniles = re.search("Juvenile", race_description.text)
-        NHF = ["National Hunt Flat Race"]
-        if NHF[0] not in race_description.text:
+        nh_flat = ["National Hunt Flat Race"]
+        if nh_flat[0] not in race_description.text:
             if not (novice or novices or maidens or juveniles):
-                print(race_description.text)
-                print(venue.text)
-                print(racecard_time.text)
-                print(age_bracket.text)
+                # print(race_description.text)
+                # print(venue.text)
+                # print(racecard_time.text)
+                # print(age_bracket.text)
                 racecard_distance_text = racecard_distance.text
-                print(racecard_distance_text)
+                # print(racecard_distance_text)
                 yield scale_mile_furlong(racecard_distance_text)
 
                 if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
@@ -301,9 +303,9 @@ def find_distances_between_common_runners():
                         # con = psycopg2.connect("dbname= user=m password=''")
                         # cur = con.cursor()
                         # cur.execute("SELECT * FROM DISTANCES WHERE event_distance <= 3 and event_distance >= 2.5")
-                    print(profile_names)
+                    # print(profile_names)
                     no_of_runners = len(runners_profile_hrefs)
-                    print("No of runners:", no_of_runners)
+                    # print("No of runners:", no_of_runners)
 
                     c = 1
                     e = 0
@@ -340,7 +342,7 @@ def find_distances_between_common_runners():
                                 form_line_list.append(form_line_slice_tuple)
 
                         yield form_line_list
-                        print(browser.current_url)
+                        # print(browser.current_url)
 
                         results = browser.find_elements_by_xpath(
                             "//a[contains(@href, '/results/')]")
@@ -425,7 +427,7 @@ def find_distances_between_common_runners():
                                 if ((runner.text).rsplit(" ", 1)[0] != \
                                     profile_names[racecard_runner_counter]):
                                     result_runners.append((runner.text).rsplit(" ", 1)[0])
-                            print(result_runners)
+                            # print(result_runners)
                             for distance in distance_beaten:
                                 distances_beaten.append(distance.text)
                             for final_distance in distances_beaten:

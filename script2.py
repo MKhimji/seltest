@@ -136,11 +136,6 @@ def find_common_hrefs_between_runners():
     yield set_common_hrefs
 
 
-# def cut_first_n_characters(string, n):
-    # return string[:n]
-
-# find runners in any profile which have runners in common with
-# current runne
 def connect_to_db():
     
     con = psycopg2.connect("dbname= user= password=''")
@@ -160,8 +155,8 @@ def connect_to_db():
 
 def scale_mile_furlong(distance):
     """
-    3m1f to 3.1, 6f to 0.6, 71/2f to 0.75(Lingfield turf) 
-    3m21/2f to 3.25 
+    3m1f to 3.1, 6f to 0.6, 71/2f to 0.75(Lingfield turf)
+    3m21/2f to 3.25
 
     """
     format_distance = str(distance).replace("f", "").replace("m", ".").strip()
@@ -169,9 +164,9 @@ def scale_mile_furlong(distance):
     if len(format_distance) == 1:
         scale_distance = float(format_distance)/10
     if len(format_distance) >= 3:
- # unidecode for distances with fractions, e.g. 3m41/2 furlong
- # allows us to turn the 1/2 from racecard_distance_text(as unicode)
- # into 1/2 (ascii) so we can then convert it to float
+    # unidecode for distances with fractions, e.g. 3m41/2 furlong
+    # allows us to turn the 1/2 from racecard_distance_text(as unicode)
+    # into 1/2 (ascii) so we can then convert it to float
         unicode_to_ascii = unidecode(format_distance).split()
         if len(unicode_to_ascii) == 1:
             scale_distance = float(unicode_to_ascii[0])
@@ -197,12 +192,12 @@ def find_distances_between_common_runners():
 
     # wait to prevent StaleElementReferenceException
 
-    wait = WebDriverWait(browser, 20)
-    element = wait.until(EC.element_to_be_clickable(
-        (
-            By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]'
-        )
-        ))
+    # wait = WebDriverWait(browser, 20)
+    # element = wait.until(EC.element_to_be_clickable(
+    #     (
+    #         By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]'
+    #     )
+    #     ))
 
     racecards = browser.find_elements_by_xpath(
         "//a[contains(@href, '/racecards/')]"
@@ -219,9 +214,9 @@ def find_distances_between_common_runners():
                 if course in contents:
                     racecard_href_list.append(racecard_href)
     n = 0
-    while n <= len(racecard_href_list) - 1:
+    no_of_racecards = len(racecard_href_list)
+    while n <= no_of_racecards - 1:
         browser.get(racecard_href_list[n])
-        no_of_racecards = len(racecard_href_list)
         runner_names = browser.find_elements_by_xpath(
             "//a[contains(@class, "
             "'RC-runnerName ui-link ui-link_table js-popupLink "
@@ -269,15 +264,15 @@ def find_distances_between_common_runners():
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
         juveniles = re.search("Juvenile", race_description.text)
-        NHF = ["National Hunt Flat Race"]
-        if NHF[0] not in race_description.text:
+        nh_flat = ["National Hunt Flat Race"]
+        if nh_flat[0] not in race_description.text:
             if not (novice or novices or maidens or juveniles):
-                print(race_description.text)
-                print(venue.text)
-                print(racecard_time.text)
-                print(age_bracket.text)
+                # print(race_description.text)
+                # print(venue.text)
+                # print(racecard_time.text)
+                # print(age_bracket.text)
                 racecard_distance_text = racecard_distance.text
-                print(racecard_distance_text)
+                # print(racecard_distance_text)
                 yield scale_mile_furlong(racecard_distance_text)
 
                 if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
@@ -290,11 +285,11 @@ def find_distances_between_common_runners():
                         profile_name = runner_name.text
                         runners_profile_hrefs.append(profile)
                         profile_names.append(profile_name)
-                    print(profile_names)
+                    # print(profile_names)
 
                        
                     no_of_runners = len(runners_profile_hrefs)
-                    print("No of runners:", no_of_runners)
+                    # print("No of runners:", no_of_runners)
 
                     m = 0
                     c = 1
@@ -306,8 +301,8 @@ def find_distances_between_common_runners():
                         browser.switch_to.window(browser.window_handles[0])
 
                         browser.get(runners_profile_hrefs[m])
-                        print(browser.current_url)
-                        print(len(browser.window_handles))
+                        # print(browser.current_url)
+                        # print(len(browser.window_handles))
 
                         form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
                             "//table[contains(@class, "
@@ -373,7 +368,6 @@ def find_distances_between_common_runners():
                         yield href_and_pos_list_final
                         browser.find_element_by_css_selector(
                             "body").send_keys(Keys.CONTROL + 'w')
-                        print(len(browser.window_handles))
                         form_counter = 0
                         counter = 1
                         counter_1 = 0
@@ -403,7 +397,7 @@ def find_distances_between_common_runners():
                                 if ((runner.text).rsplit(" ", 1)[0] != \
                                     profile_names[racecard_runner_counter]):
                                     result_runners.append((runner.text).rsplit(" ", 1)[0])
-                            print(result_runners)
+                            # print(result_runners)
                             for distance in distance_beaten:
                                 distances_beaten.append(distance.text)
                             for final_distance in distances_beaten:
@@ -497,7 +491,7 @@ def find_distances_between_common_runners():
                         racecard_runner_counter += 1
                         m += 1
                         c += 1
-                    yield distances_between_each_runner
+                        yield distances_between_each_runner
         n += 1
     F.close()
 
