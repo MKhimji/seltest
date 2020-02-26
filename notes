@@ -1,4 +1,15 @@
+240220
+
+COMMITt cd300b268e56b0a9f7def8cf26a4573587a28060 last working 
+220220
+
+script 63.06 sec 
+script2 52.7 sec
+without print statements
+reason for difference in performance I believe is due to the fact that I am not opening x no of windows at once and then switching to the correct window. Instead just using one window at the start then using opening and closing one tab for profile page and results page to get distances between runners.
+
 150220
+
 
 how to choose which url to use - time dependant
 dont need to expand on this any further. could explore some ways if time
