@@ -334,11 +334,11 @@ def extract_data_from_form_links(form_links):
 def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
 
     browser = webdriver.Chrome(options=options)
-    i = 0
-    j = 0
-    k = 0
     counter = 0
     while counter < len(href_and_pos_list_final):
+        i = 0
+        j = 0
+        k = 0
         while j < len(href_and_pos_list_final[k]):
             browser.get(href_and_pos_list_final[i][j][0])
             extract_date_from_result_href = browser.current_url.split("/")[6]
@@ -356,7 +356,7 @@ def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
             final_distances_beaten_decimal = []
             for runner in runners_in_results_href:
                 if ((runner.text).rsplit(" ", 1)[0] != \
-                    names_of_runners[i]):
+                    names_of_runners[counter]):
                     result_runners.append((runner.text).rsplit(" ", 1)[0])
             print(result_runners)
             for distance in distance_beaten:
@@ -388,10 +388,10 @@ def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
 
             yield href_and_pos_tuple
             yield final_distances_beaten_decimal
-            k += 1
-        i += 1
+            j += 1
+        k += 1
         counter += 1
-        j += 1
+        i += 1
     #                         browser.find_element_by_css_selector(
     #                             "body").send_keys(Keys.CONTROL + 'w')
 
