@@ -335,10 +335,10 @@ def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
 
     browser = webdriver.Chrome(options=options)
     counter = 0
+    i = 0
+    k = 0
     while counter < len(href_and_pos_list_final):
-        i = 0
         j = 0
-        k = 0
         while j < len(href_and_pos_list_final[k]):
             browser.get(href_and_pos_list_final[i][j][0])
             extract_date_from_result_href = browser.current_url.split("/")[6]
