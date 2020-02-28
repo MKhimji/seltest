@@ -306,10 +306,10 @@ def get_row_in_form_table(form_links):
 
 
 def get_result_hrefs_finishing_positions(form_links):
-    
-
+    lst = []
     browser = webdriver.Chrome(options=options)
     for form_link in form_links:
+        browser.get(form_link)
         results = browser.find_elements_by_xpath(
             "//a[contains(@href, '/results/')]")
         results_list = []
@@ -340,22 +340,26 @@ def get_result_hrefs_finishing_positions(form_links):
             if i[1] != 'RR'\
             if i[1] != 'REF'
         ]
-        yield href_and_pos_list_final
+        lst.append(href_and_pos_list_final)
+    yield lst
+
+
 
 # Now on results page
 
-def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
+def find_distances_between_runners(lst, names_of_runners):
 
     browser = webdriver.Chrome(options=options)
     counter = 0
     i = 0
     k = 0
-    while counter < len(href_and_pos_list_final):
+    while counter < len(lst):
         j = 0
-        while j < len(href_and_pos_list_final[k]):
-            browser.get(href_and_pos_list_final[i][j][0])
+        while j < len(lst[k]):
+            browser.get(lst[i][j][0])
             extract_date_from_result_href = browser.current_url.split("/")[6]
-            href_and_pos_tuple = (href_and_pos_list_final[i][j])
+            yield extract_date_from_result_href
+            href_and_pos_tuple = (lst[i][j])
             # href_and_pos_tuple_list = list(href_and_pos_tuple)
             runners_in_results_href = browser.find_elements_by_xpath(
                 "//a[contains(@class, 'rp-horseTable__horse__name')]"
@@ -371,6 +375,7 @@ def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
                 if ((runner.text).rsplit(" ", 1)[0] != \
                     names_of_runners[counter]):
                     result_runners.append((runner.text).rsplit(" ", 1)[0])
+            yield result_runners
             print(result_runners)
             for distance in distance_beaten:
                 distances_beaten.append(distance.text)
@@ -406,34 +411,37 @@ def find_distances_between_runners(href_and_pos_list_final, names_of_runners):
         counter += 1
         i += 1
 
-# def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, ):
+def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, form_line_list, result_runners, extract_date_from_result_href):
 
     """
-i   
+    On result page find distances between runners and
+    create row ready for database
 
     """
+    form_counter = 0
+    racecard_runner_counter = 0
     d = 0
     z = 0
-    r = int(href_and_pos_tuple_list[1]) - 1
+    r = int(href_and_pos_tuple[1]) - 1
     while d <= len(result_runners) - 1:
-        if href_and_pos_tuple_list[1] == 1:
+        if href_and_pos_tuple[1] == 1:
             qa = final_distances_beaten_decimal[1:]
             qa_sum = sum(qa)
             names_and_distance_between_runners_tuple = (
                 extract_date_from_result_href,
-                profile_names[racecard_runner_counter],
+                names_of_runners[racecard_runner_counter],
                 result_runners[d],
                 str(qa_sum),
                 form_line_list[form_counter][1],
                 form_line_list[form_counter][2],
 
                 )
-        if href_and_pos_tuple_list != 1:
+        if href_and_pos_tuple != 1:
             if z < r:
                 distances_up = final_distances_beaten_decimal[z:r]
                 names_and_distance_between_runners_tuple = (
                     extract_date_from_result_href,
-                    profile_names[racecard_runner_counter],
+                    names_of_runners[racecard_runner_counter],
                     result_runners[d],
                     str(-sum(distances_up)),
                     form_line_list[form_counter][1],
@@ -444,7 +452,7 @@ i
                 qa = final_distances_beaten_decimal[r]
                 names_and_distance_between_runners_tuple = (
                     extract_date_from_result_href,
-                    profile_names[racecard_runner_counter],
+                    names_of_runners[racecard_runner_counter],
                     result_runners[d],
                     str(qa),
                     form_line_list[form_counter][1],
@@ -455,7 +463,7 @@ i
                 distances_down = final_distances_beaten_decimal[r:z+1]
                 names_and_distance_between_runners_tuple = (
                     extract_date_from_result_href,
-                    profile_names[racecard_runner_counter],
+                    names_of_runners[racecard_runner_counter],
                     result_runners[d],
                     str(sum(distances_down)),
                     form_line_list[form_counter][1],
@@ -465,14 +473,8 @@ i
         z += 1
         yield names_and_distance_between_runners_tuple
 
-#                             distances_between_each_runner.extend(
-#                                 names_and_distance_between_runners_tuple
-#                             )
-#                         form_counter += 1
-#                         counter += 1
-#                         counter_1 += 1
-#                         href_and_pos_counter += 1
-#                     racecard_runner_counter += 1
+        form_counter += 1
+    racecard_runner_counter += 1
 #                     m += 1
 #                     c += 1
 #                     yield distances_between_each_runner
