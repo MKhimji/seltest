@@ -280,8 +280,8 @@ def process_links(racecards):
 
 def get_row_in_form_table(form_links):
     browser = webdriver.Chrome(options=options)
-    form_line_list = []
     for form_link in form_links:
+        form_line_list = []
         browser.get(form_link)
 
         form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
@@ -297,13 +297,12 @@ def get_row_in_form_table(form_links):
                 ".//td[@class='ui-table__cell']"
                 )])
             form_line_slice = form_line[1:4]
-            for form_line in form_line_slice:
+            for f_line in form_line_slice:
                 form_line_slice[1] = scale_mile_furlong(form_line_slice[1])
-                form_line_slice_tuple = tuple(form_line_slice)
-                if form_line_slice_tuple:
-                    form_line_list.append(form_line_slice_tuple)
-    yield form_line_list
-
+            form_line_slice_tuple = tuple(form_line_slice)
+            if form_line_slice_tuple:
+                form_line_list.append(form_line_slice_tuple)
+        yield form_line_list
 
 def get_result_hrefs_finishing_positions(form_links):
     lst = []
@@ -376,7 +375,7 @@ def find_distances_between_runners(lst, names_of_runners):
                     names_of_runners[counter]):
                     result_runners.append((runner.text).rsplit(" ", 1)[0])
             yield result_runners
-            print(result_runners)
+            # print(result_runners)
             for distance in distance_beaten:
                 distances_beaten.append(distance.text)
             for final_distance in distances_beaten:
