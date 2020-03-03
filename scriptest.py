@@ -4,6 +4,8 @@ from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from fractions import Fraction
 from unidecode import unidecode
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 options = webdriver.ChromeOptions()
 options.add_argument('--headless')
 options.add_argument('--no-sandbox')
@@ -14,22 +16,27 @@ options.add_argument('--disable-dev-shm-usage')
 def f():
     browser = webdriver.Chrome(options=options)
     # url = 'https://www.racingpost.com/racecards/35/market-rasen/2020-02-16/749477/'
-    url = 'https://www.racingpost.com/racecards/8/carlisle/2020-02-17/749483/' 
+    url = 'https://www.racingpost.com/results/84/uttoxeter/2020-02-08/748627'
     browser.get(url)
-    distance_beaten = browser.find_elements_by_xpath(
-        "//span[contains(@class, 'rp-horseTable__pos__length')]"
-        )
-    runners_in_results_href = browser.find_elements_by_xpath(
-        "//a[contains(@class, 'rp-horseTable__horse__name')]"
-        )
-    initial_racecard_distance = browser.find_element_by_css_selector(
-            "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
-            "> div > main > section > div.RC-cardHeader"
-            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
-            "Details--desktop > strong"
-        )
-    return initial_racecard_distance
+    form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
+            "//table[contains(@class, "
+            "'rp-horseTable__table ng-scope' "
+            ")]"
+            ))
+    comments = []
+    for row in form_table.find_elements_by_xpath(
+            ".//tr[@class='rp-horseTable__commentRow']"
+        ):
+        form_line = ([td.text for td in row.find_elements_by_xpath(
+            ".//td"
+            )])
+        comments.append(form_line)
+    return comments
+    # b = browser.find_element(By.XPATH, '//table/tbody')
+    # for row in b.find_elements(By.XPATH, ".//tr[@class='rp-horseTable__commentRow']"):
+    #     print(row.text)
+    #     form_line = ([td.text for td in row.find_elements(By.XPATH, ".//td[@colspan='11']")])
+    #     return form_line
     # i = initial_racecard_distance.text
     # b = str(i).replace("f", "")
     # kk = unidecode(b).split()
