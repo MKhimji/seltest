@@ -315,6 +315,7 @@ def get_result_hrefs_finishing_positions(form_links):
         finishing_positions = browser.find_elements_by_xpath(
             "//span[contains(@class, 'false')]"
         )
+
         finishing_positions_2 = [pos.text.split("/")[0] for pos in finishing_positions]
         results_list = [res.get_attribute("href") for res in results]
         results_list_without_string = [
@@ -325,21 +326,26 @@ def get_result_hrefs_finishing_positions(form_links):
         seen = set()
         unique_results = [x for x in results_list_without_string
                           if not (x in seen or seen.add(x))]
-        href_and_pos = zip(unique_results, finishing_positions_2)
+
+
+        # href_and_pos = zip(unique_results, (y if isinstance(y, int) else comments[0] for y in finishing_positions_2))
+
+        href_and_pos = zip(unique_results, finishing_positions_2, comments)
         href_and_pos_list = list(href_and_pos)
-        href_and_pos_list_final = [
-            i for i in href_and_pos_list
-            if i[1] != 'PU'\
-            if i[1] != 'F'\
-            if i[1] != 'SU'\
-            if i[1] != 'UR' \
-            if i[1] != 'DSQ' \
-            if i[1] != 'RO' \
-            if i[1] != 'BD' \
-            if i[1] != 'RR'\
-            if i[1] != 'REF'
-        ]
-        lst.append(href_and_pos_list_final)
+        print(href_and_pos_list)
+        # href_and_pos_list_final = [
+        #     i for i in href_and_pos_list
+        #     if i[1] != 'PU'\
+        #     if i[1] != 'F'\
+        #     if i[1] != 'SU'\
+        #     if i[1] != 'UR' \
+        #     if i[1] != 'DSQ' \
+        #     if i[1] != 'RO' \
+        #     if i[1] != 'BD' \
+        #     if i[1] != 'RR'\
+        #     if i[1] != 'REF'
+        # ]
+        lst.append(href_and_pos_list)
     yield lst
 
 
@@ -359,6 +365,21 @@ def find_distances_between_runners(lst, names_of_runners):
             extract_date_from_result_href = browser.current_url.split("/")[6]
             yield extract_date_from_result_href
             href_and_pos_tuple = (lst[i][j])
+
+            results_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
+                "//table[contains(@class, "
+                "'rp-horseTable__table ng-scope' "
+                ")]"
+                ))
+            comments = []
+            for row in results_table.find_elements_by_xpath(
+                    ".//tr[@class='rp-horseTable__commentRow']"
+                ):
+                comment = (
+                    [td.text for td in row.find_elements_by_xpath(
+                        ".//td")]
+                     )    
+            comments.append(comment)
             # href_and_pos_tuple_list = list(href_and_pos_tuple)
             runners_in_results_href = browser.find_elements_by_xpath(
                 "//a[contains(@class, 'rp-horseTable__horse__name')]"
@@ -410,7 +431,7 @@ def find_distances_between_runners(lst, names_of_runners):
         counter += 1
         i += 1
 
-def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, form_line_list, result_runners, extract_date_from_result_href):
+def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, form_line_list, result_runners, extract_date_from_result_href, comments):
 
     """
     On result page find distances between runners and
@@ -421,7 +442,11 @@ def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beat
     racecard_runner_counter = 0
     d = 0
     z = 0
-    r = int(href_and_pos_tuple[1]) - 1
+    try:
+        r = int(href_and_pos_tuple[1]) - 1
+    except ValueError:
+        r = None
+    
     while d <= len(result_runners) - 1:
         if href_and_pos_tuple[1] == 1:
             qa = final_distances_beaten_decimal[1:]
