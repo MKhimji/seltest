@@ -251,28 +251,15 @@ def find_distances_between_common_runners():
         nh_flat = ["National Hunt Flat Race"]
         if nh_flat[0] not in race_description.text:
             if not (novice or novices or maidens or juveniles):
-                # print(race_description.text)
-                # print(venue.text)
-                # print(racecard_time.text)
-                # print(age_bracket.text)
                 racecard_distance_text = racecard_distance.text
-                # print(racecard_distance_text)
                 yield scale_mile_furlong(racecard_distance_text)
 
                 if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
-                    runners_profile_hrefs = []
-                    profile_names = []
-                    for runner_name in runner_names:
-                        profile = runner_name.get_attribute("href")
-                        profile_name = runner_name.text
-                        runners_profile_hrefs.append(profile)
-                        profile_names.append(profile_name)
-                    # print(profile_names)
+                    runners_profile_hrefs = [runner_name.get_attribute("href") for runner_name in runner_names]
+                    profile_names = [runner_name.text for runner_name in runner_names]
 
                        
                     no_of_runners = len(runners_profile_hrefs)
-                    # print("No of runners:", no_of_runners)
-
                     m = 0
                     c = 1
                     racecard_runner_counter = 0
@@ -283,8 +270,6 @@ def find_distances_between_common_runners():
                         browser.switch_to.window(browser.window_handles[0])
 
                         browser.get(runners_profile_hrefs[m])
-                        # print(browser.current_url)
-                        # print(len(browser.window_handles))
 
                         form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
                             "//table[contains(@class, "

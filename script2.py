@@ -416,7 +416,7 @@ def find_distances_between_runners(lst, names_of_runners):
         counter += 1
         i += 1
 
-def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, form_line_list, result_runners, extract_date_from_result_href):
+def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beaten_decimal, names_of_runners, form_line_list, result_runners, extract_date_from_result_href, comments):
 
     """
     On result page find distances between runners and
@@ -427,56 +427,71 @@ def calculate_distances_between_runners(href_and_pos_tuple, final_distances_beat
     racecard_runner_counter = 0
     d = 0
     z = 0
-    r = int(href_and_pos_tuple[1]) - 1
     
     while d <= len(result_runners) - 1:
+        try:
+            r = int(href_and_pos_tuple[1]) - 1
+        except ValueError:
+            r = int(-1000)
         if href_and_pos_tuple[1] == 1:
-            qa = final_distances_beaten_decimal[:]
-            qa_sum = sum(qa)
+            sum_of_distances = sum(final_distances_beaten_decimal[:])
             names_and_distance_between_runners_tuple = (
                 extract_date_from_result_href,
                 names_of_runners[racecard_runner_counter],
                 result_runners[d],
-                str(qa_sum),
+                str(sum_of_distances),
                 form_line_list[form_counter][1],
                 form_line_list[form_counter][2],
+                comments[0],
 
                 )
 
         if href_and_pos_tuple[1] != 1:
-            if z < r:
-                distances_up = final_distances_beaten_decimal[z:r]
+            if r == int(-1000):
                 names_and_distance_between_runners_tuple = (
                     extract_date_from_result_href,
                     names_of_runners[racecard_runner_counter],
                     result_runners[d],
-                    str(-sum(distances_up)),
+                    r,
                     form_line_list[form_counter][1],
-                    form_line_list[form_counter][2]
-
+                    form_line_list[form_counter][2],
+                    comments[0],
                     )
-            if z == r:
-                qa = final_distances_beaten_decimal[r]
-                names_and_distance_between_runners_tuple = (
-                    extract_date_from_result_href,
-                    names_of_runners[racecard_runner_counter],
-                    result_runners[d],
-                    str(qa),
-                    form_line_list[form_counter][1],
-                    form_line_list[form_counter][2]
-                    )
+            if r != int(-1000):
+                if z < r:
+                    distances_up = final_distances_beaten_decimal[z:r]
+                    names_and_distance_between_runners_tuple = (
+                        extract_date_from_result_href,
+                        names_of_runners[racecard_runner_counter],
+                        result_runners[d],
+                        str(-sum(distances_up)),
+                        form_line_list[form_counter][1],
+                        form_line_list[form_counter][2],
+                        comments[0],
+                        )
+                if z == r:
+                    sum_of_distances = final_distances_beaten_decimal[r]
+                    names_and_distance_between_runners_tuple = (
+                        extract_date_from_result_href,
+                        names_of_runners[racecard_runner_counter],
+                        result_runners[d],
+                        str(sum_of_distances),
+                        form_line_list[form_counter][1],
+                        form_line_list[form_counter][2],
+                        comments[0],
+                        )
 
-            if z > r:
-                distances_down = final_distances_beaten_decimal[r:z+1]
-                names_and_distance_between_runners_tuple = (
-                    extract_date_from_result_href,
-                    names_of_runners[racecard_runner_counter],
-                    result_runners[d],
-                    str(sum(distances_down)),
-                    form_line_list[form_counter][1],
-                    form_line_list[form_counter][2]
-                    )
-
+                if z > r:
+                    distances_down = final_distances_beaten_decimal[r:z+1]
+                    names_and_distance_between_runners_tuple = (
+                        extract_date_from_result_href,
+                        names_of_runners[racecard_runner_counter],
+                        result_runners[d],
+                        str(sum(distances_down)),
+                        form_line_list[form_counter][1],
+                        form_line_list[form_counter][2],
+                        comments[0]
+                        )
         d += 1
         z += 1
         yield names_and_distance_between_runners_tuple
