@@ -193,7 +193,7 @@ def get_links():
     """
    
     browser = webdriver.Chrome(options=options)
-    url = '/'
+    url = ''
     browser.get(url)
     wait = WebDriverWait(browser, 20)
     element = wait.until(EC.element_to_be_clickable(
@@ -329,7 +329,11 @@ def get_result_hrefs_finishing_positions(form_links):
 
         href_and_pos = zip(unique_results, finishing_positions_2)
         href_and_pos_list = list(href_and_pos)
-        lst.append(href_and_pos_list)
+        # Ensure href_and_pos_list is not empty before appending
+        # as I was getting empty lists representing trainer change
+        # notification
+        if href_and_pos_list:
+            lst.append(href_and_pos_list)
     yield lst
 
 
@@ -374,12 +378,17 @@ def find_distances_between_runners(lst, names_of_runners):
                 "//span[contains(@class, 'rp-horseTable__pos__length')]"
                 )
 
+            # Need full_result_runners list so I can zip comments with runners
+            # Can't do it with result_runners because it doesn't
+            # contain 1 of the runners, so there will be one extra comment
+            # compared to the number of runners in result_runners
             full_result_runners = []
             result_runners = []
             final_distances_beaten = []
             final_distances_beaten_decimal = []
             for runner in runners_in_results_href:
                 full_result_runners.append((runner.text).rsplit(" ", 1)[0])
+                # don't need the distance a runner was beaten by itself
                 if ((runner.text).rsplit(" ", 1)[0] != \
                     names_of_runners[counter]):
                     result_runners.append((runner.text).rsplit(" ", 1)[0])
@@ -421,8 +430,9 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
     racecard_runner_counter = 0
     d = 0
     z = 0
-    
     while d <= len(result_runners) - 1:
+
+        cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
         try:
             r = int(href_and_pos_tuple[1]) - 1
         except ValueError:
@@ -441,12 +451,11 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
 
         if href_and_pos_tuple[1] != 1:
             if r == int(-1000):
-                cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
+                # cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
                 names_and_distance_between_runners_tuple = (
                     extract_date_from_result_href,
                     names_of_runners[racecard_runner_counter],
                     result_runners[d],
-                    r,
                     form_line_list[form_counter][1],
                     form_line_list[form_counter][2],
                     cnt,
@@ -487,6 +496,7 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
                         form_line_list[form_counter][2],
                         runners_comments[r][1]
                         )
+        cnt += 1
         d += 1
         z += 1
         yield names_and_distance_between_runners_tuple
