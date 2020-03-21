@@ -193,14 +193,14 @@ def get_links():
     """
    
     browser = webdriver.Chrome(options=options)
-    url = 'https://www.racingpost.com'
+    url = 'https://www.racingpost.com/racecards'
     browser.get(url)
-    wait = WebDriverWait(browser, 20)
-    element = wait.until(EC.element_to_be_clickable(
-        (
-            By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]'
-        )
-        ))
+    # wait = WebDriverWait(browser, 20)
+    # element = wait.until(EC.element_to_be_clickable(
+    #     (
+    #         By.XPATH, '//*[@id="cardsMatrix"]/div[1]/div[2]/div[2]/div/a[1]'
+    #     )
+    #     ))
 
     all_racecards = browser.find_elements_by_xpath(
         "//a[contains(@href, '/racecards/')]"
