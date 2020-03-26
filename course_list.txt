@@ -11,6 +11,7 @@ catterick
 chelmsford-aw
 chepstow
 chester
+clonmel
 doncaster
 epsom
 exeter
@@ -33,6 +34,7 @@ lingfield-aw
 ludlow
 market-rasen
 musselburgh
+naas
 newbury
 newcastle
 newcastle-aw
@@ -46,6 +48,7 @@ redcar
 ripon
 salisbury
 sandown
+santa-anita
 sedgefield
 southwell
 southwell-aw
@@ -54,6 +57,7 @@ taunton
 thirsk
 thurles
 uttoxeter
+vaal
 warwick
 wetherby
 wincanton
