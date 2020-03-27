@@ -517,7 +517,8 @@ if __name__ == "__main__":
     LENB = len(B)
     print(B)
     C = process_links(B)
-    while LENB > 0:
+    V = 0
+    while V < LENB:
         D = next(C)
         LEND = len(D)
         print(D)
@@ -526,22 +527,22 @@ if __name__ == "__main__":
         BB = get_result_hrefs_finishing_positions(D)
         GRH = next(BB)
         print(GRH)
-        FACTOR = [len(i) for i in GRH]
+        FACTOR = [len(i) for i in GRH if len(i)]
         print(FACTOR)
         FF = find_distances_between_runners(GRH, Y)
-        CUNTER = 0
-        COUNTER = 0
-        while LEND > 0:
+        BERT = 0
+        while LEND > BERT:
             GR1 = get_rows_in_form_table(D)
             GR2 = next(GR1)
-            print(GR2)
-            while CUNTER < FACTOR[COUNTER]:
+            CUNTER = 0
+            while CUNTER < FACTOR[BERT]:
                 M = take(5, FF)
-                CC = calculate_distances_between_runners(M[0], M[1], M[2], M[3], Y[COUNTER], GR2, M[4])
+                CC = calculate_distances_between_runners(M[0], M[1], M[2], M[3], Y[BERT], GR2, M[4])
                 MM = take(len(M[3]), CC)
                 print(MM)
                 CUNTER += 1
-            COUNTER += 1
+            BERT += 1
+        V += 1
         
             
 
