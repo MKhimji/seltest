@@ -193,7 +193,7 @@ def get_links():
     """
    
     browser = webdriver.Chrome(options=options)
-    url = 'https://www.racingpost.com/racecards/tomorrow'
+    url = 'https://www.racingpost.com'
     browser.get(url)
     # wait = WebDriverWait(browser, 20)
     # element = wait.until(EC.element_to_be_clickable(
@@ -306,7 +306,6 @@ def get_rows_in_form_table(form_links):
         yield form_line_list
 
 def get_result_hrefs_finishing_positions(form_links):
-    lst = []
     browser = webdriver.Chrome(options=options)
     for form_link in form_links:
         browser.get(form_link)
@@ -334,24 +333,23 @@ def get_result_hrefs_finishing_positions(form_links):
         # as I was getting empty lists representing trainer change
         # notification
         if href_and_pos_list:
-            lst.append(href_and_pos_list)
-        yield lst
+            yield href_and_pos_list
 
 
 
 # Now on results page
 
-def find_distances_between_runners(lst, names_of_runners):
+def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
     browser = webdriver.Chrome(options=options)
     j = 0
     counter = 0
-    while j < len(lst[0]):
-        browser.get(lst[0][j][0])
+    while j < len(href_and_pos_list):
+        browser.get(href_and_pos_list[j][0])
         extract_date_from_result_href = browser.current_url.split("/")[6]
         yield extract_date_from_result_href
-        href_and_pos_tuple = (lst[0][j])
-        yield href_and_pos_tuple
+        href_and_pos = href_and_pos_list[j]
+        yield href_and_pos
 
         results_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
             "//table[contains(@class, "
@@ -416,7 +414,7 @@ def find_distances_between_runners(lst, names_of_runners):
         j += 1
     counter += 1
 
-def calculate_distances_between_runners(extract_date_from_result_href, href_and_pos_tuple, runners_comments, result_runners, names_of_runners, form_line_list, final_distances_beaten_decimal):
+def calculate_distances_between_runners(extract_date_from_result_href, href_and_pos, runners_comments, result_runners, names_of_runners, form_line_list, final_distances_beaten_decimal):
 
     """
     On result page find distances between runners and
@@ -431,12 +429,12 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
 
         cnt = len([i for i in final_distances_beaten_decimal if i < -5000])
         try:
-            r = int(href_and_pos_tuple[1]) - 1
+            r = int(href_and_pos[1]) - 1
         # deal with PU, UR, DSQ etc
         except ValueError:
             r = 5000
         # if the runner finished 1st
-        if href_and_pos_tuple[1] == 1:
+        if href_and_pos[1] == 1 or href_and_pos[1] == len(result_runners) + 1:
             sum_of_distances = sum(final_distances_beaten_decimal[:])
             names_and_distance_between_runners_tuple = (
                 extract_date_from_result_href,
@@ -448,7 +446,7 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
                 runners_comments[0][1]
                 )
         # if the runner did not finish first
-        if href_and_pos_tuple[1] != 1:
+        if href_and_pos[1] != 1:
             if r == 5000:
                 # cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
                 names_and_distance_between_runners_tuple = (
@@ -535,7 +533,7 @@ if __name__ == "__main__":
             # BB = get_result_hrefs_finishing_positions(D)
             GRH = next(BB)
             print(GRH)
-            FACTOR = len(GRH[0])
+            FACTOR = len(GRH)
             print(FACTOR)
             FF = find_distances_between_runners(GRH, Y)
             CUNTER = 0
