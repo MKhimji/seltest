@@ -344,12 +344,12 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
     browser = webdriver.Chrome(options=options)
     j = 0
     counter = 0
-    while j < len(href_and_pos_list):
+    while len(href_and_pos_list) > j:
         browser.get(href_and_pos_list[j][0])
         extract_date_from_result_href = browser.current_url.split("/")[6]
         yield extract_date_from_result_href
-        href_and_pos = href_and_pos_list[j]
-        yield href_and_pos
+        hrefpos = href_and_pos_list[j]
+        yield hrefpos
 
         results_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
             "//table[contains(@class, "
@@ -414,7 +414,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         j += 1
     counter += 1
 
-def calculate_distances_between_runners(extract_date_from_result_href, href_and_pos, runners_comments, result_runners, names_of_runners, form_line_list, final_distances_beaten_decimal):
+def calculate_distances_between_runners(extract_date_from_result_href, hrefpos, runners_comments, result_runners, names_of_runners, form_line_list, final_distances_beaten_decimal):
 
     """
     On result page find distances between runners and
@@ -425,28 +425,40 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
     d = 0
     z = 0
     while d <= len(result_runners) - 1:
-
-
         cnt = len([i for i in final_distances_beaten_decimal if i < -5000])
         try:
-            r = int(href_and_pos[1]) - 1
+            r = int(hrefpos[1]) - 1
         # deal with PU, UR, DSQ etc
         except ValueError:
             r = 5000
         # if the runner finished 1st
-        if href_and_pos[1] == 1 or href_and_pos[1] == len(result_runners) + 1:
+        if hrefpos[1] == 1:
             sum_of_distances = sum(final_distances_beaten_decimal[:])
             names_and_distance_between_runners_tuple = (
                 extract_date_from_result_href,
                 names_of_runners,
-                result_runners[d],
+                result_runners[d+1],
                 str(sum_of_distances),
                 form_line_list[form_counter][1],
                 form_line_list[form_counter][2],
                 runners_comments[0][1]
                 )
+
+
         # if the runner did not finish first
-        if href_and_pos[1] != 1:
+        if hrefpos[1] != 1:
+
+            # if hrefpos[1] == r+1:
+            #     sum_of_distances = sum(final_distances_beaten_decimal[1:r+1])
+            #     names_and_distance_between_runners_tuple = (
+            #         extract_date_from_result_href,
+            #         names_of_runners,
+            #         result_runners[d],
+            #         str(sum_of_distances),
+            #         form_line_list[form_counter][1],
+            #         form_line_list[form_counter][2],
+            #         runners_comments[r][1]
+            #         )
             if r == 5000:
                 # cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
                 names_and_distance_between_runners_tuple = (
@@ -471,7 +483,7 @@ def calculate_distances_between_runners(extract_date_from_result_href, href_and_
                         runners_comments[r][1]
                         )
                 if z == r:
-                    sum_of_distances = final_distances_beaten_decimal[r]
+                    sum_of_distances = final_distances_beaten_decimal[r-1]
                     names_and_distance_between_runners_tuple = (
                         extract_date_from_result_href,
                         names_of_runners,
