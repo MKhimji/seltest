@@ -16,49 +16,15 @@ options.add_argument('--disable-dev-shm-usage')
 def f():
     browser = webdriver.Chrome(options=options)
     # url = 'https://www.racingpost.com/racecards/35/market-rasen/2020-02-16/749477/'
-    url = 'https://www.racingpost.com/results/84/uttoxeter/2020-02-08/748627'
+    # url = 'https://www.racingpost.com/results/84/uttoxeter/2020-02-08/748627'
+    url = 'https://www.racingpost.com/results/211/longchamp/2019-10-27/743695'
     browser.get(url)
-    form_table = WebDriverWait(browser, 10).until(lambda x: x.find_element_by_xpath(
-            "//table[contains(@class, "
-            "'rp-horseTable__table ng-scope' "
-            ")]"
-            ))
-    comments = []
-    for row in form_table.find_elements_by_xpath(
-            ".//tr[@class='rp-horseTable__commentRow']"
-        ):
-        form_line = ([td.text for td in row.find_elements_by_xpath(
-            ".//td"
-            )])
-        comments.append(form_line)
-    return comments
-    # b = browser.find_element(By.XPATH, '//table/tbody')
-    # for row in b.find_elements(By.XPATH, ".//tr[@class='rp-horseTable__commentRow']"):
-    #     print(row.text)
-    #     form_line = ([td.text for td in row.find_elements(By.XPATH, ".//td[@colspan='11']")])
-    #     return form_line
-    # i = initial_racecard_distance.text
-    # b = str(i).replace("f", "")
-    # kk = unidecode(b).split()
-    # kk2 = kk[0].replace("m", ".")
-    # return float(kk2)
-    # b = Fraction(i) for i in unidecode
-    # distances_beaten = []
-    # result_runners = []   
-    # finishing_positions = []
-    # finishing_position = browser.find_elements_by_xpath("//span[contains(@class, 'rp-horseTable__pos__number')]")
-    # for pos in finishing_position:
-    #     finishing_positions.append(pos.text)
-    # for runner in runners_in_results_href:
-    #     result_runners.append(runner.text)
-    # for distance in distance_beaten:
-    #     distances_beaten.append(distance.text)
-    # # new_list = [result_runners[0] + "," + " " + result_runners[1] + " " + ":" + " " +  distances_beaten[1]]
-    # # q = distances_beaten[0:6]
-    # # return q
-    # al = zip(result_runners, finishing_positions)
-    # al_list = list(al)
-    # return al_list
+    r = browser.find_elements_by_xpath(
+            "//a[contains(@class, 'rp-horseTable__horse__name')]"
+            )
+    for i in r:
+        new = (i.text).rsplit(" ", 1)[0]
+        print(new)
 
 def yy():
     browser = webdriver.Chrome(options=CHROME_OPTIONS)
