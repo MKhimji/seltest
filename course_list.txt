@@ -18,6 +18,7 @@ exeter
 fakenham
 ffos-las
 fontwell
+golden-gate-fields
 goodwood
 yarmouth
 hamilton
