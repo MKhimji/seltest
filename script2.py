@@ -12,6 +12,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from collections import deque
 options = webdriver.ChromeOptions()
@@ -236,15 +237,25 @@ def process_links(racecards):
             "js-bestOddsRunnerHorseName' "
             ")]"
         )
+
+        # using a try block below might be quicker than writing 
+        # if race_description.text[-5:] != '(3yo)' or race_description.text[-5:] != '(2yo)':
+        # so its slice vs try except block but also i am removing the need to use 
+        #browser.find_element_by_css_selector.... for just the age bracket 
+
         #Sometimes need to use nth-child(4)
         #Next time this doesn't work put it in try block
-        age_bracket = browser.find_element_by_css_selector(
-            "body > div.ui-canvas.js-contentWrapper.ui-advert"
-            "ising__skinsWrp.ui-advertising__skinsWrp_secNav" 
-            "> div > main > section > div.RC-cardHeader" 
-            "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
-            "Details--desktop > span:nth-child(3)"
-            )
+        # x = "body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop > span:nth-child"
+        # try:
+        #     age_bracket = browser.find_element_by_css_selector(
+        #         x + "(3)")
+        # except NoSuchElementException:
+        #     # age_bracket = browser.find_element_by_css_selector(
+        #     #     x + "(4)")
+        #     age_bracket = browser.find_element_by_css_selector(
+        #         x + "(5)")
+        # print(age_bracket.text)
+        # print(age_bracket.text[1:4])
         racecard_distance = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
@@ -259,6 +270,7 @@ def process_links(racecards):
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
             "Details--desktop"
             )
+        # print(race_description.text)
         novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
@@ -266,15 +278,15 @@ def process_links(racecards):
         nh_flat = ["National Hunt Flat Race"]
         if nh_flat[0] not in race_description.text:
             if not (novice or novices or maidens or juveniles):
-                if age_bracket.text[1:4] != '3yo' or age_bracket.text[1] != 2:
+                if not (race_description.text[-5:] == '(3yo)' or race_description.text[-5:] == '(2yo)':
                     # will need racecard_distance_text when deciding which records to return
                     racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     form_links = [runner_name.get_attribute("href")
                                   for runner_name in runner_names]
                     names_of_runners = [runner_name.text
                                         for runner_name in runner_names]
-                yield form_links
-                yield names_of_runners
+                    yield form_links
+                    yield names_of_runners
 
 # Following two functions extract data from form table :
 # form lines_list = ['Asc C4NHF 5K', 1.75, 'GS'] 
