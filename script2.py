@@ -278,7 +278,7 @@ def process_links(racecards):
         nh_flat = ["National Hunt Flat Race"]
         if nh_flat[0] not in race_description.text:
             if not (novice or novices or maidens or juveniles):
-                if not (race_description.text[-5:] == '(3yo)' or race_description.text[-5:] == '(2yo)':
+                if not (race_description.text[-5:] == '(3yo)' or race_description.text[-5:] == '(2yo)'):
                     # will need racecard_distance_text when deciding which records to return
                     racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     form_links = [runner_name.get_attribute("href")
