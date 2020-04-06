@@ -539,7 +539,6 @@ if __name__ == "__main__":
             # print(FACTOR)
             FF = find_distances_between_runners(GRH, Y[BERT])
             COUNTER = 0
-            FORM_COUNTER = 0
             L = 0
             while COUNTER < FACTOR:
                 M = take(5, FF)
@@ -548,13 +547,13 @@ if __name__ == "__main__":
                 while d <= len(M[3]) - 1:
                     cnt = len([i for i in M[4] if i < -5000])
                     try:
-                        r = int(M[L][1]) - 1
+                        r = int(M[1][1]) - 1
                     # deal with PU, UR, DSQ etc
                     except ValueError:
                         r = 5000
                     # if the runner finished 1st
                     
-                    if M[L][1] == 1:
+                    if M[1][1] == 1:
                         sum_of_distances = sum(M[4][:z+1])
                         names_and_distance_between_runners_tuple = (
                             M[0],
@@ -567,7 +566,7 @@ if __name__ == "__main__":
                             )
 
                     # if the runner did not finish first
-                    if M[L][1] != 1:
+                    if M[1][1] != 1:
                         if r == 5000:
                             # cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
                             names_and_distance_between_runners_tuple = (
@@ -620,7 +619,6 @@ if __name__ == "__main__":
                     print(names_and_distance_between_runners_tuple)
                 L += 1
                 COUNTER += 1
-                FORM_COUNTER += 1
             BERT += 1
         V += 1
         
