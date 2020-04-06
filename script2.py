@@ -207,6 +207,7 @@ def get_links():
         "//a[contains(@href, '/racecards/')]"
         )
     all_racecards_list = [racecard.get_attribute("href") for racecard in all_racecards if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', racecard.get_attribute("href"))]
+    browser.close()
     racecards = []
     t = 0
     while t < len(all_racecards_list):
@@ -238,24 +239,6 @@ def process_links(racecards):
             ")]"
         )
 
-        # using a try block below might be quicker than writing 
-        # if race_description.text[-5:] != '(3yo)' or race_description.text[-5:] != '(2yo)':
-        # so its slice vs try except block but also i am removing the need to use 
-        #browser.find_element_by_css_selector.... for just the age bracket 
-
-        #Sometimes need to use nth-child(4)
-        #Next time this doesn't work put it in try block
-        # x = "body > div.ui-canvas.js-contentWrapper.ui-advertising__skinsWrp.ui-advertising__skinsWrp_secNav > div > main > section > div.RC-cardHeader > div.RC-cardHeader__courseDetails.RC-cardHeader__courseDetails--desktop > span:nth-child"
-        # try:
-        #     age_bracket = browser.find_element_by_css_selector(
-        #         x + "(3)")
-        # except NoSuchElementException:
-        #     # age_bracket = browser.find_element_by_css_selector(
-        #     #     x + "(4)")
-        #     age_bracket = browser.find_element_by_css_selector(
-        #         x + "(5)")
-        # print(age_bracket.text)
-        # print(age_bracket.text[1:4])
         racecard_distance = browser.find_element_by_css_selector(
             "body > div.ui-canvas.js-contentWrapper.ui-advert"
             "ising__skinsWrp.ui-advertising__skinsWrp_secNav"
@@ -270,7 +253,6 @@ def process_links(racecards):
             "> div.RC-cardHeader__courseDetails.RC-cardHeader__course"
             "Details--desktop"
             )
-        # print(race_description.text)
         novice = re.search("Novice", race_description.text)
         novices = re.search("Novices'", race_description.text)
         maidens = re.search("Maiden", race_description.text)
@@ -285,6 +267,7 @@ def process_links(racecards):
                                   for runner_name in runner_names]
                     names_of_runners = [runner_name.text
                                         for runner_name in runner_names]
+                    browser.close()
                     yield form_links
                     yield names_of_runners
 
@@ -294,6 +277,7 @@ def process_links(racecards):
 # where href is the result href and the number repr finishing position.
 
 def get_rows_in_form_table(form_links):
+
     browser = webdriver.Chrome(options=options)
     for form_link in form_links:
         form_line_list = []
@@ -314,7 +298,7 @@ def get_rows_in_form_table(form_links):
             # Not getting date at this point on the form table even though it's available
             # Rather extract it when on the results page as it's already in the correct 
             # format for Postgres
-            
+
             form_line_slice = form_line[1:4]
             for f_line in form_line_slice:
                 form_line_slice[1] = scale_mile_furlong(form_line_slice[1])
@@ -322,11 +306,13 @@ def get_rows_in_form_table(form_links):
             if form_line_slice_tuple:
                 form_line_list.append(form_line_slice_tuple)
         yield form_line_list
+    browser.close()
 
 
 
 
 def get_result_hrefs_finishing_positions(form_links):
+
     browser = webdriver.Chrome(options=options)
     for form_link in form_links:
         browser.get(form_link)
@@ -354,6 +340,7 @@ def get_result_hrefs_finishing_positions(form_links):
         # as I was getting empty lists representing trainer change notification
         if href_and_pos_list:
             yield href_and_pos_list
+    browser.close()
 
 
 
@@ -414,6 +401,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         yield result_runners
         
         distances_beaten = [distance.text for distance in distance_beaten]
+
         for final_distance in distances_beaten:
             final_isolated_distance = final_distance.split("[")[0]
             final_isolated_distance_no_whitespace = \
@@ -432,6 +420,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
             final_distances_beaten_decimal.append(final_distance_decimal)
         yield final_distances_beaten_decimal
         j += 1
+    browser.close()
 
 def calculate_distances_between_runners(extract_date_from_result_href, hrefpos, runners_comments, result_runners, names_of_runners, form_line_list, final_distances_beaten_decimal):
 
@@ -528,7 +517,7 @@ if __name__ == "__main__":
     B = next(A)
     #Number of racecards
     LENB = len(B)
-    print(B)
+    # print(B)
     C = process_links(B)
     V = 0
     # Do this process number of racecards times
@@ -537,26 +526,99 @@ if __name__ == "__main__":
         LEND = len(D)
         # print(D)
         Y = next(C)
-        print(Y)
+        # print(Y)
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
         BERT = 0
         while LEND > BERT:
             GR2 = next(GR1)
-            print(GR2)
+            # print(GR2)
             GRH = next(BB)
-            print(GRH)
+            # print(GRH)
             FACTOR = len(GRH)
-            print(FACTOR)
+            # print(FACTOR)
             FF = find_distances_between_runners(GRH, Y[BERT])
             COUNTER = 0
             FORM_COUNTER = 0
+            L = 0
             while COUNTER < FACTOR:
                 M = take(5, FF)
-                CC = calculate_distances_between_runners(M[0], M[1], M[2], M[3], Y[BERT], GR2[FORM_COUNTER], M[4])
-                MM = take(len(M[3]), CC)
-                print(MM)
-                print("\n")
+                d = 0
+                z = 0 
+                while d <= len(M[3]) - 1:
+                    cnt = len([i for i in M[4] if i < -5000])
+                    try:
+                        r = int(M[L][1]) - 1
+                    # deal with PU, UR, DSQ etc
+                    except ValueError:
+                        r = 5000
+                    # if the runner finished 1st
+                    
+                    if M[L][1] == 1:
+                        sum_of_distances = sum(M[4][:z+1])
+                        names_and_distance_between_runners_tuple = (
+                            M[0],
+                            Y[BERT],
+                            M[3][d],
+                            str(sum_of_distances),
+                            GR2[L][1],
+                            GR2[L][2],
+                            M[2][0][1]
+                            )
+
+                    # if the runner did not finish first
+                    if M[L][1] != 1:
+                        if r == 5000:
+                            # cnt = len([i for i in final_distances_beaten_decimal if i < -1000])
+                            names_and_distance_between_runners_tuple = (
+                                M[0],
+                                Y[BERT],
+                                M[3][d],
+                                GR2[L][1],
+                                GR2[L][2],
+                                cnt,
+                                M[2][cnt][1]
+                                )
+                        if r != 5000:
+                            if z < r:
+                                distances_up = M[4][z:r]
+                                names_and_distance_between_runners_tuple = (
+                                    M[0],
+                                    Y[BERT],
+                                    M[3][d],
+                                    str(-sum(distances_up)),
+                                    GR2[L][1],
+                                    GR2[L][2],
+                                    M[2][r][1]
+                                    )
+                            if z == r:
+                                sum_of_distances = M[4][r]
+                                names_and_distance_between_runners_tuple = (
+                                    M[0],
+                                    Y[BERT],
+                                    M[3][d],
+                                    str(sum_of_distances),
+                                    GR2[L][1],
+                                    GR2[L][2],
+                                    M[2][r][1]
+                                    )
+
+                            if z > r:
+                                distances_down = M[4][r:z+1]
+                                names_and_distance_between_runners_tuple = (
+                                    M[0],
+                                    Y[BERT],
+                                    M[3][d],
+                                    str(sum(distances_down)),
+                                    GR2[L][1],
+                                    GR2[L][2],
+                                    M[2][r][1]
+                                )
+                    cnt += 1
+                    d += 1
+                    z += 1
+                    print(names_and_distance_between_runners_tuple)
+                L += 1
                 COUNTER += 1
                 FORM_COUNTER += 1
             BERT += 1

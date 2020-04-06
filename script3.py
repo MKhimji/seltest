@@ -487,5 +487,5 @@ def find_distances_between_common_runners():
         n += 1
     F.close()
 
-for item in find_distances_between_common_runners():
-    print(item)
+# for item in find_distances_between_common_runners():
+#     print(item)
