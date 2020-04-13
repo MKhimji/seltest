@@ -429,6 +429,7 @@ def calculate_distances_between_runners(extract_date_from_result_href, hrefpos, 
     create row ready for database. 
 
     """
+    distances = []
     d = 0
     z = 0 
     while d <= len(result_runners) - 1:
@@ -503,13 +504,18 @@ def calculate_distances_between_runners(extract_date_from_result_href, hrefpos, 
         cnt += 1
         d += 1
         z += 1
-        yield names_and_distance_between_runners_tuple
+        distances.extend(names_and_distance_between_runners_tuple)
+        yield distances
+
 
 
 
 def take(n, iterable):
     "Return first n items of the iterable as a list"
     return list(itertools.islice(iterable, n))
+        
+
+
 
 if __name__ == "__main__":
     A = get_links()
@@ -628,6 +634,52 @@ if __name__ == "__main__":
 
 
     
+
+
+
+
+#if __name__ == "__main__":
+#    A = get_links()
+#    #List of racecards
+#    B = next(A)
+#    #Number of racecards
+#    LENB = len(B)
+#    # print(B)
+#    C = process_links(B)
+#    V = 0
+#    # Do this process number of racecards times
+#    while V < LENB:
+#        D = next(C)
+#        LEND = len(D)
+#        # print(D)
+#        Y = next(C)
+#        # print(Y)
+#        GR1 = get_rows_in_form_table(D)
+#        BB = get_result_hrefs_finishing_positions(D)
+#        BERT = 0
+#        while LEND > BERT:
+#            GR2 = next(GR1)
+#            # print(GR2)
+#            GRH = next(BB)
+#            # print(GRH)
+#            FACTOR = len(GRH)
+#            # print(FACTOR)
+#            FF = find_distances_between_runners(GRH, Y[BERT])
+#            COUNTER = 0
+#            FORM_COUNTER = 0
+#            while COUNTER < FACTOR:
+#                M = take(5, FF)
+#                CC = calculate_distances_between_runners(M[0], M[1], M[2], M[3], Y[BERT], GR2[FORM_COUNTER], M[4])
+#                MM = take(len(M[3]), CC)
+#                print(MM)
+#                # print("\n")
+#                COUNTER += 1
+#                FORM_COUNTER += 1
+#            BERT += 1
+#        V += 1
+        
+
+
 
 
 
