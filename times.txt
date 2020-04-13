@@ -1,9 +1,11 @@
 script2 
-21.25
-
-
+21.25 - cc in if name = main
+20.4 - cc its onw function
+20.27 - cc if name = main with extend instead of yield
 
 
 
 
 script3
+18.1
+
