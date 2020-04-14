@@ -4,6 +4,7 @@ Web scraping .
 import itertools
 import re
 import requests
+from slugify import slugify
 from lxml import html
 import psycopg2
 from fractions import Fraction
@@ -144,6 +145,10 @@ def connect_to_db():
 )'''
     cur.execute(sql)
 
+
+
+
+
 def scale_mile_furlong(distance):
     """
     3m1f to 3.1, 6f to 0.6, 71/2f to 0.75(Lingfield turf)
@@ -216,7 +221,7 @@ def process_links(racecards):
         lst = [("/" + link[2].split("/")[1] + "/tab" + link[2][8:]).split('#')[0] + '/form' for link in links if re.search("race-id", link[2])]
         seen = set()
         form_links = [base_url + x for x in lst if not (x in seen or seen.add(x))]
-        names_of_runners = [y.split("#")[0].split("/")[6] for y in form_links]
+        names_of_runners = [y.split("/")[7] for y in form_links]
 
 
         racecard_distance = string_response.xpath("//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
@@ -236,63 +241,67 @@ def process_links(racecards):
                     yield form_links
                     yield names_of_runners
 
-# Following two functions extract data from form table :
-# form lines_list = ['Asc C4NHF 5K', 1.75, 'GS'] 
-# href_and_post_list_final = [[(', 1], [('https://..., 3)],...]]
-# where href is the result href and the number repr finishing position.
 
 def get_rows_in_form_table(form_links):
 
     for form_link in form_links:
-        form_line_list = []
         response = requests.get(form_link)
         json_response = response.json()
         dict_attributes = json_response['form']
         for i in dict_attributes:
-             print(dict_attributes[i]['raceDatetime'][0:10], dict_attributes[i]['courseStyleName'], dict_attributes[i]['distanceFurlong'], dict_attributes[i]['goingTypeServicesDesc'], dict_attributes[i]['rpCloseUpComment'])
-
-            # form_line_slice = form_line[1:4]
-            # for f_line in form_line_slice:
-            #     form_line_slice[1] = scale_mile_furlong(form_line_slice[1])
-            # form_line_slice_tuple = tuple(form_line_slice)
-            # if form_line_slice_tuple:
-            #     form_line_list.append(form_line_slice_tuple)
-        # yield form_line_list
-    browser.close()
+            form_line = (
+                dict_attributes[i]['raceDatetime'][0:10], dict_attributes[i]['courseStyleName'],
+                dict_attributes[i]['raceDescription'], dict_attributes[i]['distanceFurlong'],
+                dict_attributes[i]['goingTypeServicesDesc'], dict_attributes[i]['rpCloseUpComment']
+                )
+            yield form_line
 
 
 
 
 def get_result_hrefs_finishing_positions(form_links):
 
-    browser = webdriver.Chrome(options=options)
+
+    base_url = ''
     for form_link in form_links:
-        browser.get(form_link)
-        results = browser.find_elements_by_xpath(
-            "//a[contains(@href, '/results/')]")
-        results_list = []
-        finishing_positions = browser.find_elements_by_xpath(
-            "//span[contains(@class, 'false')]"
-        )
+        response = requests.get(form_link)
+        json_response = response.json()
+        dict_attributes = json_response['form']
+        for i in dict_attributes:
+            href_and_pos = (base_url + "/results"  + "/" + str(dict_attributes[i]['courseUid']) + "/" + slugify(dict_attributes[i]['courseStyleName']) + "/" + dict_attributes[i]['raceDatetime'][0:10] + "/" + str(dict_attributes[i]['raceInstanceUid']), str(dict_attributes[i]['raceOutcomeCode']))
+            yield href_and_pos
 
-        finishing_positions_2 = [pos.text.split("/")[0] for pos in finishing_positions]
-        results_list = [res.get_attribute("href") for res in results]
-        results_list_without_string = [
-            j for j in results_list
-            if "fullReplay-profiles" not in j
-            if len(j) > 35
-            ]
-        seen = set()
-        unique_results = [x for x in results_list_without_string
-                          if not (x in seen or seen.add(x))]
 
-        href_and_pos = zip(unique_results, finishing_positions_2)
-        href_and_pos_list = list(href_and_pos)
-        # Ensure href_and_pos_list is not empty before appending
-        # as I was getting empty lists representing trainer change notification
-        if href_and_pos_list:
-            yield href_and_pos_list
-    browser.close()
+
+
+
+
+
+        # results = browser.find_elements_by_xpath(
+        #     "//a[contains(@href, '/results/')]")
+        # results_list = []
+        # finishing_positions = browser.find_elements_by_xpath(
+        #     "//span[contains(@class, 'false')]"
+        # )
+
+        # finishing_positions_2 = [pos.text.split("/")[0] for pos in finishing_positions]
+        # results_list = [res.get_attribute("href") for res in results]
+        # results_list_without_string = [
+        #     j for j in results_list
+        #     if "fullReplay-profiles" not in j
+        #     if len(j) > 35
+        #     ]
+        # seen = set()
+        # unique_results = [x for x in results_list_without_string
+        #                   if not (x in seen or seen.add(x))]
+
+        # href_and_pos = zip(unique_results, finishing_positions_2)
+        # href_and_pos_list = list(href_and_pos)
+        # # Ensure href_and_pos_list is not empty before appending
+        # # as I was getting empty lists representing trainer change notification
+        # if href_and_pos_list:
+        #     yield href_and_pos_list
+    # browser.close()
 
 
 
