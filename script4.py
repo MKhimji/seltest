@@ -321,15 +321,15 @@ if __name__ == "__main__":
     LENB = len(B) #Number of racecards
     C = process_links(B)
     V = 0
-    BERT = 0
     # Do this process number of racecards times
     while V < LENB:
+        BERT = 0
         D = next(C) #form profile hrefs
         LEND = len(D)
         Y = next(C) #names_of_runners
-        try:
-            GR1 = get_rows_in_form_table(D)
-            BB = get_result_hrefs_finishing_positions(D)
+        GR1 = get_rows_in_form_table(D)
+        BB = get_result_hrefs_finishing_positions(D)
+        while True:
             GR2 = next(GR1)
             GRH = next(BB)
             FF = find_distances_between_runners(GRH, Y[BERT])
@@ -416,7 +416,5 @@ if __name__ == "__main__":
                     d += 1
                     z += 1
                     print(names_and_distance_between_runners_tuple)
-        except StopIteration:
-            pass
         BERT += 1
     V += 1
