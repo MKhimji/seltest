@@ -149,15 +149,17 @@ def get_rows_in_form_table(form_links):
         json_response = response.json()
         dict_attributes = json_response['form']
         for attr in dict_attributes:
-            form_line = (
-                dict_attributes[attr]['raceDatetime'][0:10],
-                dict_attributes[attr]['courseStyleName'],
-                dict_attributes[attr]['raceDescription'],
-                dict_attributes[attr]['distanceFurlong'],
-                dict_attributes[attr]['goingTypeServicesDesc'],
-                dict_attributes[attr]['rpCloseUpComment']
-                )
-            form_line_list.append(form_line)
+            if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
+                form_line = (
+                    dict_attributes[attr]['raceDatetime'][0:10],
+                    dict_attributes[attr]['courseStyleName'],
+                    dict_attributes[attr]['raceDescription'],
+                    dict_attributes[attr]['distanceFurlong'],
+                    dict_attributes[attr]['goingTypeServicesDesc'],
+                    dict_attributes[attr]['rpCloseUpComment']
+                    )
+                form_line_list.append(form_line)
         yield form_line_list
 
 
@@ -176,14 +178,16 @@ def get_result_hrefs_finishing_positions(form_links):
         json_response = response.json()
         dict_attributes = json_response['form']
         for attr in dict_attributes:
-            href_and_pos = (
-                base_url + "/results"  + "/" + str(dict_attributes[attr]['courseUid'])
-                + "/" + slugify(dict_attributes[attr]['courseStyleName']) + "/"
-                + dict_attributes[attr]['raceDatetime'][0:10] + "/"
-                + str(dict_attributes[attr]['raceInstanceUid']),
-                str(dict_attributes[attr]['raceOutcomeCode'])
-                )
-            href_and_pos_list.append(href_and_pos)
+            if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
+                href_and_pos = (
+                    base_url + "/results"  + "/" + str(dict_attributes[attr]['courseUid'])
+                    + "/" + slugify(dict_attributes[attr]['courseStyleName']) + "/"
+                    + dict_attributes[attr]['raceDatetime'][0:10] + "/"
+                    + str(dict_attributes[attr]['raceInstanceUid']),
+                    str(dict_attributes[attr]['raceOutcomeCode'])
+                    )
+                href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
 
 
@@ -268,7 +272,7 @@ if __name__ == "__main__":
                 while d <= len(M[0]) - 1:
                     cnt = len([i for i in M[1] if i < -5000])
                     try:
-                        r = int(GRH[0][1]) - 1
+                        r = int(GRH[L][1]) - 1
                     # deal with PU, UR, DSQ etc
                     except ValueError:
                         r = 5000
