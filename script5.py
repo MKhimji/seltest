@@ -28,12 +28,14 @@ def connect_to_db():
     sql = '''CREATE TABLE DISTANCES(
         id SERIAL PRIMARY KEY, 
         event_date DATE, 
+        event_location VARCHAR(50),
+        event_class VARCHAR(20)
+        event_distance REAL,
         runner_1 VARCHAR(50), 
         runner_2 VARCHAR(50), 
         distance_beaten REAL,
-        event_distance REAL,
-        event_details VARCHAR(30) 
-        going VARCHAR(10)
+        event_going VARCHAR(30), 
+        runner_comment VARCHAR(10)
 )'''
     cur.execute(sql)
 
@@ -70,50 +72,52 @@ def scale_mile_furlong(distance):
 
 
 def get_links():
-    
+
     """
     Get all relevant racecards from rp.com
-    
+
     """
 
     base_url = 'https://www.racingpost.com'
     response = requests.get('https://www.racingpost.com/racecards/big-race-entries')
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
-    all_racecards_list = [base_url + link[2] for link in links if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', link[2])]
+    all_racecards_list = [base_url + link[2] for link in links
+                          if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', link[2])]
     racecards = []
-    t = 0
-    while t < len(all_racecards_list):
+    counter = 0
+    while counter < len(all_racecards_list):
         with open('course_list.txt', 'r') as course_list:
-            course = all_racecards_list[t].split("/")[5]
+            course = all_racecards_list[counter].split("/")[5]
             contents = course_list.read()
             if course in contents:
-                racecards.append(all_racecards_list[t])
-        t += 1
-    yield racecards 
+                racecards.append(all_racecards_list[counter])
+        counter += 1
+    yield racecards
 
 def process_links(racecards):
+
     """
     filter links to remove 2yo, 3yo NHFR etc
     yield the next step in process which is to get
     form profiles of invidivual runners
+
     """
+
     base_url = 'https://www.racingpost.com'
     for racecard_href in racecards:
-        racecard_api_href = 'https://www.racingpost.com/racecards/data/accordion/' \
-        + racecard_href.split("/")[7]
+        racecard_api_href = f'{base_url}/racecards/data/accordion/' \
+                            f'{racecard_href.split("/")[7]}'
         api_response = requests.get(racecard_api_href)
         response = requests.get(racecard_href)
         api_string_response = html.fromstring(api_response.content)
         string_response = html.fromstring(response.content)
         links = list(api_string_response.iterlinks())
-        lst = [("/" + link[2].split("/")[1] + "/tab" + link[2][8:]).split('#')[0] +
-               '/form' for link in links if re.search("race-id", link[2])]
+        lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
+               for link in links if re.search("race-id", link[2])]
         seen = set()
-        form_links = [base_url + x for x in lst if not (x in seen or seen.add(x))]
+        form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
         names_of_runners = [y.split("/")[7] for y in form_links]
-
-
         racecard_distance = string_response.xpath(
             "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
 
@@ -143,6 +147,7 @@ def get_rows_in_form_table(form_links):
     /profile/tab/runner/ instead of /profile/runner/
 
     """
+
     for form_link in form_links:
         form_line_list = []
         response = requests.get(form_link)
@@ -181,12 +186,11 @@ def get_result_hrefs_finishing_positions(form_links):
             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
                 href_and_pos = (
-                    base_url + "/results"  + "/" + str(dict_attributes[attr]['courseUid'])
-                    + "/" + slugify(dict_attributes[attr]['courseStyleName']) + "/"
-                    + dict_attributes[attr]['raceDatetime'][0:10] + "/"
-                    + str(dict_attributes[attr]['raceInstanceUid']),
-                    str(dict_attributes[attr]['raceOutcomeCode'])
-                    )
+                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
+                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
+                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}', f'{dict_attributes[attr]["raceOutcomeCode"]}'
+                        )
                 href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
 
