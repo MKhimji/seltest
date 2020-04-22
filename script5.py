@@ -24,19 +24,41 @@ def connect_to_db():
     
     con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
     cur = con.cursor()
-    cur.execute("DROP TABLE IF EXISTS distances")
+    cur.execute("DROP TABLE IF EXISTS DISTANCES")
     sql = '''CREATE TABLE DISTANCES(
-        id SERIAL PRIMARY KEY, 
-        event_date DATE, 
+        event_date VARCHAR(50), 
         event_location VARCHAR(50),
-        event_class VARCHAR(20)
+        event_class VARCHAR(20),
         event_distance REAL,
         runner_1 VARCHAR(50), 
         runner_2 VARCHAR(50), 
         distance_beaten REAL,
         event_going VARCHAR(30), 
-        runner_comment VARCHAR(10)
-)'''
+        runner_comment VARCHAR(1000)
+        );
+        INSERT INTO DISTANCES VALUES
+        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'magic-lily', '1.75', 'Gd', 'ssgrgreh'),
+        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'spotify', '3.25', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on wel'),
+        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'dream-castle', '5.75', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on'),
+        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'masaarr', '15.5', 'Gd', 'settled rear, smooth progress 2f out, le'),
+        ('2020-01-30', 'Meydan', 'G2', 9, 'barney-roy', 'mountain-hunter', '8.5', 'Gd', 'mid-division'),
+        ('2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'spotify', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        ('2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'one-master', '10.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        ('2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'barney-roy', '6.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        ('2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'one-master', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        ('2019-06-18', 'Ascot', '1G1', 8, 'barney-roy', 'one-master', '2.0', 'Gd', 'k; edgy; midfield, driven ov'),
+        ('2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol')
+        '''
+    cur.execute(sql)
+    print("The number of events: ", cur.rowcount)
+    row = cur.fetchone()
+    cur.close()
+    con.close()
+
+
+
+
+
     cur.execute(sql)
 
 
@@ -259,6 +281,9 @@ if __name__ == "__main__":
         D = next(C) #form profile hrefs
         LEND = len(D)
         Y = next(C) #names_of_runners
+        
+        # BERT = 0
+        # if y[bert] in table distances in any row of column runner_1:
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
         BERT = 0
