@@ -49,17 +49,21 @@ def connect_to_db():
         ('2019-06-18', 'Ascot', '1G1', 8, 'barney-roy', 'one-master', '2.0', 'Gd', 'k; edgy; midfield, driven ov'),
         ('2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol')
         '''
+        
     cur.execute(sql)
     print("The number of events: ", cur.rowcount)
+    sql = '''SELECT * FROM DISTANCES'''
+    cur.execute(sql)
     row = cur.fetchone()
+    while row is not None:
+        print(row)
+        row = cur.fetchone()
     cur.close()
     con.close()
 
 
 
 
-
-    cur.execute(sql)
 
 
 def scale_mile_furlong(distance):
