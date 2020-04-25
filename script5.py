@@ -25,7 +25,9 @@ def connect_to_db():
     con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
     cur = con.cursor()
     cur.execute("DROP TABLE IF EXISTS DISTANCES")
+
     sql = '''CREATE TABLE DISTANCES(
+        id INTEGER PRIMARY KEY,
         event_date VARCHAR(50), 
         event_location VARCHAR(50),
         event_class VARCHAR(20),
@@ -37,27 +39,70 @@ def connect_to_db():
         runner_comment VARCHAR(1000)
         );
         INSERT INTO DISTANCES VALUES
-        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'magic-lily', '1.75', 'Gd', 'ssgrgreh'),
-        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'spotify', '3.25', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on wel'),
-        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'dream-castle', '5.75', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on'),
-        ('2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'masaarr', '15.5', 'Gd', 'settled rear, smooth progress 2f out, le'),
-        ('2020-01-30', 'Meydan', 'G2', 9, 'barney-roy', 'mountain-hunter', '8.5', 'Gd', 'mid-division'),
-        ('2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'spotify', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
-        ('2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'one-master', '10.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
-        ('2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'barney-roy', '6.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
-        ('2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'one-master', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
-        ('2019-06-18', 'Ascot', '1G1', 8, 'barney-roy', 'one-master', '2.0', 'Gd', 'k; edgy; midfield, driven ov'),
-        ('2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol')
+        (1, '2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'magic-lily', '1.75', 'Gd', 'ssgrgreh'),
+        (2,'2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'spotify', '3.25', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on wel'),
+        (3, '2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'dream-castle', '5.75', 'Gd', 'settled rear, smooth progress 2f out, led 1f out, ran on'),
+        (4, '2020-03-07', 'Meydan', 'G1', 9, 'barney-roy', 'masaarr', '15.5', 'Gd', 'settled rear, smooth progress 2f out, le'),
+        (5, '2020-01-30', 'Meydan', 'G2', 9, 'barney-roy', 'mountain-hunter', '8.5', 'Gd', 'mid-division'),
+        (6, '2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'spotify', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        (7, '2019-06-18', 'Ascot', '1G1', 8, 'magic-lily', 'one-master', '10.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        (8, '2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'barney-roy', '6.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        (9, '2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'one-master', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
+        (10, '2019-06-18', 'Ascot', '1G1', 8, 'barney-roy', 'one-master', '2.0', 'Gd', 'k; edgy; midfield, driven ov'),
+        (11, '2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol')
         '''
         
     cur.execute(sql)
     print("The number of events: ", cur.rowcount)
-    sql = '''SELECT * FROM DISTANCES'''
-    cur.execute(sql)
+    # sql = '''SELECT * FROM DISTANCES WHERE runner_1 = 'barney-roy' AND runner_2 IS NOT NULL  '''
+# ELECT W1.city, W1.temp_lo AS low, W1.temp_hi AS high,
+#     W2.city, W2.temp_lo AS low, W2.temp_hi AS high
+#     FROM weather W1, weather W2
+#     WHERE W1.temp_lo < W2.temp_lo
+#     AND W1.temp_hi > W2.temp_hi;
+
+
+    isql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment FROM DISTANCES D1 WHERE (D1.runner_1 = 'barney-roy' OR D1.runner_1 = 'magic-lily');'''
+
+
+
+    osql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment FROM DISTANCES D1 INNER JOIN DISTANCES D2 ON D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';'''
+
+    sql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment, D2.event_date, D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+          D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+          FROM DISTANCES D1, DISTANCES D2 WHERE (D1.runner_1 = 'barney-roy' AND D1.runner_2 = 'spotify');'''
+
+    rsql = '''SELECT * FROM DISTANCES WHERE (DISTANCES.runner_1 = 'barney-roy' OR DISTANCES.runner_1 = 'magic-lily') GROUP BY DISTANCES.runner_2;'''
+    
+
+    esql = '''SELECT * FROM DISTANCES WHERE DISTANCES.runner_1 = 'magic-lily';'''
+    ssql = '''SELECT * FROM DISTANCES D1, DISTANCES D2 WHERE D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';'''
+
+
+# SELECT c.codiClien, c.nombreClien, c1.codiClien, c1.nombreClien, c.ciudadClien
+# FROM tCliente c
+# INNER JOIN tCliente c1 
+#     ON c.ciudadClien = c1.ciudadClien
+#         AND c.codiClien < c1.codiClien;
+
+    ksql = '''  
+           SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, 
+           D1.distance_beaten, D1.event_going, D1.runner_comment, D2.id, D2.event_date, D2.event_location, D2.event_class, 
+           D2.event_distance, D2.runner_1, D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment 
+           FROM DISTANCES D1 
+           INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND D1.id < D2.id AND D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';
+           '''
+
+    # nsql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment, D2.event_date, D2.event_location, D2.event_class, D2. event_distance, D2.runner_1, 
+    #       D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+    #       FROM DISTANCES D1, DISTANCES D2 WHERE (D1.runner_1 = 'barney-roy' OR D1.runner_1 = 'magic-lily') AND (D2.runner_1 IS NOT NULL          OR D2.runner_2 IS NOT NULL); '''
+    cur.execute(ksql)
     row = cur.fetchone()
-    while row is not None:
-        print(row)
+    while row:
+        for i in row:           
+            print(i)
         row = cur.fetchone()
+    
     cur.close()
     con.close()
 
