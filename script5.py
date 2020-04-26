@@ -49,60 +49,69 @@ def connect_to_db():
         (8, '2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'barney-roy', '6.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
         (9, '2019-06-18', 'Ascot', '1G1', 8, 'spotify', 'one-master', '-4.0', 'Gd', 'sweating; edgy; midfield, driven ov'),
         (10, '2019-06-18', 'Ascot', '1G1', 8, 'barney-roy', 'one-master', '2.0', 'Gd', 'k; edgy; midfield, driven ov'),
-        (11, '2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol')
+        (11, '2020-01-30', 'Meydan', 'G2', 9, 'masaarr', 'mountain-hunter', '0.0', 'Gd', 'lol'),
+        (12, '2020-01-30', 'Meydan', 'G2', 9, 'spotify', 'magic-lily', '0.0', 'Gd', 'lol'),
+        (13, '2020-01-30', 'Meydan', 'G2', 9, 'spotify', 'magic-lily', '-4.0', 'GdF', 'hahah'),
+        (14, '2020-01-30', 'Meydan', 'G3', 10, 'spotify', 'magic-lily', '-10.0', 'sft', 'LMFAO'),
+        (15, '2019-03-18', 'Ascot', 'Hc', 10, 'spotify', 'barney-roy', '-11.0', 'Hy', 'lel; lol; lmfao, driven ov'),
+        (16, '2019-04-07', 'Ascot', 'G2', 7, 'magic-lily', 'barney-roy', '3.75', 'Gd', 'RPFP'),
+        (17, '2018-12-23', 'Hamilton', 'Hc', 8, 'magic-lily', 'barney-roy', '-9.00', 'Sft', 'driven')
+
         '''
         
     cur.execute(sql)
     print("The number of events: ", cur.rowcount)
-    # sql = '''SELECT * FROM DISTANCES WHERE runner_1 = 'barney-roy' AND runner_2 IS NOT NULL  '''
-# ELECT W1.city, W1.temp_lo AS low, W1.temp_hi AS high,
-#     W2.city, W2.temp_lo AS low, W2.temp_hi AS high
-#     FROM weather W1, weather W2
-#     WHERE W1.temp_lo < W2.temp_lo
-#     AND W1.temp_hi > W2.temp_hi;
 
+    # Find distances between two rivals in question 
 
-    isql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment FROM DISTANCES D1 WHERE (D1.runner_1 = 'barney-roy' OR D1.runner_1 = 'magic-lily');'''
+    isql = '''
+           SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, 
+           D1.distance_beaten, D1.event_going, D1.runner_comment 
+           FROM DISTANCES D1 WHERE (D1.runner_1 = 'barney-roy' AND D1.runner_2 = 'magic-lily') OR
+           (D1.runner_1 = 'magic-lily' AND D1.runner_2 = 'barney-roy');
 
-
-
-    osql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment FROM DISTANCES D1 INNER JOIN DISTANCES D2 ON D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';'''
-
-    sql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment, D2.event_date, D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-          D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-          FROM DISTANCES D1, DISTANCES D2 WHERE (D1.runner_1 = 'barney-roy' AND D1.runner_2 = 'spotify');'''
-
-    rsql = '''SELECT * FROM DISTANCES WHERE (DISTANCES.runner_1 = 'barney-roy' OR DISTANCES.runner_1 = 'magic-lily') GROUP BY DISTANCES.runner_2;'''
-    
-
-    esql = '''SELECT * FROM DISTANCES WHERE DISTANCES.runner_1 = 'magic-lily';'''
-    ssql = '''SELECT * FROM DISTANCES D1, DISTANCES D2 WHERE D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';'''
-
-
-# SELECT c.codiClien, c.nombreClien, c1.codiClien, c1.nombreClien, c.ciudadClien
-# FROM tCliente c
-# INNER JOIN tCliente c1 
-#     ON c.ciudadClien = c1.ciudadClien
-#         AND c.codiClien < c1.codiClien;
+           '''
 
     ksql = '''  
            SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, 
            D1.distance_beaten, D1.event_going, D1.runner_comment, D2.id, D2.event_date, D2.event_location, D2.event_class, 
            D2.event_distance, D2.runner_1, D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment 
            FROM DISTANCES D1 
-           INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND D1.id < D2.id AND D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';
+           INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';
+
            '''
 
-    # nsql = '''SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,           D1.event_going, D1.runner_comment, D2.event_date, D2.event_location, D2.event_class, D2. event_distance, D2.runner_1, 
-    #       D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-    #       FROM DISTANCES D1, DISTANCES D2 WHERE (D1.runner_1 = 'barney-roy' OR D1.runner_1 = 'magic-lily') AND (D2.runner_1 IS NOT NULL          OR D2.runner_2 IS NOT NULL); '''
-    cur.execute(ksql)
-    row = cur.fetchone()
+
+    kksql = '''  
+            SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, 
+            D1.distance_beaten, D1.event_going, D1.runner_comment, D2.id, D2.event_date, D2.event_location, D2.event_class, 
+            D2.event_distance, D2.runner_1, D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment 
+            FROM DISTANCES D1 
+            INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 AND D1.runner_2 = 'barney-roy' AND D2.runner_2 = 'magic-lily';
+
+           '''
+
+    cur.execute(iisql)
+    row = cur.fetchmany()
     while row:
         for i in row:           
             print(i)
-        row = cur.fetchone()
-    
+        row = cur.fetchmany()
+
+    # cur.execute(ksql)
+    # row = cur.fetchmany()
+    # while row:
+    #     for i in row:           
+    #         print(i)
+    #     row = cur.fetchmany()
+
+    # cur.execute(kksql)
+    # row = cur.fetchmany()
+    # while row:
+    #     for i in row:           
+    #         print(i)
+    #     row = cur.fetchmany()
+ 
     cur.close()
     con.close()
 
