@@ -201,6 +201,22 @@ def process_links(racecards):
                for link in links if re.search("race-id", link[2])]
         seen = set()
         form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
+        
+        con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+        cur = con.cursor()
+        nlst = []
+        for form_link in form_links:
+            sql = '''
+                  SELECT runner_1_id
+                  FROM DISTANCES
+                  WHERE EXISTS
+                  (SELECT runner_1_id FROM DISTANCES WHERE runner_1_id = %s);
+
+                  '''
+            cur.execute(sql, [form_link.split("/")[6]])
+            if len(cur.fetchall()) < 1:
+                nlst.append(form_link)
+            
         names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
         # yield names_of_runners
         racecard_distance = string_response.xpath(
@@ -222,7 +238,36 @@ def process_links(racecards):
                     # will need racecard_distance_text when deciding which records to return
                     racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     yield form_links
+                    print(nlst)
                     yield names_of_runners
+
+
+
+
+def filter_form_links(form_links):
+
+    '''
+
+    Remove form links that already match with runner_1_id in DB
+
+    '''
+
+
+    con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+    cur = con.cursor()
+    lst = []
+    for form_link in form_links:
+        sql = '''
+	      SELECT runner_1_id
+	      FROM DISTANCES
+	      WHERE EXISTS
+	      (SELECT runner_1_id FROM DISTANCES WHERE runner_1_id = %s);
+
+              '''
+        cur.execute(sql, [form_link.split("/")[6]])
+        if len(cur.fetchall()) < 1:
+            lst.append(form_link)
+        yield lst
 
 
 def get_rows_in_form_table(form_links):
@@ -337,23 +382,23 @@ if __name__ == "__main__":
 
     con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
     cur = con.cursor()
-    sql = '''DROP TABLE IF EXISTS DISTANCES;
-    CREATE TABLE DISTANCES(
-    id SERIAL PRIMARY KEY,
-    event_date DATE, 
-    event_location VARCHAR(50),
-    event_class VARCHAR(20),
-    event_distance REAL,
-    runner_1_id VARCHAR(50),
-    runner_1 VARCHAR(50), 
-    runner_2 VARCHAR(50), 
-    distance_beaten REAL,
-    event_going VARCHAR(30), 
-    runner_comment VARCHAR(1000)
-    );
-    ''' 
-    cur.execute(sql)
-    con.commit()
+    # sql = '''DROP TABLE IF EXISTS DISTANCES;
+    # CREATE TABLE DISTANCES(
+    # id SERIAL PRIMARY KEY,
+    # event_date DATE, 
+    # event_location VARCHAR(50),
+    # event_class VARCHAR(20),
+    # event_distance REAL,
+    # runner_1_id VARCHAR(50),
+    # runner_1 VARCHAR(50), 
+    # runner_2 VARCHAR(50), 
+    # distance_beaten REAL,
+    # event_going VARCHAR(30), 
+    # runner_comment VARCHAR(1000)
+    # );
+    # ''' 
+    # cur.execute(sql)
+    # con.commit()
     A = get_links()
     B = next(A) # List of racecards
     LENB = len(B) #Number of racecards
@@ -364,39 +409,56 @@ if __name__ == "__main__":
         D = next(C) #form profile hrefs
         LEND = len(D)
         Y = next(C) #names_of_runners
-        # if y[bert] in table distances in any row of column runner_1:
         BERT = 0
+        msql = '''
+               SELECT EXISTS(SELECT 1 FROM DISTANCES where runner_1_id = %s); 
+               '''
         nsql = '''
-	SELECT runner_1_id
-	FROM DISTANCES
-	WHERE EXISTS
-	(SELECT runner_1_id FROM DISTANCES WHERE runner_1_id = %s);'''
-        check_row_exist = cur.execute(nsql, [Y[BERT]['runner_id']])
-        if not check_row_exist:
-            GR1 = get_rows_in_form_table(D)
-            BB = get_result_hrefs_finishing_positions(D)
-            # BERT = 0
-            while LEND > BERT:
-                GR2 = next(GR1)
-                GRH = next(BB)
-                FACTOR = len(GRH)
-                FF = find_distances_between_runners(GRH, Y[BERT]['name'])
-                COUNTER = 0
-                L = 0
-                while COUNTER < FACTOR:
-                    M = take(2, FF)
-                    d = 0
-                    z = 0 
-                    while d <= len(M[0]) - 1:
-                        cnt = len([i for i in M[1] if i < -5000])
-                        try:
-                            r = int(GRH[L][1]) - 1
-                        # deal with PU, UR, DSQ etc
-                        except ValueError:
-                            r = 5000
-                        # if the runner finished 1st
-                        if GRH[0][1] == 1:
-                            sum_of_distances = sum(M[1][:z+1])
+	       SELECT runner_1_id
+	       FROM DISTANCES
+	       WHERE EXISTS
+	       (SELECT runner_1_id FROM DISTANCES WHERE runner_1_id = %s);
+               '''
+        cur.execute(nsql, [Y[BERT]['runner_id']])
+        # if len(cur.fetchall()) < 1:
+        GR1 = get_rows_in_form_table(D)
+        BB = get_result_hrefs_finishing_positions(D)
+        while LEND > BERT:
+            GR2 = next(GR1)
+            GRH = next(BB)
+            FACTOR = len(GRH)
+            FF = find_distances_between_runners(GRH, Y[BERT]['name'])
+            COUNTER = 0
+            L = 0
+            while COUNTER < FACTOR:
+                M = take(2, FF)
+                d = 0
+                z = 0 
+                while d <= len(M[0]) - 1:
+                    cnt = len([i for i in M[1] if i < -5000])
+                    try:
+                        r = int(GRH[L][1]) - 1
+                    # deal with PU, UR, DSQ etc
+                    except ValueError:
+                        r = 5000
+                    # if the runner finished 1st
+                    if GRH[0][1] == 1:
+                        sum_of_distances = sum(M[1][:z+1])
+                        names_and_distance_between_runners_tuple = (
+                            GR2[L][0],
+                            GR2[L][1],
+                            GR2[L][2],
+                            GR2[L][3],
+                            Y[BERT]['runner_id'],
+                            Y[BERT]['name'],
+                            M[0][d],
+                            str(sum_of_distances),
+                            GR2[L][4],
+                            GR2[L][5]
+                        )
+                    # if the runner did not finish first
+                    if GRH[0][1] != 1:
+                        if r == 5000:
                             names_and_distance_between_runners_tuple = (
                                 GR2[L][0],
                                 GR2[L][1],
@@ -405,13 +467,13 @@ if __name__ == "__main__":
                                 Y[BERT]['runner_id'],
                                 Y[BERT]['name'],
                                 M[0][d],
-                                str(sum_of_distances),
+                                cnt,
                                 GR2[L][4],
                                 GR2[L][5]
                             )
-                        # if the runner did not finish first
-                        if GRH[0][1] != 1:
-                            if r == 5000:
+                        if r != 5000:
+                            if z < r:
+                                distances_up = M[1][z:r]
                                 names_and_distance_between_runners_tuple = (
                                     GR2[L][0],
                                     GR2[L][1],
@@ -420,70 +482,55 @@ if __name__ == "__main__":
                                     Y[BERT]['runner_id'],
                                     Y[BERT]['name'],
                                     M[0][d],
-                                    cnt,
+                                    str(-sum(distances_up)),
                                     GR2[L][4],
                                     GR2[L][5]
                                 )
-                            if r != 5000:
-                                if z < r:
-                                    distances_up = M[1][z:r]
-                                    names_and_distance_between_runners_tuple = (
-                                        GR2[L][0],
-                                        GR2[L][1],
-                                        GR2[L][2],
-                                        GR2[L][3],
-                                        Y[BERT]['runner_id'],
-                                        Y[BERT]['name'],
-                                        M[0][d],
-                                        str(-sum(distances_up)),
-                                        GR2[L][4],
-                                        GR2[L][5]
-                                    )
-                                if z == r:
-                                    sum_of_distances = M[1][r]
-                                    names_and_distance_between_runners_tuple = (
-                                        GR2[L][0],
-                                        GR2[L][1],
-                                        GR2[L][2],
-                                        GR2[L][3],
-                                        Y[BERT]['runner_id'],
-                                        Y[BERT]['name'],
-                                        M[0][d],
-                                        str(sum_of_distances),
-                                        GR2[L][4],
-                                        GR2[L][5]
-                                    )
-                                if z > r:
-                                    distances_down = M[1][r:z+1]
-                                    names_and_distance_between_runners_tuple = (
-                                        GR2[L][0],
-                                        GR2[L][1],
-                                        GR2[L][2],
-                                        GR2[L][3],
-                                        Y[BERT]['runner_id'],
-                                        Y[BERT]['name'],
-                                        M[0][d],
-                                        str(sum(distances_down)),
-                                        GR2[L][4],
-                                        GR2[L][5]
-                                    )
-                        cnt += 1
-                        d += 1
-                        z += 1
+                            if z == r:
+                                sum_of_distances = M[1][r]
+                                names_and_distance_between_runners_tuple = (
+                                    GR2[L][0],
+                                    GR2[L][1],
+                                    GR2[L][2],
+                                    GR2[L][3],
+                                    Y[BERT]['runner_id'],
+                                    Y[BERT]['name'],
+                                    M[0][d],
+                                    str(sum_of_distances),
+                                    GR2[L][4],
+                                    GR2[L][5]
+                                )
+                            if z > r:
+                                distances_down = M[1][r:z+1]
+                                names_and_distance_between_runners_tuple = (
+                                    GR2[L][0],
+                                    GR2[L][1],
+                                    GR2[L][2],
+                                    GR2[L][3],
+                                    Y[BERT]['runner_id'],
+                                    Y[BERT]['name'],
+                                    M[0][d],
+                                    str(sum(distances_down)),
+                                    GR2[L][4],
+                                    GR2[L][5]
+                                )
+                    cnt += 1
+                    d += 1
+                    z += 1
 
-                        print(names_and_distance_between_runners_tuple)
-                        isql = '''
-                               INSERT INTO DISTANCES(event_date, event_location, 
-                               event_class, event_distance, runner_1_id,
-                               runner_1, runner_2, distance_beaten, 
-                               event_going, runner_comment)
-                               VALUES ('2020-03-07', 'Meydan', '1G1', 9, '983243', 'b-roy', 'm-lilyi', '2.00',
-                               'lol', 'lmao');
-                               '''
-                        cur.execute(isql)
-                        con.commit()
-                        # print(names_and_distance_between_runners_tuple)
-                    L += 1
-                    COUNTER += 1
-                BERT += 1
-        V += 1
+                    print(names_and_distance_between_runners_tuple)
+                    isql = '''
+                           INSERT INTO DISTANCES(event_date, event_location, 
+                           event_class, event_distance, runner_1_id,
+                           runner_1, runner_2, distance_beaten, 
+                           event_going, runner_comment)
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                           '''
+                    cur.execute(isql, names_and_distance_between_runners_tuple)
+                    con.commit()
+                    # print(names_and_distance_between_runners_tuple)
+                L += 1
+                COUNTER += 1
+            BERT += 1
+    V += 1
+    con.close()
