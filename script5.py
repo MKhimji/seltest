@@ -201,12 +201,7 @@ def process_links(racecards):
                for link in links if re.search("race-id", link[2])]
         seen = set()
         form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
-        
-        con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
-        cur = con.cursor()
-            
         names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
-        # yield names_of_runners
         racecard_distance = string_response.xpath(
             "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
 
@@ -261,14 +256,17 @@ def get_rows_in_form_table(form_links):
                 cur = con.cursor()
 
                 nsql = '''
-	               SELECT event_raceInstanceUID
-	               FROM DISTANCES
-	               WHERE EXISTS
-	               (SELECT event_raceInstanceUID FROM DISTANCES WHERE event_raceInstanceUID = %s);
+                       SELECT id
+                       FROM DISTANCES
+                       WHERE EXISTS
+                       (SELECT id FROM DISTANCES
+                       WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
                        '''
-                
-                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid']])
-                if len(cur.fetchall()) < 1:
+            
+                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+                if len(cur.fetchall()) > 1:
+                    pass
+                else:
                     form_line_list.append(form_line)
         yield form_line_list
 
@@ -296,7 +294,23 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
                         f'/{dict_attributes[attr]["raceInstanceUid"]}', f'{dict_attributes[attr]["raceOutcomeCode"]}'
                         )
-                href_and_pos_list.append(href_and_pos)
+
+                con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+                cur = con.cursor()
+
+                nsql = '''
+                       SELECT id
+                       FROM DISTANCES
+                       WHERE EXISTS
+                       (SELECT id FROM DISTANCES
+                       WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
+                       '''
+            
+                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+                if len(cur.fetchall()) > 1:
+                    pass
+                else:
+                    href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
 
 
@@ -357,6 +371,7 @@ if __name__ == "__main__":
 
     con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
     cur = con.cursor()
+
     # sql = '''DROP TABLE IF EXISTS DISTANCES;
     # CREATE TABLE DISTANCES(
     # id SERIAL PRIMARY KEY,
@@ -487,7 +502,6 @@ if __name__ == "__main__":
                     cnt += 1
                     d += 1
                     z += 1
-
                     print(names_and_distance_between_runners_tuple)
                     isql = '''
                            INSERT INTO DISTANCES(event_raceInstanceUID, event_date, event_location, 
@@ -498,7 +512,6 @@ if __name__ == "__main__":
                            '''
                     cur.execute(isql, names_and_distance_between_runners_tuple)
                     con.commit()
-                    # print(names_and_distance_between_runners_tuple)
                 L += 1
                 COUNTER += 1
             BERT += 1
