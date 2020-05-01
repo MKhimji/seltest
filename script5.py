@@ -22,6 +22,7 @@ options.add_argument('--disable-dev-shm-usage')
 
 def connect_to_db():
     
+    # SELECT , D1.event_date, D1.runner_1, D1.runner_2 FROM DISTANCES D1 INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND D1.runner_1 = 'barne
     con = psycopg2.connect("dbname= user= password=''")
     cur = con.cursor()
     cur.execute("DROP TABLE IF EXISTS DISTANCES")
@@ -81,7 +82,19 @@ def connect_to_db():
            D2.event_distance, D2.runner_1, D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment 
            FROM DISTANCES D1 
            INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND 
-           D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily';
+           D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily' AND
+           D1.event_date != D2.event_date
+
+           '''
+
+    common_runners_sql = '''  
+           SELECT , D1.event_date, D1.event_location, D1.event_class, D1.event_distance, D1.runner_1, D1.runner_2, 
+           D1.distance_beaten, D1.event_going, D1.runner_comment, , D2.event_date, D2.event_location, D2.event_class, 
+           D2.event_distance, D2.runner_1, D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment 
+           FROM DISTANCES D1 
+           INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 AND 
+           D1.runner_1 = 'barney-roy' AND D2.runner_1 = 'magic-lily'
+           AND D1.event_date != D2.event_date;
 
            '''
     # Same as above but common runners appear in index 5
@@ -229,8 +242,8 @@ def process_links(racecards):
 def get_rows_in_form_table(form_links):
 
     """
-    Put together form line using request to
-    /profile/tab/runner/ instead of /profile/runner/
+    Start building tuple using form data and 
+    DB check to see whether scraping is required or not
 
     """
 
@@ -516,4 +529,5 @@ if __name__ == "__main__":
                 COUNTER += 1
             BERT += 1
     V += 1
+    cur.close()
     con.close()
