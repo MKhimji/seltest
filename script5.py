@@ -528,6 +528,59 @@ if __name__ == "__main__":
                 L += 1
                 COUNTER += 1
             BERT += 1
+            nor = [x['name'] for x in Y]
+            tnor = tuple(nor)
+            print(tnor)
+            placeholder = '?'
+            placeholders = ', '.join([placeholder] * len(tnor))
+            common_runners =  '''
+                              COPY
+		              (SELECT , D1.event_date, D1.event_location, D1.event_class, 
+                              D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                              D1.event_going, D1.runner_comment, , D2.event_date,
+                              D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                              D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+		              FROM DISTANCES D1
+                              INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+		              WHERE D1.runner_1 = (%s) AND D2.runner_1 = ANY (%s))
+                              TO '/home//script/seltest/table.csv' DELIMITER ',' CSV HEADER
+                              '''
+                               
+
+            # with open('table.csv', 'r+') as file:
+            #         cur.copy_expert(common_runners, file)
+
+		             
+            cur.execute(common_runners, (Y[BERT]['name'], nor))
+
+            # common_runners_2 =  '''
+		              # COPY
+		              # (SELECT , D1.event_date, D1.event_location, D1.event_class, 
+            #                   D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+            #                   D1.event_going, D1.runner_comment, , D2.event_date,
+            #                   D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+            #                   D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+		              # FROM DISTANCES D1 
+		              # INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 AND 
+		              # D1.runner_2 = 'barney-roy' AND D2.runner_2 = 'spotify'
+		              # AND D1.event_date != D2.event_date)
+		              # TO '/home//script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
+
+		              # ''' 
+            # cur.execute(common_runners_2)
+
+            # between_runners = '''
+            #                   COPY
+            #                   (SELECT D1.event_date, D1.event_location, D1.event_class, D1.event_distance, 
+            #                   D1.runner_1, D1.runner_2, D1.distance_beaten, D1.event_going, D1.runner_comment 
+            #                   FROM DISTANCES D1 
+            #                   WHERE (D1.runner_1 = 'barney-roy' AND D1.runner_2 = 'magic-lily') OR
+            #                   (D1.runner_1 = 'magic-lily' AND D1.runner_2 = 'barney-roy'))
+            #                   TO '/home//script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
+
+            #                   ''' 
+            # cur.execute(between_runners)
+
     V += 1
     cur.close()
     con.close()
