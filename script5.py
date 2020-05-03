@@ -529,10 +529,6 @@ if __name__ == "__main__":
                 COUNTER += 1
             BERT += 1
             nor = [x['name'] for x in Y]
-            tnor = tuple(nor)
-            print(tnor)
-            placeholder = '?'
-            placeholders = ', '.join([placeholder] * len(tnor))
             common_runners =  '''
                               COPY
 		              (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
@@ -542,8 +538,9 @@ if __name__ == "__main__":
                               D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
 		              FROM DISTANCES D1
                               INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
-		              WHERE D1.runner_1 = (%s) AND D2.runner_1 = ANY (%s))
-                              TO '/home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER
+		              WHERE D1.runner_1 = (%s) AND D2.runner_1 = ANY (%s)
+                              AND D1.event_date != D2.event_date)
+                              TO PROGRAM 'cat >>/home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER
                               '''
                                
 
