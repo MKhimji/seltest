@@ -167,6 +167,41 @@ def scale_mile_furlong(distance):
     return scale_distance
 
 
+
+def smf(distance):
+
+    """
+    6f to 6, 71/2f to 7.5
+    1m2f to 10, 1m4f to 12
+    3m1f to 25
+    3m21/2f to 26.5
+
+    """
+
+    format_distance = str(distance).replace("f", "").replace("m", " ").strip()
+    if len(format_distance) == 3:
+        unicode_to_ascii = unidecode(format_distance).split(" ")
+        u.split = unicode_to_ascii[:-1]
+        scale_distance = int(u_split[0]) * 8 + int(u_split[1])
+    if len(format_distance) == 4:
+    # unidecode for distances with fractions, e.g. 3m41/2 furlong
+    # allows us to turn the 1/2 from racecard_distance_text(as unicode)
+    # into 1/2 (ascii) so we can then convert it to float
+        unicode_to_ascii = unidecode(format_distance).split(" ")
+        u_split = unicode_to_ascii[:-1]
+        scale_distance = int(u_split[0]) * 8 + int(u_split[1]) + float(Fraction(u_split[2]))
+    if len(format_distance) == 1:
+        if (format_distance == '1') or (format_distance == '2') or \
+           (format_distance == '3') or (format_distance == '4'):
+            scale_distance = int(format_distance) * 8
+        else:
+            scale_distance = int(format_distance)
+    if len(format_distance) == 2:
+            # e.g 7 1/2f lingfield 
+            scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
+    return scale_distance
+
+
 def get_links():
 
     """
@@ -216,6 +251,7 @@ def process_links(racecards):
         names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
         racecard_distance = string_response.xpath(
             "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
+        # yield racecard_distance.text
 
         racecard_description = string_response.xpath(
             "//span[contains(@data-test-selector, 'RC-header__raceInstanceTitle')]")[0]
@@ -231,9 +267,10 @@ def process_links(racecards):
             if not (novice or novices or maidens or juveniles):
                 if not (age == '(3yo)' or age == '(2yo)'):
                     # will need racecard_distance_text when deciding which records to return
-                    racecard_distance_text = scale_mile_furlong(racecard_distance.text)
+                    racecard_distance_text = smf(racecard_distance.text)
                     yield form_links
                     yield names_of_runners
+                    yield racecard_distance_text
 
 
 
@@ -384,24 +421,24 @@ if __name__ == "__main__":
     con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
     cur = con.cursor()
 
-    # sql = '''DROP TABLE IF EXISTS DISTANCES;
-    # CREATE TABLE DISTANCES(
-    # id SERIAL PRIMARY KEY,
-    # event_raceInstanceUID INT,
-    # event_date DATE, 
-    # event_location VARCHAR(50),
-    # event_class VARCHAR(20),
-    # event_distance REAL,
-    # runner_1_id VARCHAR(50),
-    # runner_1 VARCHAR(50), 
-    # runner_2 VARCHAR(50), 
-    # distance_beaten REAL,
-    # event_going VARCHAR(30), 
-    # runner_comment VARCHAR(1000)
-    # );
-    # ''' 
-    # cur.execute(sql)
-    # con.commit()
+    sql = '''DROP TABLE IF EXISTS DISTANCES;
+    CREATE TABLE DISTANCES(
+    id SERIAL PRIMARY KEY,
+    event_raceInstanceUID INT,
+    event_date DATE, 
+    event_location VARCHAR(50),
+    event_class VARCHAR(20),
+    event_distance REAL,
+    runner_1_id VARCHAR(50),
+    runner_1 VARCHAR(50), 
+    runner_2 VARCHAR(50), 
+    distance_beaten REAL,
+    event_going VARCHAR(30), 
+    runner_comment VARCHAR(1000)
+    );
+    ''' 
+    cur.execute(sql)
+    con.commit()
     A = get_links()
     B = next(A) # List of racecards
     LENB = len(B) #Number of racecards
@@ -412,6 +449,7 @@ if __name__ == "__main__":
         D = next(C) #form profile hrefs
         LEND = len(D)
         Y = next(C) #names_of_runners
+        RD = next(C) 
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
@@ -538,29 +576,30 @@ if __name__ == "__main__":
                                   FROM DISTANCES D1
                                   INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
                                   WHERE D1.runner_1 = %s AND D2.runner_1 = ANY (%s)
-                                  AND D1.event_date != D2.event_date)
+                                  AND D1.event_date != D2.event_date 
+                                  AND (D1.event_distance = %s AND D2.event_distance = %s))
                                   TO PROGRAM 'cat >>/home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER
 
                                   '''
 
-                cur.execute(common_runners, (Y[BERT]['name'], nor))
+                cur.execute(common_runners, (Y[BERT]['name'], nor, RD, RD))
 
-                common_runners_2 =  '''
-                                  COPY
-                                  (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
-                                  D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                  D1.event_going, D1.runner_comment, D2.id, D2.event_date,
-                                  D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                  D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-                                  FROM DISTANCES D1
-                                  INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 
-                                  WHERE D1.runner_2 = %s AND D2.runner_2 = ANY (%s)
-                                  AND D1.event_date != D2.event_date)
-                                  TO PROGRAM 'cat >>/home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER
-                                  '''
+                # common_runners_2 =  '''
+                #                   COPY
+                #                   (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
+                #                   D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                #                   D1.event_going, D1.runner_comment, D2.id, D2.event_date,
+                #                   D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                #                   D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                #                   FROM DISTANCES D1
+                #                   INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 
+                #                   WHERE D1.runner_2 = %s AND D2.runner_2 = ANY (%s)
+                #                   AND D1.event_date != D2.event_date)
+                #                   TO PROGRAM 'cat >>/home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER
+                #                   '''
 
                                  
-                cur.execute(common_runners_2, (Y[BERT]['name'], nor))
+                # cur.execute(common_runners_2, (Y[BERT]['name'], nor))
             BERT += 1
     V += 1
     cur.close()
