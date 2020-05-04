@@ -577,7 +577,7 @@ if __name__ == "__main__":
                                   INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
                                   WHERE D1.runner_1 = %s AND D2.runner_1 = ANY (%s)
                                   AND D1.event_date != D2.event_date 
-                                  AND (D1.event_distance = %s AND D2.event_distance = %s))
+                                  AND D1.event_distance = %s AND D2.event_distance = %s)
                                   TO PROGRAM 'cat >>/home//script/seltest/table.csv' DELIMITER ',' CSV HEADER
 
                                   '''
