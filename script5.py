@@ -33,8 +33,8 @@ def smf(distance):
     format_distance = str(distance).replace("f", "").replace("m", " ").strip()
     if len(format_distance) == 3:
         unicode_to_ascii = unidecode(format_distance).split(" ")
-        u_split = unicode_to_ascii[:-1]
-        scale_distance = int(u_split[0]) * 8 + float(Fraction(u_split[2]))
+        # u_split = unicode_to_ascii[:-1]
+        scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
         # scale_distance = float(sum(Fraction(y) for y in u_split))
     if len(format_distance) == 4:
     # unidecode for distances with fractions, e.g. 3m41/2 furlong
@@ -50,7 +50,6 @@ def smf(distance):
         else:
             scale_distance = int(format_distance)
     if len(format_distance) == 2:
-            # e.g 7 1/2f lingfield 
             scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
     return scale_distance
 
@@ -63,7 +62,7 @@ def get_links():
     """
 
     base_url = 'https://www.racingpost.com'
-    response = requests.get('https://www.racingpost.com/racecards/big-race-entries')
+    response = requests.get('https://www.racingpost.com/racecards/')
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
     all_racecards_list = [base_url + link[2] for link in links
@@ -271,8 +270,8 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
-    cur = con.cursor()
+    # con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+    # cur = con.cursor()
 
     # sql = '''DROP TABLE IF EXISTS DISTANCES;
     # CREATE TABLE DISTANCES(
@@ -303,6 +302,7 @@ if __name__ == "__main__":
         LEND = len(D)
         Y = next(C) #names_of_runners
         RD = next(C) 
+        print(RD)
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
@@ -405,7 +405,11 @@ if __name__ == "__main__":
                     cnt += 1
                     d += 1
                     z += 1
-                    # print(names_and_distance_between_runners_tuple) 6340 18462
+                    print(names_and_distance_between_runners_tuple)
+
+                    con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+                    cur = con.cursor()
+
                     isql = '''
                            INSERT INTO DISTANCES(event_raceInstanceUID, event_date, event_location, 
                            event_class, event_distance, runner_1_id,
@@ -415,88 +419,90 @@ if __name__ == "__main__":
                            '''
                     cur.execute(isql, names_and_distance_between_runners_tuple)
                     con.commit()
+                    cur.close()
                 L += 1
                 COUNTER += 1
-
-                nor = [x['name'] for x in Y]
-                common_runners =  '''
-                                  COPY
-                                  (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
-                                  D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                  D1.event_going, D1.runner_comment, D2.id, D2.event_date,
-                                  D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                  D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-                                  FROM DISTANCES D1
-                                  INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
-                                  WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
-                                  AND D1.event_date != D2.event_date
-                                  AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
-                                  AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                  TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
-
-                                  '''
-
-                cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
-
-                common_runners_same_event =  '''
-                                             COPY
-                                             (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
-                                             D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                             D1.event_going, D1.runner_comment, D2.id, D2.event_date,
-                                             D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                             D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-                                             FROM DISTANCES D1
-                                             INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
-                                             WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
-                                             AND D1.event_date = D2.event_date
-                                             AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
-                                             AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                             TO PROGRAM 'cat >> /home/muhammad/script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
-
-                                             '''
-
-                cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD))
-
-
-                common_runners_2 =  '''
-                                    COPY
-                                    (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
-                                    D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                    D1.event_going, D1.runner_comment, D2.id, D2.event_date,
-                                    D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                    D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-                                    FROM DISTANCES D1
-                                    INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 
-                                    WHERE D1.runner_2 = ANY (%s) AND D2.runner_2 = ANY (%s)
-                                    AND D1.event_date != D2.event_date
-                                    AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
-                                    AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                    TO PROGRAM 'cat >> /home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
-
-                                    '''
-                cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
-
-
-                common_runners_2_same_event = '''  
-                                              COPY
-                                              (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
-                                              D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                              D1.event_going, D1.runner_comment, D2.id, D2.event_date,
-                                              D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                              D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
-                                              FROM DISTANCES D1
-                                              INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
-                                              WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
-                                              AND D1.event_date = D2.event_date
-                                              AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
-                                              AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                              TO PROGRAM 'cat >> /home/muhammad/script/seltest/table3.csv' DELIMITER ',' CSV HEADER;
-
-                                              '''
-
-                cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD))
-
             BERT += 1
+        nor = [x['name'] for x in Y]
+        common_runners =  '''
+                          COPY
+                          (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
+                          D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                          D1.event_going, D1.runner_comment, D2.id, D2.event_date,
+                          D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                          D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                          FROM DISTANCES D1
+                          INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+                          WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
+                          AND D1.event_date != D2.event_date
+                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                          AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
+                          TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
+
+                          '''
+        con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+        cur = con.cursor()
+        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
+
+        common_runners_same_event =  '''
+                                     COPY
+                                     (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
+                                     D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                                     D1.event_going, D1.runner_comment, D2.id, D2.event_date,
+                                     D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                                     D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                                     FROM DISTANCES D1
+                                     INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+                                     WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
+                                     AND D1.event_date = D2.event_date
+                                     AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                                     AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
+                                     TO PROGRAM 'cat >> /home/muhammad/script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
+
+                                     '''
+
+        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD))
+
+
+        common_runners_2 =  '''
+                            COPY
+                            (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
+                            D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                            D1.event_going, D1.runner_comment, D2.id, D2.event_date,
+                            D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                            D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                            FROM DISTANCES D1
+                            INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1 
+                            WHERE D1.runner_2 = ANY (%s) AND D2.runner_2 = ANY (%s)
+                            AND D1.event_date != D2.event_date
+                            AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                            AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
+                            TO PROGRAM 'cat >> /home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
+
+                            '''
+        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
+
+
+        common_runners_2_same_event = '''  
+                                      COPY
+                                      (SELECT D1.id, D1.event_date, D1.event_location, D1.event_class, 
+                                      D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                                      D1.event_going, D1.runner_comment, D2.id, D2.event_date,
+                                      D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                                      D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                                      FROM DISTANCES D1
+                                      INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+                                      WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
+                                      AND D1.event_date = D2.event_date
+                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                                      AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
+                                      TO PROGRAM 'cat >> /home/muhammad/script/seltest/table3.csv' DELIMITER ',' CSV HEADER;
+
+                                      '''
+
+        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD))
+        cur.close()
+        con.close()
     V += 1
-    cur.close()
-    con.close()
+
+

@@ -12,6 +12,7 @@ chelmsford-aw
 chepstow
 chester
 clonmel
+compiegne
 curragh
 epsom
 exeter
@@ -60,9 +61,9 @@ thirsk
 thurles
 uttoxeter
 vaal
-will-rogers-downs
 warwick
 wetherby
+will-rogers-downs
 wincanton
 windsor
 wolverhampton-aw
