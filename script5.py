@@ -101,8 +101,6 @@ def process_links(racecards):
         names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
         racecard_distance = string_response.xpath(
             "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
-        # yield racecard_distance.text
-
         racecard_description = string_response.xpath(
             "//span[contains(@data-test-selector, 'RC-header__raceInstanceTitle')]")[0]
         racecard_age_bracket = string_response.xpath(
@@ -115,7 +113,7 @@ def process_links(racecards):
         nh_flat = ["National Hunt Flat Race"]
         if nh_flat[0] not in racecard_description.text:
             if not (novice or novices or maidens or juveniles):
-                if not (age == '(3yo)' or age == '(2yo)'):
+                if not (age == '(3yo)' or re.search("3yo 0-[0-9][0-9]", age) or age == '(2yo)'):
                     # will need racecard_distance_text when deciding which records to return
                     racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     yield form_links
