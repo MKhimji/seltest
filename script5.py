@@ -20,7 +20,7 @@ options.add_argument('--no-sandbox')
 options.add_argument('--disable-dev-shm-usage')
 
 
-def smf(distance):
+def scale_mile_furlong(distance):
 
     """
     6f to 6, 71/2f to 7.5
@@ -33,9 +33,7 @@ def smf(distance):
     format_distance = str(distance).replace("f", "").replace("m", " ").strip()
     if len(format_distance) == 3:
         unicode_to_ascii = unidecode(format_distance).split(" ")
-        # u_split = unicode_to_ascii[:-1]
         scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
-        # scale_distance = float(sum(Fraction(y) for y in u_split))
     if len(format_distance) == 4:
     # unidecode for distances with fractions, e.g. 3m41/2 furlong
     # allows us to turn the 1/2 from racecard_distance_text(as unicode)
@@ -119,7 +117,7 @@ def process_links(racecards):
             if not (novice or novices or maidens or juveniles):
                 if not (age == '(3yo)' or age == '(2yo)'):
                     # will need racecard_distance_text when deciding which records to return
-                    racecard_distance_text = smf(racecard_distance.text)
+                    racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     yield form_links
                     yield names_of_runners
                     yield racecard_distance_text
@@ -270,27 +268,27 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    # con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
-    # cur = con.cursor()
+    con = psycopg2.connect("dbname=horse user=muhammad password='huntern1'")
+    cur = con.cursor()
 
-    # sql = '''DROP TABLE IF EXISTS DISTANCES;
-    # CREATE TABLE DISTANCES(
-    # id SERIAL PRIMARY KEY,
-    # event_raceInstanceUID INT,
-    # event_date DATE, 
-    # event_location VARCHAR(50),
-    # event_class VARCHAR(20),
-    # event_distance REAL,
-    # runner_1_id VARCHAR(50),
-    # runner_1 VARCHAR(50), 
-    # runner_2 VARCHAR(50), 
-    # distance_beaten REAL,
-    # event_going VARCHAR(30), 
-    # runner_comment VARCHAR(1000)
-    # );
-    # ''' 
-    # cur.execute(sql)
-    # con.commit()
+    sql = '''DROP TABLE IF EXISTS DISTANCES;
+    CREATE TABLE DISTANCES(
+    id SERIAL PRIMARY KEY,
+    event_raceInstanceUID INT,
+    event_date DATE, 
+    event_location VARCHAR(50),
+    event_class VARCHAR(20),
+    event_distance REAL,
+    runner_1_id VARCHAR(50),
+    runner_1 VARCHAR(50), 
+    runner_2 VARCHAR(50), 
+    distance_beaten REAL,
+    event_going VARCHAR(30), 
+    runner_comment VARCHAR(1000)
+    );
+    ''' 
+    cur.execute(sql)
+    con.commit()
     A = get_links()
     B = next(A) # List of racecards
     LENB = len(B) #Number of racecards
@@ -454,6 +452,7 @@ if __name__ == "__main__":
                                      FROM DISTANCES D1
                                      INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
                                      WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
+                                     AND D1.runner_1 != D2.runner_1
                                      AND D1.event_date = D2.event_date
                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                                      AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
@@ -493,6 +492,7 @@ if __name__ == "__main__":
                                       FROM DISTANCES D1
                                       INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
                                       WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
+                                      AND D1.runner_1 != D2.runner_1
                                       AND D1.event_date = D2.event_date
                                       AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                                       AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
