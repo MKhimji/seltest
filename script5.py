@@ -231,7 +231,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         final_distances_beaten = []
         final_distances_beaten_decimal = []
         for runner in runners_in_results_href:
-            slugify_runner_text = slugify((runner.text).rsplit(" ", 1)[0])
+            slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
             if slugify_runner_text != names_of_runners:
                 result_runners.append(slugify_runner_text)
         yield result_runners
@@ -297,7 +297,7 @@ if __name__ == "__main__":
         D = next(C) #form profile hrefs
         LEND = len(D)
         Y = next(C) #names_of_runners
-        RD = next(C) 
+        RD = next(C) #racecard_distance_text 
         print(RD)
         BERT = 0
         GR1 = get_rows_in_form_table(D)
