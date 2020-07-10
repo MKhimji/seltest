@@ -32,22 +32,28 @@ def scale_mile_furlong(distance):
 
     format_distance = str(distance).replace("f", "").replace("m", " ").strip()
     if len(format_distance) == 3:
+    # 2m 1/2f, 3m1f 
         unicode_to_ascii = unidecode(format_distance).split(" ")
-        scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
+        # use unidecode library to convert ascii to unicode 
+        # see testing scale_mile_furlong in jupyter notebook
+        try:
+            scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
+        except ValueError:
+            scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[2]))
     if len(format_distance) == 4:
-    # unidecode for distances with fractions, e.g. 3m41/2 furlong
-    # allows us to turn the 1/2 from racecard_distance_text(as unicode)
-    # into 1/2 (ascii) so we can then convert it to float
+    # 3m 41/2f, 2m 51/2f
         unicode_to_ascii = unidecode(format_distance).split(" ")
         u_split = unicode_to_ascii[:-1]
         scale_distance = int(u_split[0]) * 8 + int(u_split[1]) + float(Fraction(u_split[2]))
     if len(format_distance) == 1:
+    # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
         if (format_distance == '1') or (format_distance == '2') or \
            (format_distance == '3') or (format_distance == '4'):
             scale_distance = int(format_distance) * 8
         else:
             scale_distance = int(format_distance)
     if len(format_distance) == 2:
+    # e.g 51/2f, 61/2f 71/2f, 
             scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
     return scale_distance
 
