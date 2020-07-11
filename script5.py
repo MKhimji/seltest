@@ -95,8 +95,9 @@ def process_links(racecards):
     for racecard_href in racecards:
         racecard_api_href = f'{base_url}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
-        api_response = requests.get(racecard_api_href)
-        response = requests.get(racecard_href)
+        headers = {"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"}
+        api_response = requests.get(racecard_api_href, headers=headers)
+        response = requests.get(racecard_href, headers=headers)
         api_string_response = html.fromstring(api_response.content)
         string_response = html.fromstring(response.content)
         links = list(api_string_response.iterlinks())
