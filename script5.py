@@ -97,7 +97,9 @@ def process_links(racecards):
                             f'{racecard_href.split("/")[7]}'
         headers = {"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"}
         api_response = requests.get(racecard_api_href, headers=headers)
+        api_response.cookies.clear()
         response = requests.get(racecard_href, headers=headers)
+        response.cookies.clear()
         api_string_response = html.fromstring(api_response.content)
         string_response = html.fromstring(response.content)
         links = list(api_string_response.iterlinks())
@@ -120,7 +122,7 @@ def process_links(racecards):
         nh_flat = ["National Hunt Flat Race"]
         if nh_flat[0] not in racecard_description.text:
             if not (novice or novices or maidens or juveniles):
-                if not (age == '(3yo)' or re.search("3yo 0-[0-9][0-9]", age) or age == '(2yo)'):
+                if not (age == '(3yo)' or re.match("^3yo 0-\d{2,3}$", age) or age == '(2yo)'):
                     # will need racecard_distance_text when deciding which records to return
                     racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                     yield form_links
