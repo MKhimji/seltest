@@ -19,6 +19,24 @@ options.add_argument('--headless')
 options.add_argument('--no-sandbox')
 options.add_argument('--disable-dev-shm-usage')
 
+def get_proxies():
+    
+    """
+    scrape proxies from url
+    
+    """
+
+    url = ''
+    response = requests.get(url)
+    parser = fromstring(response.text)
+    proxies = set()
+    for i in parser.xpath('//tbody/tr')[:10]:
+        if i.xpath('.//td[7][contains(text(),"yes")]'):
+            #Grabbing IP and corresponding PORT
+            proxy = ":".join([i.xpath('.//td[1]/text()')[0], i.xpath('.//td[2]/text()')[0]])
+            proxies.add(proxy)
+    return proxies
+
 
 def scale_mile_furlong(distance):
 
@@ -66,7 +84,7 @@ def get_links():
     """
 
     base_url = ''
-    response = requests.get('/racecards/')
+    response = requests.get(f'{base_url}/racecards/')
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
     all_racecards_list = [base_url + link[2] for link in links
@@ -93,6 +111,9 @@ def process_links(racecards):
 
     base_url = ''
     for racecard_href in racecards:
+        # /data/accordion/racecard_id
+        # Need to use this url as main racecard doesnt
+        # retrieve all runners
         racecard_api_href = f'{base_url}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
         headers = {"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"}
