@@ -6,6 +6,7 @@ Web scraping .
 
 import re
 import itertools
+from itertools import cycle
 from fractions import Fraction
 from selenium import webdriver
 from unidecode import unidecode
@@ -18,24 +19,8 @@ options = webdriver.ChromeOptions()
 options.add_argument('--headless')
 options.add_argument('--no-sandbox')
 options.add_argument('--disable-dev-shm-usage')
+options.add_argument('--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
 
-def get_proxies():
-    
-    """
-    scrape proxies from url
-    
-    """
-
-    url = ''
-    response = requests.get(url)
-    parser = fromstring(response.text)
-    proxies = set()
-    for i in parser.xpath('//tbody/tr')[:10]:
-        if i.xpath('.//td[7][contains(text(),"yes")]'):
-            #Grabbing IP and corresponding PORT
-            proxy = ":".join([i.xpath('.//td[1]/text()')[0], i.xpath('.//td[2]/text()')[0]])
-            proxies.add(proxy)
-    return proxies
 
 
 def scale_mile_furlong(distance):
@@ -114,42 +99,58 @@ def process_links(racecards):
         # /data/accordion/racecard_id
         # Need to use this url as main racecard doesnt
         # retrieve all runners
+        
         racecard_api_href = f'{base_url}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
-        headers = {"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"}
-        api_response = requests.get(racecard_api_href, headers=headers)
-        api_response.cookies.clear()
-        response = requests.get(racecard_href, headers=headers)
-        response.cookies.clear()
-        api_string_response = html.fromstring(api_response.content)
-        string_response = html.fromstring(response.content)
-        links = list(api_string_response.iterlinks())
-        lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
-               for link in links if re.search("race-id", link[2])]
-        seen = set()
-        form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
-        names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
-        racecard_distance = string_response.xpath(
-            "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
-        racecard_description = string_response.xpath(
-            "//span[contains(@data-test-selector, 'RC-header__raceInstanceTitle')]")[0]
-        racecard_age_bracket = string_response.xpath(
-            "//span[contains(@data-test-selector, 'RC-header__rpAges')]")
-        age = racecard_age_bracket[0].text.strip()
-        novice = re.search("Novice", racecard_description.text)
-        novices = re.search("Novices'", racecard_description.text)
-        maidens = re.search("Maiden", racecard_description.text)
-        juveniles = re.search("Juvenile", racecard_description.text)
-        nh_flat = ["National Hunt Flat Race"]
-        if nh_flat[0] not in racecard_description.text:
-            if not (novice or novices or maidens or juveniles):
-                if not (age == '(3yo)' or re.match("^3yo 0-\d{2,3}$", age) or age == '(2yo)'):
-                    # will need racecard_distance_text when deciding which records to return
-                    racecard_distance_text = scale_mile_furlong(racecard_distance.text)
-                    yield form_links
-                    yield names_of_runners
-                    yield racecard_distance_text
 
+        headers = {
+          # "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9", 
+          # "Accept-Encoding": "gzip, deflate", 
+          # "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8", 
+          # "Dnt": "1", 
+          # "Host": "***REMOVED***", 
+          # "Upgrade-Insecure-Requests": "1", 
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"
+         }
+
+        try:
+            api_response = requests.get(racecard_api_href, headers=headers)
+            api_response.cookies.clear()
+            api_string_response = html.fromstring(api_response.content)
+            links = list(api_string_response.iterlinks())
+            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
+                   for link in links if re.search("race-id", link[2])]
+            seen = set()
+            form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
+            names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
+        except:
+            print("Skipping, connection Error")
+        try:
+            response = requests.get(racecard_href, headers=headers)
+            response.cookies.clear()
+            string_response = html.fromstring(response.content)
+            racecard_distance = string_response.xpath(
+                "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
+            racecard_description = string_response.xpath(
+                "//span[contains(@data-test-selector, 'RC-header__raceInstanceTitle')]")[0]
+            racecard_age_bracket = string_response.xpath(
+                "//span[contains(@data-test-selector, 'RC-header__rpAges')]")
+            age = racecard_age_bracket[0].text.strip()
+            novice = re.search("Novice", racecard_description.text)
+            novices = re.search("Novices'", racecard_description.text)
+            maidens = re.search("Maiden", racecard_description.text)
+            juveniles = re.search("Juvenile", racecard_description.text)
+            nh_flat = ["National Hunt Flat Race"]
+            if nh_flat[0] not in racecard_description.text:
+                if not (novice or novices or maidens or juveniles):
+                    if not (age == '(3yo)' or re.match("^3yo 0-\d{2,3}$", age) or age == '(2yo)'):
+                        # will need racecard_distance_text when deciding which records to return
+                        racecard_distance_text = scale_mile_furlong(racecard_distance.text)
+                        yield form_links
+                        yield names_of_runners
+                        yield racecard_distance_text
+        except:
+            print("Skipping, connection Error")
 
 
 
