@@ -97,21 +97,26 @@ def process_links(racecards):
     base_url = ''
     for racecard_href in racecards:
         # /data/accordion/racecard_id
-        # Need to use this url as main racecard doesnt
-        # retrieve all runners
+        # Need to use this api url as main racecard doesnt
+        # retrieve all runners at all times.
         
         racecard_api_href = f'{base_url}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
 
+
         headers = {
-          # "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9", 
-          # "Accept-Encoding": "gzip, deflate", 
-          # "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8", 
-          # "Dnt": "1", 
-          # "Host": "***REMOVED***", 
-          # "Upgrade-Insecure-Requests": "1", 
-          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36"
-         }
+                'Accept': '*/*',
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Sec-Fetch-Site': 'same-origin',
+                'Sec-Fetch-Mode': 'cors',
+                'Sec-Fetch-Dest': 'empty',
+                'dnt': '1'
+                }
+
+
+
+
 
         try:
             api_response = requests.get(racecard_api_href, headers=headers)
@@ -143,7 +148,7 @@ def process_links(racecards):
             nh_flat = ["National Hunt Flat Race"]
             if nh_flat[0] not in racecard_description.text:
                 if not (novice or novices or maidens or juveniles):
-                    if not (age == '(3yo)' or re.match("^3yo 0-\d{2,3}$", age) or age == '(2yo)'):
+                    if not (age == '(3yo)' or re.match('^\(3yo 0-\d{2,3}\)$', age) or age == '(2yo)'):
                         # will need racecard_distance_text when deciding which records to return
                         racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                         yield form_links
@@ -151,6 +156,9 @@ def process_links(racecards):
                         yield racecard_distance_text
         except:
             print("Skipping, connection Error")
+
+
+
 
 
 
