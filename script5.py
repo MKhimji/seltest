@@ -95,7 +95,33 @@ def process_links(racecards):
     """
 
     base_url = ''
+
+    # headers to use for request to /data/accordion
+    headers_api_request = {
+            'Accept': '*/*',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Sec-Fetch-Site': 'same-origin',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Dest': 'empty',
+            'dnt': '1'
+            }
+    
+    # headers to use for requests to /racecard_href and /results
+    headers = {
+            'Upgrade-Insecure-Requests': '1'
+	    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36'
+	    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9'
+	    'Sec-Fetch-Site': 'same-origin'
+	    'Sec-Fetch-Mode': 'navigate'
+	    'Sec-Fetch-User': '?1'
+	    'Sec-Fetch-Dest': 'document'
+	    'dnt': '1' 
+            }
+
+
     for racecard_href in racecards:
+
         # /data/accordion/racecard_id
         # Need to use this api url as main racecard doesnt
         # retrieve all runners at all times.
@@ -104,35 +130,11 @@ def process_links(racecards):
                             f'{racecard_href.split("/")[7]}'
 
 
-        headers = {
-                'Accept': '*/*',
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
-                'X-Requested-With': 'XMLHttpRequest',
-                'Sec-Fetch-Site': 'same-origin',
-                'Sec-Fetch-Mode': 'cors',
-                'Sec-Fetch-Dest': 'empty',
-                'dnt': '1'
-                }
 
 
-
-
-
-        try:
-            api_response = requests.get(racecard_api_href, headers=headers)
-            api_response.cookies.clear()
-            api_string_response = html.fromstring(api_response.content)
-            links = list(api_string_response.iterlinks())
-            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
-                   for link in links if re.search("race-id", link[2])]
-            seen = set()
-            form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
-            names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
-        except:
-            print("Skipping, connection Error")
         try:
             response = requests.get(racecard_href, headers=headers)
-            response.cookies.clear()
+            # response.cookies.clear()
             string_response = html.fromstring(response.content)
             racecard_distance = string_response.xpath(
                 "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
@@ -149,6 +151,19 @@ def process_links(racecards):
             if nh_flat[0] not in racecard_description.text:
                 if not (novice or novices or maidens or juveniles):
                     if not (age == '(3yo)' or re.match('^\(3yo 0-\d{2,3}\)$', age) or age == '(2yo)'):
+                        try:
+                            api_response = requests.get(racecard_api_href, headers=headers)
+                            # api_response.cookies.clear()
+                            api_string_response = html.fromstring(api_response.content)
+                            links = list(api_string_response.iterlinks())
+                            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
+                                   for link in links if re.search("race-id", link[2])]
+                            seen = set()
+                            form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
+                            names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
+                        except:
+                            print("Skipping, connection Error")
+
                         # will need racecard_distance_text when deciding which records to return
                         racecard_distance_text = scale_mile_furlong(racecard_distance.text)
                         yield form_links
@@ -156,9 +171,6 @@ def process_links(racecards):
                         yield racecard_distance_text
         except:
             print("Skipping, connection Error")
-
-
-
 
 
 
