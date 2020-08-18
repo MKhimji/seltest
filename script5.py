@@ -20,8 +20,33 @@ options.add_argument('--headless')
 options.add_argument('--no-sandbox')
 options.add_argument('--disable-dev-shm-usage')
 options.add_argument('--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
+options.add_argument('--Upgrade-Insecure-Requests=1')
+options.add_argument('--Accept=text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9')
+options.add_argument('Sec-Fetch-Site=same-origin')
+options.add_argument('Sec-Fetch-Mode=Naviagate')
+options.add_argument('Sec-Fetch-User=?1')
+options.add_argument('Sec-Fetch-Dest=document')
+options.add_argument('dnt=1')
 
+headers = {
+        'Upgrade-Insecure-Requests': '1',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-User': '?1',
+        'Sec-Fetch-Dest': 'document',
+        'dnt': '1' 
+        }
 
+form_profile_headers = {
+        'Accept': 'application/json, text/plain, */*',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'Sec-Fetch-Site': 'same-origin',
+        'Sec-Fetch-Mode': 'cors',
+        'Sec-Fetch-Dest': 'empty',
+        'dnt': '1'
+         }
 
 def scale_mile_furlong(distance):
 
@@ -68,8 +93,9 @@ def get_links():
 
     """
 
+
     base_url = ''
-    response = requests.get(f'{base_url}/racecards/')
+    response = requests.get(f'{base_url}/racecards/', headers=headers)
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
     all_racecards_list = [base_url + link[2] for link in links
@@ -108,14 +134,14 @@ def process_links(racecards):
             }
     
     # headers to use for requests to /racecard_href and /results
-    headers = {
-            'Upgrade-Insecure-Requests': '1'
-	    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36'
-	    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9'
-	    'Sec-Fetch-Site': 'same-origin'
-	    'Sec-Fetch-Mode': 'navigate'
-	    'Sec-Fetch-User': '?1'
-	    'Sec-Fetch-Dest': 'document'
+    headers_racecard_href = {
+            'Upgrade-Insecure-Requests': '1',
+	    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+	    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+	    'Sec-Fetch-Site': 'same-origin',
+	    'Sec-Fetch-Mode': 'navigate',
+	    'Sec-Fetch-User': '?1',
+	    'Sec-Fetch-Dest': 'document',
 	    'dnt': '1' 
             }
 
@@ -130,11 +156,8 @@ def process_links(racecards):
                             f'{racecard_href.split("/")[7]}'
 
 
-
-
         try:
-            response = requests.get(racecard_href, headers=headers)
-            # response.cookies.clear()
+            response = requests.get(racecard_href, headers=headers_racecard_href)
             string_response = html.fromstring(response.content)
             racecard_distance = string_response.xpath(
                 "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
@@ -152,8 +175,7 @@ def process_links(racecards):
                 if not (novice or novices or maidens or juveniles):
                     if not (age == '(3yo)' or re.match('^\(3yo 0-\d{2,3}\)$', age) or age == '(2yo)'):
                         try:
-                            api_response = requests.get(racecard_api_href, headers=headers)
-                            # api_response.cookies.clear()
+                            api_response = requests.get(racecard_api_href, headers=headers_api_request)
                             api_string_response = html.fromstring(api_response.content)
                             links = list(api_string_response.iterlinks())
                             lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
@@ -184,7 +206,8 @@ def get_rows_in_form_table(form_links):
 
     for form_link in form_links:
         form_line_list = []
-        response = requests.get(form_link)
+
+        response = requests.get(form_link, headers=form_profile_headers)
         json_response = response.json()
         dict_attributes = json_response['form']
         for attr in dict_attributes:
@@ -230,7 +253,7 @@ def get_result_hrefs_finishing_positions(form_links):
     base_url = ''
     for form_link in form_links:
         href_and_pos_list = []
-        response = requests.get(form_link)
+        response = requests.get(form_link, headers=form_profile_headers)
         json_response = response.json()
         dict_attributes = json_response['form']
         for attr in dict_attributes:
