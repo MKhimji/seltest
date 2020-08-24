@@ -1,12 +1,11 @@
 """
-Web scraping .
+Web scraping
 
 """
 
 
 import re
 import itertools
-from itertools import cycle
 from fractions import Fraction
 from selenium import webdriver
 from unidecode import unidecode
@@ -27,7 +26,7 @@ options.add_argument('Sec-Fetch-Mode=Naviagate')
 options.add_argument('Sec-Fetch-User=?1')
 options.add_argument('Sec-Fetch-Dest=document')
 options.add_argument('dnt=1')
-
+base_url = ''
 
 
 def scale_mile_furlong(distance):
@@ -42,9 +41,9 @@ def scale_mile_furlong(distance):
 
     format_distance = str(distance).replace("f", "").replace("m", " ").strip()
     if len(format_distance) == 3:
-    # 2m 1/2f, 3m1f 
+        # 2m 1/2f, 3m1f
         unicode_to_ascii = unidecode(format_distance).split(" ")
-        # use unidecode library to convert ascii to unicode 
+        # use unidecode library to convert ascii to unicode
         # see testing scale_mile_furlong in jupyter notebook
         try:
             scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
@@ -85,7 +84,6 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1' 
         }                             
-    base_url = ''
     response = requests.get(f'{base_url}/racecards/', headers=headers)
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
@@ -110,8 +108,6 @@ def process_links(racecards):
     form profiles of invidivual runners
 
     """
-
-    base_url = ''
 
     # headers to use for request to /data/accordion
     headers_api_request = {
@@ -204,6 +200,7 @@ def get_rows_in_form_table(form_links):
         'dnt': '1'
          }
 
+    
     for form_link in form_links:
         form_line_list = []
 
@@ -222,6 +219,7 @@ def get_rows_in_form_table(form_links):
                     dict_attributes[attr]['goingTypeServicesDesc'],
                     dict_attributes[attr]['rpCloseUpComment']
                     )
+
 
                 con = psycopg2.connect("dbname= user= password=''")
                 cur = con.cursor()
@@ -258,7 +256,6 @@ def get_result_hrefs_finishing_positions(form_links):
         'Sec-Fetch-Dest': 'empty',
         'dnt': '1'
          } 
-    base_url = ''
     for form_link in form_links:
         href_and_pos_list = []
         response = requests.get(form_link, headers=form_profile_headers)
