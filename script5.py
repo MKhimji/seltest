@@ -70,7 +70,7 @@ def scale_mile_furlong(distance):
 def get_links():
 
     """
-    Get all relevant racecards from 
+    Get all relevant racecards from base_url
 
     """
 
