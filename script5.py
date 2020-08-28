@@ -512,7 +512,7 @@ if __name__ == "__main__":
                           AND D1.event_date != D2.event_date
                           AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                           AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                          TO PROGRAM 'cat >> /home//script/seltest/table.csv' DELIMITER ',' CSV HEADER;
+                          TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
 
                           '''
         con = psycopg2.connect("dbname= user= password=''")
@@ -533,7 +533,7 @@ if __name__ == "__main__":
                                      AND D1.event_date = D2.event_date
                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                                      AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                     TO PROGRAM 'cat >> /home//script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
+                                     TO PROGRAM 'cat >> /home/muhammad/script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
 
                                      '''
 
@@ -553,7 +553,7 @@ if __name__ == "__main__":
                             AND D1.event_date != D2.event_date
                             AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                             AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                            TO PROGRAM 'cat >> /home//script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
+                            TO PROGRAM 'cat >> /home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
 
                             '''
         cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
@@ -573,7 +573,7 @@ if __name__ == "__main__":
                                       AND D1.event_date = D2.event_date
                                       AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
                                       AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                      TO PROGRAM 'cat >> /home//script/seltest/table3.csv' DELIMITER ',' CSV HEADER;
+                                      TO PROGRAM 'cat >> /home/muhammad/script/seltest/table3.csv' DELIMITER ',' CSV HEADER;
 
                                       '''
 
