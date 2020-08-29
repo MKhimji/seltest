@@ -7,4 +7,5 @@ bfg.jar
 script2/
 script4/
 request*headers/
-.swp
+*.swp
+
