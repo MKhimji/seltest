@@ -1,11 +1,6 @@
 replacements.txt
 *.ipynb
-test_lxml.py
-notes
-notes141119
 bfg.jar
-script2/
-script4/
-request*headers/
 *.swp
+*.csv
 __pycache__/
