@@ -3,5 +3,6 @@ replacements.txt
 bfg.jar
 *.swp
 *.csv
+*.swo
 __pycache__/
 .ipynb_checkpoints/
