@@ -4,5 +4,6 @@ bfg.jar
 *.swp
 *.csv
 *.swo
+*.swn
 __pycache__/
 .ipynb_checkpoints/
