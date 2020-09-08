@@ -3,7 +3,7 @@ Web scraping
 
 """
 
-
+import configparser
 import re
 import itertools
 from fractions import Fraction
@@ -26,7 +26,13 @@ options.add_argument('Sec-Fetch-Mode=Naviagate')
 options.add_argument('Sec-Fetch-User=?1')
 options.add_argument('Sec-Fetch-Dest=document')
 options.add_argument('dnt=1')
-base_url = ''
+
+config = configparser.ConfigParser()
+config.read('config.ini')
+
+base_url = f'{config["web"]["url"]}'
+
+
 
 
 def scale_mile_furlong(distance):
@@ -100,6 +106,7 @@ def get_links():
         counter += 1
     yield racecards
 
+
 def process_links(racecards):
 
     """
@@ -123,13 +130,13 @@ def process_links(racecards):
     # headers to use for requests to /racecard_href and /results
     headers_racecard_href = {
             'Upgrade-Insecure-Requests': '1',
-	    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
-	    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
-	    'Sec-Fetch-Site': 'same-origin',
-	    'Sec-Fetch-Mode': 'navigate',
-	    'Sec-Fetch-User': '?1',
-	    'Sec-Fetch-Dest': 'document',
-	    'dnt': '1' 
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+            'Sec-Fetch-Site': 'same-origin',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-User': '?1',
+            'Sec-Fetch-Dest': 'document',
+            'dnt': '1'
             }
 
 
@@ -221,7 +228,7 @@ def get_rows_in_form_table(form_links):
                     )
 
 
-                con = psycopg2.connect("dbname= user= password=''")
+                con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
                 cur = con.cursor()
 
                 nsql = '''
@@ -271,7 +278,8 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'/{dict_attributes[attr]["raceInstanceUid"]}', f'{dict_attributes[attr]["raceOutcomeCode"]}'
                         )
 
-                con = psycopg2.connect("dbname= user= password=''")
+
+                con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
                 cur = con.cursor()
 
                 nsql = '''
@@ -306,6 +314,14 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         distance_beaten = browser.find_elements_by_xpath(
             "//span[contains(@class, 'rp-horseTable__pos__length')]"
             )
+        pos_no = browser.find_elements_by_xpath(
+            "//span[contains(@class, 'rp-horseTable__pos__number')]"
+            )
+        pos_nos = [x for x in pos_no]
+        print(pos_nos)
+        # for el in pos_no:
+        #     if el == 'DSQ':
+        #         el =  
         result_runners = []
         final_distances_beaten = []
         final_distances_beaten_decimal = []
@@ -345,7 +361,7 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    con = psycopg2.connect("dbname= user= password=''")
+    con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
     cur = con.cursor()
 
     sql = '''DROP TABLE IF EXISTS DISTANCES;
@@ -482,7 +498,8 @@ if __name__ == "__main__":
                     z += 1
                     print(names_and_distance_between_runners_tuple)
 
-                    con = psycopg2.connect("dbname= user= password=''")
+                    con = psycopg2.connect("dbname=config['db']['dbname'] user=config['db']['user'] password=config['db']['password']")
+
                     cur = con.cursor()
 
                     isql = '''
@@ -499,7 +516,7 @@ if __name__ == "__main__":
                 COUNTER += 1
             BERT += 1
         nor = [x['name'] for x in Y]
-        common_runners =  '''
+        common_runners = '''
                           COPY
                           (SELECT , D1.event_date, D1.event_location, D1.event_class, 
                           D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
@@ -515,7 +532,8 @@ if __name__ == "__main__":
                           TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
 
                           '''
-        con = psycopg2.connect("dbname= user= password=''")
+
+        con = psycopg2.connect("dbname=config['db']['dbname'] user=config['db']['user'] password=config['db']['password']")
         cur = con.cursor()
         cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
 
