@@ -254,7 +254,8 @@ def get_result_hrefs_finishing_positions(form_links):
     get_rows_in_form_table
 
     """
-
+    
+    browser = webdriver.Chrome(options=options)
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
@@ -271,12 +272,42 @@ def get_result_hrefs_finishing_positions(form_links):
         for attr in dict_attributes:
             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
-                href_and_pos = (
+                try:
+                    href_and_pos = (
+                            f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
+                            f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
+                            f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                            f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                            int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
+                            )
+                except ValueError:
+                    browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
+                                f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
+                                f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                                f'/{dict_attributes[attr]["raceInstanceUid"]}', options=options)
+
+                    runners_in_results = browser.find_elements_by_xpath(
+                        "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                    )
+
+                    for runner in runners_in_results:
+                        slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
+                    for el in runners_in_results:
+                        if el == slugify_runner_text:
+                            index_of_el = runners_in_results.index(slugify_runner_text)
+
+                            # runners_len = len(runners_in_results)
+                            # nlst = zip(runners_in_results, [i for i in runners_len])
+                            # if nlst[k]
+                            # print(nlst)
+
+                    href_and_pos = (
                         f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}', f'{dict_attributes[attr]["raceOutcomeCode"]}'
-                        )
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                        f'{dict_attributes[attr]["raceOutcomeCode"]}', index_of_el)
+
 
 
                 con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
@@ -314,14 +345,6 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         distance_beaten = browser.find_elements_by_xpath(
             "//span[contains(@class, 'rp-horseTable__pos__length')]"
             )
-        pos_no = browser.find_elements_by_xpath(
-            "//span[contains(@class, 'rp-horseTable__pos__number')]"
-            )
-        pos_nos = [x for x in pos_no]
-        print(pos_nos)
-        # for el in pos_no:
-        #     if el == 'DSQ':
-        #         el =  
         result_runners = []
         final_distances_beaten = []
         final_distances_beaten_decimal = []
@@ -498,7 +521,7 @@ if __name__ == "__main__":
                     z += 1
                     print(names_and_distance_between_runners_tuple)
 
-                    con = psycopg2.connect("dbname=config['db']['dbname'] user=config['db']['user'] password=config['db']['password']")
+                    con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
 
                     cur = con.cursor()
 
