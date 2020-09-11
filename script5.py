@@ -33,8 +33,6 @@ config.read('config.ini')
 base_url = f'{config["web"]["url"]}'
 
 
-
-
 def scale_mile_furlong(distance):
 
     """
@@ -56,20 +54,20 @@ def scale_mile_furlong(distance):
         except ValueError:
             scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[2]))
     if len(format_distance) == 4:
-    # 3m 41/2f, 2m 51/2f
+        # 3m 41/2f, 2m 51/2f
         unicode_to_ascii = unidecode(format_distance).split(" ")
         u_split = unicode_to_ascii[:-1]
         scale_distance = int(u_split[0]) * 8 + int(u_split[1]) + float(Fraction(u_split[2]))
     if len(format_distance) == 1:
-    # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
+        # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
         if (format_distance == '1') or (format_distance == '2') or \
            (format_distance == '3') or (format_distance == '4'):
             scale_distance = int(format_distance) * 8
         else:
             scale_distance = int(format_distance)
     if len(format_distance) == 2:
-    # e.g 51/2f, 61/2f 71/2f, 
-            scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
+        # e.g 51/2f, 61/2f 71/2f
+        scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
     return scale_distance
 
 
@@ -88,8 +86,8 @@ def get_links():
         'Sec-Fetch-Mode': 'navigate',
         'Sec-Fetch-User': '?1',
         'Sec-Fetch-Dest': 'document',
-        'dnt': '1' 
-        }                             
+        'dnt': '1'
+        }                      
     response = requests.get(f'{base_url}/racecards/', headers=headers)
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
@@ -118,26 +116,26 @@ def process_links(racecards):
 
     # headers to use for request to /data/accordion
     headers_api_request = {
-            'Accept': '*/*',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
-            'X-Requested-With': 'XMLHttpRequest',
-            'Sec-Fetch-Site': 'same-origin',
-            'Sec-Fetch-Mode': 'cors',
-            'Sec-Fetch-Dest': 'empty',
-            'dnt': '1'
-            }
-    
+        'Accept': '*/*',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Sec-Fetch-Site': 'same-origin',
+        'Sec-Fetch-Mode': 'cors',
+        'Sec-Fetch-Dest': 'empty',
+        'dnt': '1'
+        }
+
     # headers to use for requests to /racecard_href and /results
     headers_racecard_href = {
-            'Upgrade-Insecure-Requests': '1',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
-            'Sec-Fetch-Site': 'same-origin',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-User': '?1',
-            'Sec-Fetch-Dest': 'document',
-            'dnt': '1'
-            }
+        'Upgrade-Insecure-Requests': '1',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+        'Sec-Fetch-Site': 'same-origin',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-User': '?1',
+        'Sec-Fetch-Dest': 'document',
+        'dnt': '1'
+        }
 
 
     for racecard_href in racecards:
@@ -145,10 +143,9 @@ def process_links(racecards):
         # /data/accordion/racecard_id
         # Need to use this api url as main racecard doesnt
         # retrieve all runners at all times.
-        
+
         racecard_api_href = f'{base_url}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
-
 
         try:
             response = requests.get(racecard_href, headers=headers_racecard_href)
@@ -189,11 +186,10 @@ def process_links(racecards):
             print("Skipping, connection Error")
 
 
-
 def get_rows_in_form_table(form_links):
 
     """
-    Start building tuple using form data and 
+    Start building tuple using form data and
     DB check to see whether scraping is required or not
 
     """
@@ -205,9 +201,8 @@ def get_rows_in_form_table(form_links):
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
         'dnt': '1'
-         }
+    }
 
-    
     for form_link in form_links:
         form_line_list = []
 
@@ -241,7 +236,7 @@ def get_rows_in_form_table(form_links):
                        (SELECT id FROM DISTANCES
                        WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
                        '''
-            
+
                 cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
                 if len(cur.fetchall()) > 1:
                     pass
@@ -257,7 +252,6 @@ def get_result_hrefs_finishing_positions(form_links):
     get_rows_in_form_table
 
     """
-    
     browser = webdriver.Chrome(options=options)
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
@@ -266,7 +260,7 @@ def get_result_hrefs_finishing_positions(form_links):
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
         'dnt': '1'
-         } 
+    }
     for form_link in form_links:
         href_and_pos_list = []
         response = requests.get(form_link, headers=form_profile_headers)
@@ -277,12 +271,12 @@ def get_result_hrefs_finishing_positions(form_links):
                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
                 try:
                     href_and_pos = (
-                            f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
-                            f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
-                            f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
-                            f'/{dict_attributes[attr]["raceInstanceUid"]}',
-                            int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
-                            )
+                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
+                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
+                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                        int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
+                    )
                 except ValueError:
                     browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
                                 f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
@@ -337,11 +331,9 @@ def get_result_hrefs_finishing_positions(form_links):
         yield href_and_pos_list
 
 
-
 # Now on results page
 
 def find_distances_between_runners(href_and_pos_list, names_of_runners):
-
 
     browser = webdriver.Chrome(options=options)
     j = 0
@@ -374,7 +366,6 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
                                      or x == 'dht' or x == 'snk' else ('5000' if x == '' else x))
                                      for x in final_distances_beaten]
 
-
         for f_d_b in final_distances_beaten[:][1:]:
             final_distance_decimal = float(sum(
                 Fraction(y) for y in unidecode(f_d_b).split()
@@ -385,12 +376,13 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
     browser.close()
 
 
-
 def take(n, iterable):
     "Return first n items of the iterable as a list"
     return list(itertools.islice(iterable, n))
 
 if __name__ == "__main__":
+
+
     con = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
         f'user={config["db"]["user"]} '
@@ -555,22 +547,27 @@ if __name__ == "__main__":
         nor = [x['name'] for x in Y]
         common_runners = '''
                           COPY
-                          (SELECT , D1.event_date, D1.event_location, D1.event_class, 
-                          D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
+                          (SELECT , D1.event_date, D1.event_location, D1.event_class,
+                          D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,
                           D1.event_going, D1.runner_comment, , D2.event_date,
-                          D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
+                          D2.event_location, D2.event_class, D2.event_distance, D2.runner_1,
                           D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
                           FROM DISTANCES D1
-                          INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+                          INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2
                           WHERE D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
                           AND D1.event_date != D2.event_date
-                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                           AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
                           TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
 
                           '''
 
-        con = psycopg2.connect("dbname=config['db']['dbname'] user=config['db']['user'] password=config['db']['password']")
+
+        con = psycopg2.connect(
+            f'dbname={config["db"]["dbname"]} '
+            f'user={config["db"]["user"]} '
+            f'password={config["db"]["password"]}'
+        )
         cur = con.cursor()
         cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
 
