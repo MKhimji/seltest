@@ -297,7 +297,7 @@ def get_result_hrefs_finishing_positions(form_links):
                         slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
                     for el in runners_in_results:
                         if el == slugify_runner_text:
-                            index_of_el = runners_in_results.index(slugify_runner_text)
+                            index_of_el = (runners_in_results.index(slugify_runner_text)) + 1
 
                             # runners_len = len(runners_in_results)
                             # nlst = zip(runners_in_results, [i for i in runners_len])
