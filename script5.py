@@ -227,8 +227,11 @@ def get_rows_in_form_table(form_links):
                     dict_attributes[attr]['rpCloseUpComment']
                     )
 
-
-                con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
+                con = psycopg2.connect(
+                    f'dbname={config["db"]["dbname"]} '
+                    f'user={config["db"]["user"]} '
+                    f'password={config["db"]["password"]}'
+                    )
                 cur = con.cursor()
 
                 nsql = '''
@@ -310,7 +313,12 @@ def get_result_hrefs_finishing_positions(form_links):
 
 
 
-                con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
+
+                con = psycopg2.connect(
+                    f'dbname={config["db"]["dbname"]} '
+                    f'user={config["db"]["user"]} '
+                    f'password={config["db"]["password"]}'
+                    )
                 cur = con.cursor()
 
                 nsql = '''
@@ -383,39 +391,43 @@ def take(n, iterable):
     return list(itertools.islice(iterable, n))
 
 if __name__ == "__main__":
+    con = psycopg2.connect(
+        f'dbname={config["db"]["dbname"]} '
+        f'user={config["db"]["user"]} '
+        f'password={config["db"]["password"]}'
+        )
 
-    con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
     cur = con.cursor()
 
     sql = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
     id SERIAL PRIMARY KEY,
     event_raceInstanceUID INT,
-    event_date DATE, 
+    event_date DATE,
     event_location VARCHAR(50),
     event_class VARCHAR(20),
     event_distance REAL,
     runner_1_id VARCHAR(50),
-    runner_1 VARCHAR(50), 
-    runner_2 VARCHAR(50), 
+    runner_1 VARCHAR(50),
+    runner_2 VARCHAR(50),
     distance_beaten REAL,
-    event_going VARCHAR(30), 
+    event_going VARCHAR(30),
     runner_comment VARCHAR(1000)
     );
-    ''' 
+    '''
     cur.execute(sql)
     con.commit()
     A = get_links()
-    B = next(A) # List of racecards
-    LENB = len(B) #Number of racecards
+    B = next(A)  # List of racecards
+    LENB = len(B)  # Number of racecards
     C = process_links(B)
     V = 0
     # Do this process number of racecards times
     while V < LENB:
-        D = next(C) #form profile hrefs
+        D = next(C)  # form profile hrefs
         LEND = len(D)
-        Y = next(C) #names_of_runners
-        RD = next(C) #racecard_distance_text 
+        Y = next(C)  # names_of_runners
+        RD = next(C)  # racecard_distance_text
         print(RD)
         BERT = 0
         GR1 = get_rows_in_form_table(D)
@@ -520,15 +532,17 @@ if __name__ == "__main__":
                     d += 1
                     z += 1
                     print(names_and_distance_between_runners_tuple)
-
-                    con = psycopg2.connect(f'dbname={config["db"]["dbname"]} user={config["db"]["user"]} password={config["db"]["password"]}')
-
+                    con = psycopg2.connect(
+                        f'dbname={config["db"]["dbname"]} '
+                        f'user={config["db"]["user"]} '
+                        f'password={config["db"]["password"]}'
+                        )
                     cur = con.cursor()
-
                     isql = '''
-                           INSERT INTO DISTANCES(event_raceInstanceUID, event_date, event_location, 
+                           INSERT INTO DISTANCES(event_raceInstanceUID, 
+                           event_date, event_location,
                            event_class, event_distance, runner_1_id,
-                           runner_1, runner_2, distance_beaten, 
+                           runner_1, runner_2, distance_beaten,
                            event_going, runner_comment)
                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
                            '''
