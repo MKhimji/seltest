@@ -268,7 +268,9 @@ def get_result_hrefs_finishing_positions(form_links):
         dict_attributes = json_response['form']
         for attr in dict_attributes:
             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'
+                    ):
                 try:
                     href_and_pos = (
                         f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
