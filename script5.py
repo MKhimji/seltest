@@ -211,7 +211,8 @@ def get_rows_in_form_table(form_links):
         dict_attributes = json_response['form']
         for attr in dict_attributes:
             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
+                    or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'):
                 form_line = (
                     dict_attributes[attr]['raceInstanceUid'],
                     dict_attributes[attr]['raceDatetime'][0:10],
@@ -380,6 +381,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
 def take(n, iterable):
     "Return first n items of the iterable as a list"
     return list(itertools.islice(iterable, n))
+
 
 if __name__ == "__main__":
 
