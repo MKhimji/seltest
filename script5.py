@@ -271,37 +271,36 @@ def get_result_hrefs_finishing_positions(form_links):
                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'):
                 try:
                     href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
                     )
                 except ValueError:
-                    browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
-                                f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
-                                f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
-                                f'/{dict_attributes[attr]["raceInstanceUid"]}', options=options)
+                    browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                                f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                                f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                                f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
-
+                    
+                    list_of_runners = []
                     for runner in runners_in_results:
                         slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
-                    for el in runners_in_results:
-                        if el == slugify_runner_text:
-                            index_of_el = (runners_in_results.index(slugify_runner_text)) + 1
-
-                            # runners_len = len(runners_in_results)
-                            # nlst = zip(runners_in_results, [i for i in runners_len])
-                            # if nlst[k]
-                            # print(nlst)
+                        list_of_runners.append(slugify_runner_text)
+                    print(list_of_runners)
+                    for el in list_of_runners:
+                        if el == form_link.split("/")[7]:
+                            index_of_el = list_of_runners.index(form_link.split("/")[7]) + 1
+                            print(index_of_el)
 
                     href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}' \
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}' \
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}' \
+                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         f'{dict_attributes[attr]["raceOutcomeCode"]}', index_of_el)
 
