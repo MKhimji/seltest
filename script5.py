@@ -304,8 +304,7 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
-                        f'{dict_attributes[attr]["raceOutcomeCode"]}', index_of_el)
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}', index_of_el)
 
 
 
