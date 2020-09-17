@@ -33,6 +33,14 @@ config.read('config.ini')
 base_url = f'{config["web"]["url"]}'
 
 
+# con_db = psycopg2.connect(
+#     f'dbname={config["db"]["dbname"]} '
+#     f'user={config["db"]["user"]} '
+#     f'password={config["db"]["password"]}'
+#     )
+# cur_db = con_db.cursor()
+
+
 def scale_mile_furlong(distance):
 
     """
@@ -223,13 +231,6 @@ def get_rows_in_form_table(form_links):
                     dict_attributes[attr]['rpCloseUpComment']
                     )
 
-                con = psycopg2.connect(
-                    f'dbname={config["db"]["dbname"]} '
-                    f'user={config["db"]["user"]} '
-                    f'password={config["db"]["password"]}'
-                    )
-                cur = con.cursor()
-
                 nsql = '''
                        SELECT id
                        FROM DISTANCES
@@ -305,16 +306,6 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                         f'/{dict_attributes[attr]["raceInstanceUid"]}', index_of_el)
-
-
-
-
-                con = psycopg2.connect(
-                    f'dbname={config["db"]["dbname"]} '
-                    f'user={config["db"]["user"]} '
-                    f'password={config["db"]["password"]}'
-                    )
-                cur = con.cursor()
 
                 nsql = '''
                        SELECT id
