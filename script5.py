@@ -371,11 +371,20 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    with open(os.open('table.csv', os.O_CREAT | os.O_WRONLY, 0o700), 'w') as table,\
-         open(os.open('table1.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table1, \
-         open(os.open('table2.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table2, \
-         open(os.open('table3.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table3:
-        pass
+    filenames = {'tb': 'table.csv', 'tb1': 'table1.csv', 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
+    for k, fname in filenames.items():
+        try:
+            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o777), 'w') as k:
+                pass
+        except FileNotFoundError:
+            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o777), 'w') as k:
+                pass
+    # if not exists table
+    # with open(os.open('table.csv', os.O_CREAT | os.O_WRONLY, 0o700), 'w') as table,\
+    #      open(os.open('table1.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table1, \
+    #      open(os.open('table2.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table2, \
+    #      open(os.open('table3.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table3:
+    #     pass
 
     con = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
@@ -425,7 +434,9 @@ if __name__ == "__main__":
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
             COUNTER = 0
             L = 0
-            while COUNTER < FACTOR:
+            # use counter < 1 to take only one form line
+            # to get to the end of the while loop quicker
+            while COUNTER < 1:
                 M = take(2, FF)
                 d = 0
                 z = 0 
@@ -555,14 +566,13 @@ if __name__ == "__main__":
                          '''
 
         cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
-
         common_runners_same_event = '''
                                     COPY
                                     (SELECT D1.event_date, D1.event_location,
                                             D1.event_class, D1.event_distance,
                                             D1.runner_1, D1.runner_2,
                                             D1.distance_beaten, D1.event_going,
-                                            D1.runner_comment, , D2.event_date,
+                                            D1.runner_comment, D2.event_date,
                                             D2.event_location, D2.event_class,
                                             D2.event_distance, D2.runner_1,
                                             D2.runner_2, D2.distance_beaten,
@@ -584,13 +594,11 @@ if __name__ == "__main__":
                                     '''
 
         cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD))
-
-
         common_runners_2 = '''
                            COPY
                            (SELECT D1.event_date, D1.event_location, D1.event_class,
                            D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,
-                           D1.event_going, D1.runner_comment, , D2.event_date,
+                           D1.event_going, D1.runner_comment, D2.event_date,
                            D2.event_location, D2.event_class, D2.event_distance, D2.runner_1,
                            D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
                            FROM DISTANCES D1
@@ -603,13 +611,14 @@ if __name__ == "__main__":
 
                            '''
         cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
+        con.commit()
 
 
         common_runners_2_same_event = '''  
                                       COPY
                                       (SELECT D1.event_date, D1.event_location, D1.event_class, 
                                       D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                      D1.event_going, D1.runner_comment, , D2.event_date,
+                                      D1.event_going, D1.runner_comment, D2.event_date,
                                       D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
                                       D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
                                       FROM DISTANCES D1
@@ -624,8 +633,12 @@ if __name__ == "__main__":
                                       '''
 
         cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD))
-        cur.close()
-        con.close()
+        con.commit()
+        # cur.close()
+        # con.close()
     V += 1
+
+    cur.close()
+    con.close()
 
 
