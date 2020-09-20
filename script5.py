@@ -227,7 +227,7 @@ def get_rows_in_form_table(form_links):
                     dict_attributes[attr]['rpCloseUpComment']
                     )
 
-                nsql = '''
+                look_for_id = '''
                        SELECT id
                        FROM DISTANCES
                        WHERE EXISTS
@@ -235,7 +235,8 @@ def get_rows_in_form_table(form_links):
                        WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
                        '''
 
-                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+                cur.execute(look_for_id, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+                # if formline exists then pass
                 if len(cur.fetchall()) > 1:
                     pass
                 else:
@@ -374,17 +375,11 @@ if __name__ == "__main__":
     filenames = {'tb': 'table.csv', 'tb1': 'table1.csv', 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
     for k, fname in filenames.items():
         try:
-            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o777), 'w') as k:
+            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o770), 'r') as k:
                 pass
         except FileNotFoundError:
-            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o777), 'w') as k:
+            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o770), 'w') as k:
                 pass
-    # if not exists table
-    # with open(os.open('table.csv', os.O_CREAT | os.O_WRONLY, 0o700), 'w') as table,\
-    #      open(os.open('table1.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table1, \
-    #      open(os.open('table2.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table2, \
-    #      open(os.open('table3.csv', os.O_CREAT | os.O_WRONLY, 0o777), 'w') as table3:
-    #     pass
 
     con = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
@@ -394,7 +389,15 @@ if __name__ == "__main__":
 
     cur = con.cursor()
 
-    sql = '''DROP TABLE IF EXISTS DISTANCES;
+    runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
+    CREATE TABLE RUNNERS(
+    id SERIAL PRIMARY KEY,
+    runner_1 VARCHAR(50),
+    runner_1_id INT
+    );
+    '''
+
+    distances_sql = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
     id SERIAL PRIMARY KEY,
     event_raceInstanceUID INT,
@@ -410,7 +413,7 @@ if __name__ == "__main__":
     runner_comment VARCHAR(5000)
     );
     '''
-    cur.execute(sql)
+    cur.execute(distances_sql)
     con.commit()
     A = get_links()
     B = next(A)  # List of racecards
@@ -529,7 +532,7 @@ if __name__ == "__main__":
                     d += 1
                     z += 1
                     print(names_and_distance_between_runners_tuple)
-                    isql = '''
+                    insert_sql = '''
                            INSERT INTO DISTANCES(event_raceInstanceUID, 
                            event_date, event_location,
                            event_class, event_distance, runner_1_id,
@@ -537,7 +540,7 @@ if __name__ == "__main__":
                            event_going, runner_comment)
                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
                            '''
-                    cur.execute(isql, names_and_distance_between_runners_tuple)
+                    cur.execute(insert_sql, names_and_distance_between_runners_tuple)
                     con.commit()
                 L += 1
                 COUNTER += 1
