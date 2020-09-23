@@ -178,6 +178,13 @@ def process_links(racecards):
                             seen = set()
                             form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
                             names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
+                            insert_runner_into_db = '''
+                                                    INSERT INTO RUNNERS
+                                                    (runner, runner_id)
+                                                    VALUES (%s, %s);
+                                                    '''
+                            data = (names_of_runners['name'], names_of_runners['runner_id'], )
+                            cur.execute(insert_runner_into_db, data)
                         except:
                             print("Skipping, connection Error")
 
@@ -311,7 +318,7 @@ def get_result_hrefs_finishing_positions(form_links):
                        (SELECT id FROM DISTANCES
                        WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
                        '''
-            
+                
                 cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
                 if len(cur.fetchall()) > 1:
                     pass
@@ -392,10 +399,12 @@ if __name__ == "__main__":
     runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
     CREATE TABLE RUNNERS(
     id SERIAL PRIMARY KEY,
-    runner_1 VARCHAR(50),
-    runner_1_id INT
-    );
+    runner VARCHAR(50),
+    runner_id INT
+    )
     '''
+    cur.execute(runners_sql)
+    con.commit()
 
     distances_sql = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
@@ -408,11 +417,13 @@ if __name__ == "__main__":
     runner_1_id VARCHAR(50),
     runner_1 VARCHAR(50),
     runner_2 VARCHAR(50),
+    runner_2_id VARCHAR(50),
     distance_beaten REAL,
     event_going VARCHAR(30),
     runner_comment VARCHAR(5000)
-    );
+    )
     '''
+
     cur.execute(distances_sql)
     con.commit()
     A = get_links()
@@ -443,6 +454,7 @@ if __name__ == "__main__":
                 M = take(2, FF)
                 d = 0
                 z = 0 
+
                 while d <= len(M[0]) - 1:
                     cnt = len([i for i in M[1] if i < -5000])
                     try:
@@ -450,6 +462,17 @@ if __name__ == "__main__":
                     # deal with PU, UR, DSQ etc
                     except ValueError:
                         r = 5000
+
+
+                    get_runner_2_id = '''
+                                      SELECT runner_id
+                                      FROM RUNNERS
+                                      WHERE runner = %s
+                                      '''
+                    member_of_result_runners = (M[0][d], )
+
+                    runner2id = cur.execute(get_runner_2_id, member_of_result_runners)
+
                     # if the runner finished 1st
                     if GRH[0][1] == 1:
                         sum_of_distances = sum(M[1][:z+1])
@@ -462,6 +485,7 @@ if __name__ == "__main__":
                             Y[BERT]['runner_id'],
                             Y[BERT]['name'],
                             M[0][d],
+                            runner2id,
                             str(sum_of_distances),
                             GR2[L][5],
                             GR2[L][6]
@@ -478,6 +502,7 @@ if __name__ == "__main__":
                                 Y[BERT]['runner_id'],
                                 Y[BERT]['name'],
                                 M[0][d],
+                                runner2id,
                                 cnt,
                                 GR2[L][5],
                                 GR2[L][6]
@@ -494,6 +519,7 @@ if __name__ == "__main__":
                                     Y[BERT]['runner_id'],
                                     Y[BERT]['name'],
                                     M[0][d],
+                                    runner2id,
                                     str(-sum(distances_up)),
                                     GR2[L][5],
                                     GR2[L][6]
@@ -509,6 +535,7 @@ if __name__ == "__main__":
                                     Y[BERT]['runner_id'],
                                     Y[BERT]['name'],
                                     M[0][d],
+                                    runner2id,
                                     str(sum_of_distances),
                                     GR2[L][5],
                                     GR2[L][6]
@@ -524,6 +551,7 @@ if __name__ == "__main__":
                                     Y[BERT]['runner_id'],
                                     Y[BERT]['name'],
                                     M[0][d],
+                                    runner2id,
                                     str(sum(distances_down)),
                                     GR2[L][5],
                                     GR2[L][6]
@@ -536,9 +564,9 @@ if __name__ == "__main__":
                            INSERT INTO DISTANCES(event_raceInstanceUID, 
                            event_date, event_location,
                            event_class, event_distance, runner_1_id,
-                           runner_1, runner_2, distance_beaten,
+                           runner_1, runner_2, runner_2_id, distance_beaten,
                            event_going, runner_comment)
-                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
                            '''
                     cur.execute(insert_sql, names_and_distance_between_runners_tuple)
                     con.commit()

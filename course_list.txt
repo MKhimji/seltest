@@ -41,7 +41,6 @@ nottingham
 perth
 plumpton
 pontefract
-redcar
 ripon
 salisbury
 sandown
