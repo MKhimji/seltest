@@ -5,6 +5,7 @@ Web scraping
 
 import configparser
 import os
+import stat
 import re
 import itertools
 from fractions import Fraction
@@ -15,7 +16,7 @@ from slugify import slugify
 from lxml import html
 import psycopg2
 
-#selenium webdriver options
+# selenium webdriver options
 
 options = webdriver.ChromeOptions()
 options.add_argument('--headless')
@@ -185,6 +186,7 @@ def process_links(racecards):
                                                     '''
                             data = (names_of_runners['name'], names_of_runners['runner_id'], )
                             cur.execute(insert_runner_into_db, data)
+                            con.commit()
                         except:
                             print("Skipping, connection Error")
 
@@ -219,36 +221,45 @@ def get_rows_in_form_table(form_links):
 
         response = requests.get(form_link, headers=form_profile_headers)
         json_response = response.json()
-        dict_attributes = json_response['form']
-        for attr in dict_attributes:
-            if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'):
-                form_line = (
-                    dict_attributes[attr]['raceInstanceUid'],
-                    dict_attributes[attr]['raceDatetime'][0:10],
-                    dict_attributes[attr]['courseStyleName'],
-                    dict_attributes[attr]['raceDescription'],
-                    dict_attributes[attr]['distanceFurlong'],
-                    dict_attributes[attr]['goingTypeServicesDesc'],
-                    dict_attributes[attr]['rpCloseUpComment']
-                    )
+        if json_response['form'] and json_response['raceRecords']:
+            dict_attributes = json_response['form']
+            for attr in dict_attributes:
+                # filter out 2yo form, void events, non-runners
+                if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
+                        or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
+                        or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'):
+                    form_line = (
+                        dict_attributes[attr]['raceInstanceUid'],
+                        dict_attributes[attr]['raceDatetime'][0:10],
+                        dict_attributes[attr]['courseStyleName'],
+                        dict_attributes[attr]['raceDescription'],
+                        dict_attributes[attr]['distanceFurlong'],
+                        dict_attributes[attr]['goingTypeServicesDesc'],
+                        dict_attributes[attr]['rpCloseUpComment']
+                        )
+                    # look to see if raceInstanceUid AND the runner
+                    # are already in the distances database before
+                    # doing more work
 
-                look_for_id = '''
-                       SELECT id
-                       FROM DISTANCES
-                       WHERE EXISTS
-                       (SELECT id FROM DISTANCES
-                       WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
-                       '''
+                    look_for_id = '''
+                           SELECT id
+                           FROM DISTANCES
+                           WHERE EXISTS
+                           (SELECT id FROM DISTANCES
+                           WHERE
+                           (event_raceInstanceUID = %s
+                           AND runner_1_id = %s));
+                           '''
 
-                cur.execute(look_for_id, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
-                # if formline exists then pass
-                if len(cur.fetchall()) > 1:
-                    pass
-                else:
-                    form_line_list.append(form_line)
-        yield form_line_list
+                    cur.execute(look_for_id,
+                                [dict_attributes[attr]['raceInstanceUid'],
+                                 form_link.split("/")[6]])
+                    # if formline exists then pass
+                    if len(cur.fetchall()) > 1:
+                        pass
+                    else:
+                        form_line_list.append(form_line)
+            yield form_line_list
 
 
 def get_result_hrefs_finishing_positions(form_links):
@@ -382,11 +393,12 @@ if __name__ == "__main__":
     filenames = {'tb': 'table.csv', 'tb1': 'table1.csv', 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
     for k, fname in filenames.items():
         try:
-            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o770), 'r') as k:
-                pass
+            with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
+                os.chmod(f'/home/muhammad/script/seltest/{fname}', stat.S_IRWXG)
         except FileNotFoundError:
-            with open(os.open(fname, os.O_CREAT | os.O_WRONLY, 0o770), 'w') as k:
-                pass
+            with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
+                os.chmod('/home/muhammad/script/seltest/{fname}', stat.S_IRWXG)
+
 
     con = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
@@ -450,7 +462,7 @@ if __name__ == "__main__":
             L = 0
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
-            while COUNTER < 1:
+            while COUNTER < FACTOR:
                 M = take(2, FF)
                 d = 0
                 z = 0 
@@ -561,13 +573,13 @@ if __name__ == "__main__":
                     z += 1
                     print(names_and_distance_between_runners_tuple)
                     insert_sql = '''
-                           INSERT INTO DISTANCES(event_raceInstanceUID, 
-                           event_date, event_location,
-                           event_class, event_distance, runner_1_id,
-                           runner_1, runner_2, runner_2_id, distance_beaten,
-                           event_going, runner_comment)
-                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
-                           '''
+                                 INSERT INTO DISTANCES(event_raceInstanceUID,
+                                 event_date, event_location,
+                                 event_class, event_distance, runner_1_id,
+                                 runner_1, runner_2, runner_2_id, 
+                                 distance_beaten, event_going, runner_comment)
+                                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                                 '''
                     cur.execute(insert_sql, names_and_distance_between_runners_tuple)
                     con.commit()
                 L += 1
@@ -642,7 +654,6 @@ if __name__ == "__main__":
 
                            '''
         cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
-        con.commit()
 
 
         common_runners_2_same_event = '''  
@@ -664,7 +675,6 @@ if __name__ == "__main__":
                                       '''
 
         cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD))
-        con.commit()
         # cur.close()
         # con.close()
     V += 1
