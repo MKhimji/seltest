@@ -394,10 +394,10 @@ if __name__ == "__main__":
     for k, fname in filenames.items():
         try:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
-                os.chmod(f'/home/muhammad/script/seltest/{fname}', stat.S_IRWXG)
+                os.chmod(f'/home/muhammad/script/seltest/{fname}', stat.S_IRWXO)
         except FileNotFoundError:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
-                os.chmod('/home/muhammad/script/seltest/{fname}', stat.S_IRWXG)
+                os.chmod('/home/muhammad/script/seltest/{fname}', stat.S_IRWXO)
 
 
     con = psycopg2.connect(
