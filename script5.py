@@ -221,6 +221,7 @@ def get_rows_in_form_table(form_links):
 
         response = requests.get(form_link, headers=form_profile_headers)
         json_response = response.json()
+        # don't know if this works yet
         if json_response['form'] and json_response['raceRecords']:
             dict_attributes = json_response['form']
             for attr in dict_attributes:
@@ -302,10 +303,10 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
-                    print(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                          f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                          f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                          f'/{dict_attributes[attr]["raceInstanceUid"]}')
+                    # print(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                    #       f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                    #       f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                    #       f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
@@ -395,7 +396,8 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    filenames = {'tb': 'table.csv', 'tb1': 'table1.csv', 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
+    filenames = {'tb': 'table.csv', 'tb1': 'table1.csv',
+                 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
     cwd = os.getcwd()
     for k, fname in filenames.items():
         try:
@@ -482,7 +484,7 @@ if __name__ == "__main__":
                     except ValueError:
                         r = 5000
 
-
+                    # don't know if this works yet
                     get_runner_2_id = '''
                                       SELECT runner_id
                                       FROM RUNNERS
@@ -490,7 +492,8 @@ if __name__ == "__main__":
                                       '''
                     member_of_result_runners = (M[0][d], )
 
-                    runner2id = cur.execute(get_runner_2_id, member_of_result_runners)
+                    runner2id = cur.execute(get_runner_2_id,
+                                            member_of_result_runners)
 
                     # if the runner finished 1st
                     if GRH[0][1] == 1:
@@ -580,14 +583,20 @@ if __name__ == "__main__":
                     z += 1
                     print(names_and_distance_between_runners_tuple)
                     insert_sql = '''
-                                 INSERT INTO DISTANCES(event_raceInstanceUID,
+                                 INSERT INTO DISTANCES(
+                                 event_raceInstanceUID,
                                  event_date, event_location,
-                                 event_class, event_distance, runner_1_id,
-                                 runner_1, runner_2, runner_2_id, 
-                                 distance_beaten, event_going, runner_comment)
-                                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                                 event_class, event_distance,
+                                 runner_1_id, runner_1,
+                                 runner_2, runner_2_id,
+                                 distance_beaten, event_going,
+                                 runner_comment)
+                                 VALUES (
+                                 %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                                 );
                                  '''
-                    cur.execute(insert_sql, names_and_distance_between_runners_tuple)
+                    cur.execute(insert_sql, 
+                                names_and_distance_between_runners_tuple)
                     con.commit()
                 L += 1
                 COUNTER += 1
