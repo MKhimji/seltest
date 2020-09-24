@@ -302,6 +302,11 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
+                    print(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                          f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                          f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                          f'/{dict_attributes[attr]["raceInstanceUid"]}')
+
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
@@ -391,13 +396,16 @@ def take(n, iterable):
 if __name__ == "__main__":
 
     filenames = {'tb': 'table.csv', 'tb1': 'table1.csv', 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
+    cwd = os.getcwd()
     for k, fname in filenames.items():
         try:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
-                os.chmod(f'/home/muhammad/script/seltest/{fname}', stat.S_IRWXO)
+                os.chmod(f'{cwd}/{fname}',
+                         stat.S_IWOTH | stat.S_IRWXU)
         except FileNotFoundError:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
-                os.chmod('/home/muhammad/script/seltest/{fname}', stat.S_IRWXO)
+                os.chmod('{cwd}/{fname}',
+                         stat.S_IWOTH | stat.S_IRWXU)
 
 
     con = psycopg2.connect(
@@ -465,8 +473,7 @@ if __name__ == "__main__":
             while COUNTER < FACTOR:
                 M = take(2, FF)
                 d = 0
-                z = 0 
-
+                z = 0
                 while d <= len(M[0]) - 1:
                     cnt = len([i for i in M[1] if i < -5000])
                     try:
