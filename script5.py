@@ -494,88 +494,54 @@ if __name__ == "__main__":
 
                     runner2id = cur.execute(get_runner_2_id,
                                             member_of_result_runners)
+                    common_data = (
+                        GR2[L][0],
+                        GR2[L][1],
+                        GR2[L][2],
+                        GR2[L][3],
+                        GR2[L][4],
+                        GR2[L][5],
+                        Y[BERT]['runner_id'],
+                        Y[BERT]['name'],
+                        M[0][d],
+                        runner2id
+                        )
 
-                    # if the runner finished 1st
                     if GRH[0][1] == 1:
                         sum_of_distances = sum(M[1][:z+1])
                         names_and_distance_between_runners_tuple = (
-                            GR2[L][0],
-                            GR2[L][1],
-                            GR2[L][2],
-                            GR2[L][3],
-                            GR2[L][4],
-                            Y[BERT]['runner_id'],
-                            Y[BERT]['name'],
-                            M[0][d],
-                            runner2id,
+                            common_data,
                             str(sum_of_distances),
-                            GR2[L][5],
                             GR2[L][6]
                         )
                     # if the runner did not finish first
                     if GRH[0][1] != 1:
                         if r == 5000:
                             names_and_distance_between_runners_tuple = (
-                                GR2[L][0],
-                                GR2[L][1],
-                                GR2[L][2],
-                                GR2[L][3],
-                                GR2[L][4],
-                                Y[BERT]['runner_id'],
-                                Y[BERT]['name'],
-                                M[0][d],
-                                runner2id,
+                                *common_data,
                                 cnt,
-                                GR2[L][5],
                                 GR2[L][6]
                             )
                         if r != 5000:
                             if z < r:
                                 distances_up = M[1][z:r]
                                 names_and_distance_between_runners_tuple = (
-                                    GR2[L][0],
-                                    GR2[L][1],
-                                    GR2[L][2],
-                                    GR2[L][3],
-                                    GR2[L][4],
-                                    Y[BERT]['runner_id'],
-                                    Y[BERT]['name'],
-                                    M[0][d],
-                                    runner2id,
+                                    *common_data,
                                     str(-sum(distances_up)),
-                                    GR2[L][5],
                                     GR2[L][6]
                                 )
                             if z == r:
                                 sum_of_distances = M[1][r]
                                 names_and_distance_between_runners_tuple = (
-                                    GR2[L][0],
-                                    GR2[L][1],
-                                    GR2[L][2],
-                                    GR2[L][3],
-                                    GR2[L][4],
-                                    Y[BERT]['runner_id'],
-                                    Y[BERT]['name'],
-                                    M[0][d],
-                                    runner2id,
+                                    *common_data,
                                     str(sum_of_distances),
-                                    GR2[L][5],
                                     GR2[L][6]
                                 )
                             if z > r:
                                 distances_down = M[1][r:z+1]
                                 names_and_distance_between_runners_tuple = (
-                                    GR2[L][0],
-                                    GR2[L][1],
-                                    GR2[L][2],
-                                    GR2[L][3],
-                                    GR2[L][4],
-                                    Y[BERT]['runner_id'],
-                                    Y[BERT]['name'],
-                                    M[0][d],
-                                    runner2id,
+                                    *common_data,
                                     str(sum(distances_down)),
-                                    GR2[L][5],
                                     GR2[L][6]
                                 )
                     cnt += 1
@@ -587,9 +553,9 @@ if __name__ == "__main__":
                                  event_raceInstanceUID,
                                  event_date, event_location,
                                  event_class, event_distance,
-                                 runner_1_id, runner_1,
+                                 event_going, runner_1_id, runner_1,
                                  runner_2, runner_2_id,
-                                 distance_beaten, event_going,
+                                 distance_beaten,
                                  runner_comment)
                                  VALUES (
                                  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
@@ -605,37 +571,37 @@ if __name__ == "__main__":
         common_runners = '''
                          COPY
                          (SELECT D1.event_date, D1.event_location,
-                                 D1.event_class, D1.event_distance,
-                                 D1.runner_1, D1.runner_2, D1.distance_beaten,
-                                 D1.event_going, D1.runner_comment,
+                                 D1.event_class, D1.evnt_distance,
+                                 D1.event_going, D1.runner_1, D1.runner_2,
+                                 D1.distance_beaten, D1.runner_comment,
                                  D2.event_date, D2.event_location,
                                  D2.event_class, D2.event_distance,
-                                 D2.runner_1, D2.runner_2, D2.distance_beaten,
-                                 D2.event_going, D2.runner_comment
+                                 D2.event_going, D2.runner_1, D2.runner_2,
+                                 D2.distance_beaten, D2.runner_comment
                          FROM DISTANCES D1
-                         INNER JOIN DISTANCES D2 ON
+                         INNER JOIN DISTANCES D2
+                         ON
                          D1.runner_2 = D2.runner_2
                          WHERE
                          D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
                          AND D1.event_date != D2.event_date
                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                          AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                         TO PROGRAM 'cat >> /home/muhammad/script/seltest/table.csv' DELIMITER ',' CSV HEADER;
+                         TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
 
                          '''
 
-        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD))
+        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD, cwd))
         common_runners_same_event = '''
                                     COPY
                                     (SELECT D1.event_date, D1.event_location,
                                             D1.event_class, D1.event_distance,
-                                            D1.runner_1, D1.runner_2,
-                                            D1.distance_beaten, D1.event_going,
-                                            D1.runner_comment, D2.event_date,
-                                            D2.event_location, D2.event_class,
-                                            D2.event_distance, D2.runner_1,
-                                            D2.runner_2, D2.distance_beaten,
-                                            D2.event_going, D2.runner_comment
+                                            D1.event_going, D1.runner_1, D1.runner_2,
+                                            D1.distance_beaten, D1.runner_comment
+                                            D2.event_date, D2.event_location,
+                                            D2.event_class, D2.event_distance,
+                                            D2.event_going, D2.runner_1, D2.runner_2,
+                                            D2.distance_beaten, D2.runner_comment
                                     FROM DISTANCES D1
                                     INNER JOIN DISTANCES D2 ON
                                     D1.runner_2 = D2.runner_2
@@ -648,49 +614,57 @@ if __name__ == "__main__":
                                     BETWEEN %s - 2 AND %s + 2
                                     AND D2.event_distance
                                     BETWEEN %s - 2 AND %s + 2)
-                                    TO PROGRAM 'cat >> /home/muhammad/script/seltest/table2.csv' DELIMITER ',' CSV HEADER;
+                                    TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
 
                                     '''
 
-        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD))
+        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD, cwd))
         common_runners_2 = '''
                            COPY
-                           (SELECT D1.event_date, D1.event_location, D1.event_class,
-                           D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten,
-                           D1.event_going, D1.runner_comment, D2.event_date,
-                           D2.event_location, D2.event_class, D2.event_distance, D2.runner_1,
-                           D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                           (SELECT D1.event_date, D1.event_location,
+                                   D1.event_class, D1.event_distance,
+                                   D1.event_going, D1.runner_1, D1.runner_2,
+                                   D1.distance_beaten, D1.runner_comment,
+                                   D2.event_date, D2.event_location,
+                                   D2.event_class, D2.event_distance,
+                                   D2.event_going, D2.runner_1, D2.runner_2,
+                                   D2.distance_beaten, D2.runner_comment
                            FROM DISTANCES D1
-                           INNER JOIN DISTANCES D2 ON D1.runner_1 = D2.runner_1
+                           INNER JOIN DISTANCES D2
+                           ON
+                           D1.runner_1 = D2.runner_1
                            WHERE D1.runner_2 = ANY (%s) AND D2.runner_2 = ANY (%s)
                            AND D1.event_date != D2.event_date
                            AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                            AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                           TO PROGRAM 'cat >> /home/muhammad/script/seltest/table1.csv' DELIMITER ',' CSV HEADER;
+                           TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
 
                            '''
-        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD))
+        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD, cwd))
 
 
-        common_runners_2_same_event = '''  
+        common_runners_2_same_event = '''
                                       COPY
-                                      (SELECT D1.event_date, D1.event_location, D1.event_class, 
-                                      D1.event_distance, D1.runner_1, D1.runner_2, D1.distance_beaten, 
-                                      D1.event_going, D1.runner_comment, D2.event_date,
-                                      D2.event_location, D2.event_class, D2.event_distance, D2.runner_1, 
-                                      D2.runner_2, D2.distance_beaten, D2.event_going, D2.runner_comment
+                                      (SELECT D1.event_date, D1.event_location,
+                                              D1.event_class, D1.event_distance,
+                                              D1.event_going, D1.runner_1, D1.runner_2,
+                                              D1.distance_beaten, D1.runner_comment,
+                                              D2.event_date, D2.event_location,
+                                              D2.event_class, D2.event_distance,
+                                              D2.event_going, D2.runner_1, D2.runner_2,
+                                              D2.distance_beaten,D2.runner_comment
                                       FROM DISTANCES D1
-                                      INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2 
+                                      INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2
                                       WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
                                       AND D1.runner_1 != D2.runner_1
                                       AND D1.event_date = D2.event_date
-                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2 
+                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                       AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                      TO PROGRAM 'cat >> /home/muhammad/script/seltest/table3.csv' DELIMITER ',' CSV HEADER;
+                                      TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
 
                                       '''
 
-        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD))
+        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD, cwd))
         # cur.close()
         # con.close()
     V += 1
