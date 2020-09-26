@@ -472,7 +472,7 @@ if __name__ == "__main__":
             L = 0
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
-            while COUNTER < FACTOR:
+            while COUNTER < 1:
                 M = take(2, FF)
                 d = 0
                 z = 0
@@ -510,7 +510,7 @@ if __name__ == "__main__":
                     if GRH[0][1] == 1:
                         sum_of_distances = sum(M[1][:z+1])
                         names_and_distance_between_runners_tuple = (
-                            common_data,
+                            *common_data,
                             str(sum_of_distances),
                             GR2[L][6]
                         )
@@ -568,10 +568,17 @@ if __name__ == "__main__":
                 COUNTER += 1
             BERT += 1
         nor = [x['name'] for x in Y]
+        # needed to create variable command due to syntax issues 
+        # in sql statement
+        cwd = os.getcwd() 
+        command = f'cat >> {cwd}'
+        commands = [f'cat >> {cwd}/{fname}' for k, fname in filenames.items()]
+
+
         common_runners = '''
                          COPY
                          (SELECT D1.event_date, D1.event_location,
-                                 D1.event_class, D1.evnt_distance,
+                                 D1.event_class, D1.event_distance,
                                  D1.event_going, D1.runner_1, D1.runner_2,
                                  D1.distance_beaten, D1.runner_comment,
                                  D2.event_date, D2.event_location,
@@ -587,23 +594,24 @@ if __name__ == "__main__":
                          AND D1.event_date != D2.event_date
                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                          AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                         TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
+                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                          '''
 
-        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD, cwd))
+        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD, commands[0]))
         common_runners_same_event = '''
                                     COPY
                                     (SELECT D1.event_date, D1.event_location,
                                             D1.event_class, D1.event_distance,
                                             D1.event_going, D1.runner_1, D1.runner_2,
-                                            D1.distance_beaten, D1.runner_comment
+                                            D1.distance_beaten, D1.runner_comment,
                                             D2.event_date, D2.event_location,
                                             D2.event_class, D2.event_distance,
                                             D2.event_going, D2.runner_1, D2.runner_2,
                                             D2.distance_beaten, D2.runner_comment
                                     FROM DISTANCES D1
-                                    INNER JOIN DISTANCES D2 ON
+                                    INNER JOIN DISTANCES D2
+                                    ON
                                     D1.runner_2 = D2.runner_2
                                     WHERE
                                     D1.runner_1 =  ANY (%s) AND
@@ -614,11 +622,11 @@ if __name__ == "__main__":
                                     BETWEEN %s - 2 AND %s + 2
                                     AND D2.event_distance
                                     BETWEEN %s - 2 AND %s + 2)
-                                    TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
+                                    TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                                     '''
 
-        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD, cwd))
+        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD, commands[1]))
         common_runners_2 = '''
                            COPY
                            (SELECT D1.event_date, D1.event_location,
@@ -637,10 +645,10 @@ if __name__ == "__main__":
                            AND D1.event_date != D2.event_date
                            AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                            AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                           TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
+                           TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                            '''
-        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD, cwd))
+        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD, commands[2]))
 
 
         common_runners_2_same_event = '''
@@ -652,7 +660,7 @@ if __name__ == "__main__":
                                               D2.event_date, D2.event_location,
                                               D2.event_class, D2.event_distance,
                                               D2.event_going, D2.runner_1, D2.runner_2,
-                                              D2.distance_beaten,D2.runner_comment
+                                              D2.distance_beaten, D2.runner_comment
                                       FROM DISTANCES D1
                                       INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2
                                       WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
@@ -660,11 +668,11 @@ if __name__ == "__main__":
                                       AND D1.event_date = D2.event_date
                                       AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                       AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                      TO PROGRAM 'cat >> %s' DELIMITER ',' CSV HEADER;
+                                      TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                                       '''
 
-        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD, cwd))
+        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD, commands[3]))
         # cur.close()
         # con.close()
     V += 1
