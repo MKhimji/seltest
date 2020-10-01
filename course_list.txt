@@ -8,13 +8,11 @@ brighton
 carlisle
 cartmel
 catterick
-chelmsford-aw
 chepstow
 chester
 epsom
 exeter
 fakenham
-ffos-las
 fontwell
 goodwood
 yarmouth
@@ -52,7 +50,6 @@ stratford
 taunton
 thirsk
 uttoxeter
-warwick
 wetherby
 wincanton
 windsor

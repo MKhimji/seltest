@@ -55,14 +55,24 @@ def scale_mile_furlong(distance):
         # use unidecode library to convert ascii to unicode
         # see testing scale_mile_furlong in jupyter notebook
         try:
-            scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[1]))
+            scale_distance = (
+                int(unicode_to_ascii[0]) * 8
+                + float(Fraction(unicode_to_ascii[1]))
+                )
         except ValueError:
-            scale_distance = int(unicode_to_ascii[0]) * 8 + float(Fraction(unicode_to_ascii[2]))
+            scale_distance = (
+                int(unicode_to_ascii[0]) * 8
+                + float(Fraction(unicode_to_ascii[2]))
+                )
     if len(format_distance) == 4:
         # 3m 41/2f, 2m 51/2f
         unicode_to_ascii = unidecode(format_distance).split(" ")
         u_split = unicode_to_ascii[:-1]
-        scale_distance = int(u_split[0]) * 8 + int(u_split[1]) + float(Fraction(u_split[2]))
+        scale_distance = (
+            int(u_split[0]) * 8
+            + int(u_split[1])
+            + float(Fraction(u_split[2]))
+            )
     if len(format_distance) == 1:
         # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
         if (format_distance == '1') or (format_distance == '2') or \
@@ -362,7 +372,10 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         final_distances_beaten = []
         final_distances_beaten_decimal = []
         for runner in runners_in_results_href:
-            slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
+            slugify_runner_text = ((runner.text).rsplit(" ", 1)[0])\
+                .replace(" ", "-")\
+                .replace("'", "")\
+                .lower()
             if slugify_runner_text != names_of_runners:
                 result_runners.append(slugify_runner_text)
         yield result_runners
@@ -371,12 +384,14 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         for final_distance in distances_beaten:
             final_isolated_distance = final_distance.split("[")[0]
             final_isolated_distance_no_whitespace = \
-            final_isolated_distance.strip()
-            final_distances_beaten.append(final_isolated_distance_no_whitespace)
+                final_isolated_distance.strip()
+            final_distances_beaten.append(
+                final_isolated_distance_no_whitespace
+                )
 
         final_distances_beaten[:] = [('0' if x == 'nk' or x == 'hd' or x == 'sh'
-                                     or x == 'nse' or x == 'shd' or x == 'dist'
-                                     or x == 'dht' or x == 'snk' else ('5000' if x == '' else x))
+                                      or x == 'nse' or x == 'shd' or x == 'dist'
+                                      or x == 'dht' or x == 'snk' else ('5000' if x == '' else x))
                                      for x in final_distances_beaten]
 
         for f_d_b in final_distances_beaten[:][1:]:
@@ -433,16 +448,16 @@ if __name__ == "__main__":
     id SERIAL PRIMARY KEY,
     event_raceInstanceUID INT,
     event_date DATE,
-    event_location VARCHAR(50),
-    event_class VARCHAR(20),
+    event_location TEXT,
+    event_class TEXT,
     event_distance REAL,
-    runner_1_id VARCHAR(50),
-    runner_1 VARCHAR(50),
-    runner_2 VARCHAR(50),
-    runner_2_id VARCHAR(50),
+    event_going TEXT,
+    runner_1_id INT,
+    runner_1 TEXT,
+    runner_2 TEXT,
+    runner_2_id INT,
     distance_beaten REAL,
-    event_going VARCHAR(30),
-    runner_comment VARCHAR(5000)
+    runner_comment TEXT
     )
     '''
 
@@ -472,7 +487,7 @@ if __name__ == "__main__":
             L = 0
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
-            while COUNTER < 1:
+            while COUNTER < FACTOR:
                 M = take(2, FF)
                 d = 0
                 z = 0
@@ -561,118 +576,80 @@ if __name__ == "__main__":
                                  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                                  );
                                  '''
-                    cur.execute(insert_sql, 
-                                names_and_distance_between_runners_tuple)
+                    cur.execute(
+                        insert_sql,
+                        names_and_distance_between_runners_tuple
+                        )
                     con.commit()
                 L += 1
                 COUNTER += 1
             BERT += 1
         nor = [x['name'] for x in Y]
-        # needed to create variable command due to syntax issues 
-        # in sql statement
-        cwd = os.getcwd() 
+
+        # needed to create variable command as quick fix
+        # for error in sql statement
+
+        cwd = os.getcwd()
         command = f'cat >> {cwd}'
         commands = [f'cat >> {cwd}/{fname}' for k, fname in filenames.items()]
 
+        # comparing distances beaten between runners :
+        # E.G runner A beat runner B and runner E also beat runner B
+        # where runner B is in the distances table and runner A and E
+        # are in nor
 
-        common_runners = '''
-                         COPY
-                         (SELECT D1.event_date, D1.event_location,
-                                 D1.event_class, D1.event_distance,
-                                 D1.event_going, D1.runner_1, D1.runner_2,
-                                 D1.distance_beaten, D1.runner_comment,
-                                 D2.event_date, D2.event_location,
-                                 D2.event_class, D2.event_distance,
-                                 D2.event_going, D2.runner_1, D2.runner_2,
-                                 D2.distance_beaten, D2.runner_comment
-                         FROM DISTANCES D1
-                         INNER JOIN DISTANCES D2
-                         ON
-                         D1.runner_2 = D2.runner_2
-                         WHERE
-                         D1.runner_1 =  ANY (%s) AND D2.runner_1 = ANY (%s)
-                         AND D1.event_date != D2.event_date
-                         AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                         AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        # which pair of runners in nor have lost to another, fixed runner
+        # from the runners table
+
+        common_runners_lose = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON
+                                D1.runner_2_id = D2.runner_2_id
+                             WHERE D1.runner_1 =  ANY (%s)
+                               AND D2.runner_1 = ANY (%s)
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                             ORDER BY D1.event_raceInstanceUID, 
+                                      D2.event_raceInstanceUID
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                          '''
 
-        cur.execute(common_runners, (nor, nor, RD, RD, RD, RD, commands[0]))
-        common_runners_same_event = '''
-                                    COPY
-                                    (SELECT D1.event_date, D1.event_location,
-                                            D1.event_class, D1.event_distance,
-                                            D1.event_going, D1.runner_1, D1.runner_2,
-                                            D1.distance_beaten, D1.runner_comment,
-                                            D2.event_date, D2.event_location,
-                                            D2.event_class, D2.event_distance,
-                                            D2.event_going, D2.runner_1, D2.runner_2,
-                                            D2.distance_beaten, D2.runner_comment
-                                    FROM DISTANCES D1
-                                    INNER JOIN DISTANCES D2
-                                    ON
-                                    D1.runner_2 = D2.runner_2
-                                    WHERE
-                                    D1.runner_1 =  ANY (%s) AND
-                                    D2.runner_1 = ANY (%s)
-                                    AND D1.runner_1 != D2.runner_1
-                                    AND D1.event_date = D2.event_date
-                                    AND D1.event_distance
-                                    BETWEEN %s - 2 AND %s + 2
-                                    AND D2.event_distance
-                                    BETWEEN %s - 2 AND %s + 2)
-                                    TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        cur.execute(
+            common_runners_lose,
+            (nor, nor, RD, RD, RD, RD, commands[0])
+            )
 
-                                    '''
+        # which pair of runners in nor have beaten another, fixed runner
+        # from the runners table
 
-        cur.execute(common_runners_same_event, (nor, nor, RD, RD, RD, RD, commands[1]))
-        common_runners_2 = '''
-                           COPY
-                           (SELECT D1.event_date, D1.event_location,
-                                   D1.event_class, D1.event_distance,
-                                   D1.event_going, D1.runner_1, D1.runner_2,
-                                   D1.distance_beaten, D1.runner_comment,
-                                   D2.event_date, D2.event_location,
-                                   D2.event_class, D2.event_distance,
-                                   D2.event_going, D2.runner_1, D2.runner_2,
-                                   D2.distance_beaten, D2.runner_comment
-                           FROM DISTANCES D1
-                           INNER JOIN DISTANCES D2
-                           ON
-                           D1.runner_1 = D2.runner_1
-                           WHERE D1.runner_2 = ANY (%s) AND D2.runner_2 = ANY (%s)
-                           AND D1.event_date != D2.event_date
-                           AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                           AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                           TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        common_runners_win = '''
 
-                           '''
-        cur.execute(common_runners_2, (nor, nor, RD, RD, RD, RD, commands[2]))
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON
+                                D1.runner_1_id = D2.runner_1_id
+                             WHERE D1.runner_1 =  ANY (%s)
+                               AND D2.runner_1 = ANY (%s)
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                             ORDER BY D1.event_raceInstanceUID, 
+                                      D2.event_raceInstanceUID
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
+                         '''
 
-        common_runners_2_same_event = '''
-                                      COPY
-                                      (SELECT D1.event_date, D1.event_location,
-                                              D1.event_class, D1.event_distance,
-                                              D1.event_going, D1.runner_1, D1.runner_2,
-                                              D1.distance_beaten, D1.runner_comment,
-                                              D2.event_date, D2.event_location,
-                                              D2.event_class, D2.event_distance,
-                                              D2.event_going, D2.runner_1, D2.runner_2,
-                                              D2.distance_beaten, D2.runner_comment
-                                      FROM DISTANCES D1
-                                      INNER JOIN DISTANCES D2 ON D1.runner_2 = D2.runner_2
-                                      WHERE D1.runner_2 =  ANY (%s) AND D2.runner_2 = ANY (%s)
-                                      AND D1.runner_1 != D2.runner_1
-                                      AND D1.event_date = D2.event_date
-                                      AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                                      AND D2.event_distance BETWEEN %s - 2 AND %s + 2)
-                                      TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        cur.execute(
+            common_runners_win,
+            (nor, nor, RD, RD, RD, RD, commands[2])
+            )
 
-                                      '''
-
-        cur.execute(common_runners_2_same_event, (nor, nor, RD, RD, RD, RD, commands[3]))
         # cur.close()
         # con.close()
     V += 1
