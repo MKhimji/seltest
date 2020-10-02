@@ -521,6 +521,8 @@ if __name__ == "__main__":
                         M[0][d],
                         runner2id
                         )
+                    
+                    # if the runner finished first
 
                     if GRH[0][1] == 1:
                         sum_of_distances = sum(M[1][:z+1])
@@ -606,14 +608,14 @@ if __name__ == "__main__":
                         COPY(
                             SELECT * FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
-                                ON
-                                D1.runner_2_id = D2.runner_2_id
-                             WHERE D1.runner_1 =  ANY (%s)
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.event_raceInstanceUID =\
+                                   D2.event_raceInstanceUID
+                               AND D1.runner_1 != D2.runner_1
+                             WHERE D1.runner_1 = ANY (%s)
                                AND D2.runner_1 = ANY (%s)
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                             ORDER BY D1.event_raceInstanceUID, 
-                                      D2.event_raceInstanceUID
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
@@ -632,14 +634,14 @@ if __name__ == "__main__":
                         COPY(
                             SELECT * FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
-                                ON
-                                D1.runner_1_id = D2.runner_1_id
-                             WHERE D1.runner_1 =  ANY (%s)
-                               AND D2.runner_1 = ANY (%s)
+                                ON D1.runner_1_id = D2.runner_1_id
+                               AND D1.event_raceInstanceUID =\
+                                   D2.event_raceInstanceUID
+                               AND D1.runner_2 != D2.runner_2
+                             WHERE D1.runner_2 = ANY (%s)
+                               AND D2.runner_2 = ANY (%s)
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                             ORDER BY D1.event_raceInstanceUID, 
-                                      D2.event_raceInstanceUID
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
@@ -650,11 +652,7 @@ if __name__ == "__main__":
             (nor, nor, RD, RD, RD, RD, commands[2])
             )
 
-        # cur.close()
-        # con.close()
     V += 1
-
     cur.close()
     con.close()
-
 

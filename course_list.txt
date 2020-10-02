@@ -1,5 +1,4 @@
 aintree
-ascot
 ayr
 bangor-on-dee
 bath
@@ -8,18 +7,18 @@ brighton
 carlisle
 cartmel
 catterick
+chelmsford-aw
 chepstow
 chester
 epsom
 exeter
 fakenham
-fontwell
+ffos-las
 goodwood
 yarmouth
 hamilton
 haydock
 hereford
-hexham
 huntingdon
 kelso
 kempton
@@ -50,6 +49,7 @@ stratford
 taunton
 thirsk
 uttoxeter
+warwick
 wetherby
 wincanton
 windsor
