@@ -1,3 +1,4 @@
+ascot
 aintree
 ayr
 bangor-on-dee
@@ -31,7 +32,6 @@ market-rasen
 musselburgh
 newbury
 newcastle
-newcastle-aw
 newmarket
 newton-abbot
 nottingham

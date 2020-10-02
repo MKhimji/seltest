@@ -389,10 +389,12 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
                 final_isolated_distance_no_whitespace
                 )
 
-        final_distances_beaten[:] = [('0' if x == 'nk' or x == 'hd' or x == 'sh'
-                                      or x == 'nse' or x == 'shd' or x == 'dist'
-                                      or x == 'dht' or x == 'snk' else ('5000' if x == '' else x))
-                                     for x in final_distances_beaten]
+        final_distances_beaten[:] = [
+            ('0' if x in ('nk', 'hd', 'sh', 'nse',
+                          'shd', 'dist', 'dht', 'snk')
+             else ('5000' if x == '' else x))
+            for x in final_distances_beaten
+            ]
 
         for f_d_b in final_distances_beaten[:][1:]:
             final_distance_decimal = float(sum(
@@ -521,7 +523,7 @@ if __name__ == "__main__":
                         M[0][d],
                         runner2id
                         )
-                    
+
                     # if the runner finished first
 
                     if GRH[0][1] == 1:
