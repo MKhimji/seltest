@@ -1,4 +1,3 @@
-ascot
 aintree
 ayr
 bangor-on-dee
@@ -16,10 +15,10 @@ exeter
 fakenham
 ffos-las
 goodwood
-yarmouth
 hamilton
 haydock
 hereford
+hexham
 huntingdon
 kelso
 kempton
@@ -32,13 +31,12 @@ market-rasen
 musselburgh
 newbury
 newcastle
-newmarket
+newcastle-aw
 newton-abbot
 nottingham
 perth
 plumpton
 pontefract
-redcar
 ripon
 salisbury
 sandown
@@ -55,4 +53,5 @@ wincanton
 windsor
 wolverhampton-aw
 worcester
+yarmouth
 york
