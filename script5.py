@@ -605,19 +605,45 @@ if __name__ == "__main__":
         # which pair of runners in nor have lost to another, fixed runner
         # from the runners table
 
+        # common_runners_lose = '''
+
+        #                 COPY(
+        #                     SELECT * FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.event_raceInstanceUID =\
+        #                            D2.event_raceInstanceUID
+        #                        AND D1.runner_1 != D2.runner_1
+        #                      WHERE D1.runner_1 = ANY (%s)
+        #                        AND D2.runner_1 = ANY (%s)
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+        #                  '''
+
         common_runners_lose = '''
 
                         COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                               AND D1.runner_1 != D2.runner_1
-                             WHERE D1.runner_1 = ANY (%s)
-                               AND D2.runner_1 = ANY (%s)
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                            SELECT IF(D1.runner_2_id = D2.runner_2_id AND D1.event_raceInstanceUID = D2.event_raceInstanceUID,
+                                      (SELECT * FROM DISTANCES D1
+                                       INNER JOIN DISTANCES D2
+                                          ON
+                                          D1.runner_1 != D2.runner_1
+                                       WHERE D1.runner_1 = ANY (%s)
+                                         AND D2.runner_1 = ANY (%s)
+                                         AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                                         AND D2.event_distance BETWEEN %s - 2 AND %s + 2) lol,
+
+                                      (SELECT * FROM DISTANCES D1
+                                       INNER JOIN DISTANCES D2
+                                          ON
+                                          D1.runner_2 != D2.runner_2
+                                       WHERE D1.runner_2 = ANY (%s)
+                                         AND D2.runner_2 = ANY (%s)
+                                         AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                                         AND D2.event_distance BETWEEN %s - 2 AND %s + 2) lmao)
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
