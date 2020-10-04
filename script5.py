@@ -163,47 +163,57 @@ def process_links(racecards):
                             f'{racecard_href.split("/")[7]}'
 
         try:
-            response = requests.get(racecard_href, headers=headers_racecard_href)
+            response = requests.get(racecard_href,
+                                    headers=headers_racecard_href)
             string_response = html.fromstring(response.content)
             racecard_distance = string_response.xpath(
                 "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
             racecard_description = string_response.xpath(
-                "//span[contains(@data-test-selector, 'RC-header__raceInstanceTitle')]")[0]
+                "//span[contains(@data-test-selector, "
+                "'RC-header__raceInstanceTitle')]")[0]
             racecard_age_bracket = string_response.xpath(
                 "//span[contains(@data-test-selector, 'RC-header__rpAges')]")
             age = racecard_age_bracket[0].text.strip()
-            novice = re.search("Novice", racecard_description.text)
-            novices = re.search("Novices'", racecard_description.text)
-            maidens = re.search("Maiden", racecard_description.text)
-            juveniles = re.search("Juvenile", racecard_description.text)
-            nursery = re.search("Nursery", racecard_description.text)
+
+            exclude = re.search("Maiden|Novice|Novices'|Juvenile|Nursery",
+                                racecard_description.text)
             nh_flat = ["National Hunt Flat Race"]
             if nh_flat[0] not in racecard_description.text:
-                if not (novice or novices or maidens or juveniles or nursery):
+                if not exclude:
                     if not (age == re.match(r'^\((2|3)yo\)$', age)
-                            or age == re.match(r'^\((2|3)yo 0-\d{2,3}\)$', age)):
+                            or age == re.match(r'^\((2|3)yo 0-\d{2,3}\)$', age)
+                            ):
                         try:
-                            api_response = requests.get(racecard_api_href, headers=headers_api_request)
-                            api_string_response = html.fromstring(api_response.content)
+                            api_response = requests.get(
+                                racecard_api_href,
+                                headers=headers_api_request)
+                            api_string_response = html.fromstring(
+                                api_response.content)
                             links = list(api_string_response.iterlinks())
-                            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'.split("#")[0] 
-                                   for link in links if re.search("race-id", link[2])]
+                            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
+                                   .split("#")[0]
+                                   for link in links
+                                   if re.search("race-id", link[2])]
                             seen = set()
-                            form_links = [f'{base_url}{x}/form' for x in lst if not (x in seen or seen.add(x))]
-                            names_of_runners = [{'name': y.split("/")[7], 'runner_id': y.split("/")[6]} for y in form_links]
+                            form_links = [f'{base_url}{x}/form' for x in lst
+                                          if not (x in seen or seen.add(x))]
+                            names_of_runners = [{'name': y.split("/")[7],
+                                                 'runner_id': y.split("/")[6]}
+                                                for y in form_links]
                             insert_runner_into_db = '''
                                                     INSERT INTO RUNNERS
                                                     (runner, runner_id)
                                                     VALUES (%s, %s);
                                                     '''
-                            data = (names_of_runners['name'], names_of_runners['runner_id'], )
+                            data = (names_of_runners['name'],
+                                    names_of_runners['runner_id'], )
                             cur.execute(insert_runner_into_db, data)
                             con.commit()
                         except:
                             print("Skipping, connection Error")
 
-                        # will need racecard_distance_text when deciding which records to return
-                        racecard_distance_text = scale_mile_furlong(racecard_distance.text)
+                        racecard_distance_text = scale_mile_furlong(
+                            racecard_distance.text)
                         yield form_links
                         yield names_of_runners
                         yield racecard_distance_text
@@ -492,7 +502,7 @@ if __name__ == "__main__":
             L = 0
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
-            while COUNTER < 1:
+            while COUNTER < FACTOR:
                 M = take(2, FF)
                 d = 0
                 z = 0

@@ -1,3 +1,4 @@
+ascot
 aintree
 ayr
 bangor-on-dee
@@ -14,6 +15,7 @@ epsom
 exeter
 fakenham
 ffos-las
+fontwell
 goodwood
 hamilton
 haydock
@@ -32,11 +34,13 @@ musselburgh
 newbury
 newcastle
 newcastle-aw
+newmarket
 newton-abbot
 nottingham
 perth
 plumpton
 pontefract
+redcar
 ripon
 salisbury
 sandown
