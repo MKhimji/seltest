@@ -22,9 +22,13 @@ options = webdriver.ChromeOptions()
 options.add_argument('--headless')
 options.add_argument('--no-sandbox')
 options.add_argument('--disable-dev-shm-usage')
-options.add_argument('--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
+options.add_argument('--user-agent=Mozilla/5.0 '
+                     '(Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 '
+                     '(KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
 options.add_argument('--Upgrade-Insecure-Requests=1')
-options.add_argument('--Accept=text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9')
+options.add_argument('--Accept=text/html,application/xhtml+xml,'
+                     'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
+                     'application/signed-exchange;v=b3;q=0.9')
 options.add_argument('Sec-Fetch-Site=same-origin')
 options.add_argument('Sec-Fetch-Mode=Naviagate')
 options.add_argument('Sec-Fetch-User=?1')
@@ -75,14 +79,15 @@ def scale_mile_furlong(distance):
             )
     if len(format_distance) == 1:
         # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
-        if (format_distance == '1') or (format_distance == '2') or \
-           (format_distance == '3') or (format_distance == '4'):
+        if format_distance in ('1', '2', '3', '4'):
             scale_distance = int(format_distance) * 8
         else:
             scale_distance = int(format_distance)
     if len(format_distance) == 2:
         # e.g 51/2f, 61/2f 71/2f
-        scale_distance = float(sum(Fraction(y) for y in unidecode(format_distance).split()))
+        scale_distance = float(sum(
+            Fraction(y)
+            for y in unidecode(format_distance).split()))
     return scale_distance
 
 
@@ -95,14 +100,18 @@ def get_links():
 
     headers = {
         'Upgrade-Insecure-Requests': '1',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.125 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,'
+                  'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
+                  'application/signed-exchange;v=b3;q=0.9',
         'Sec-Fetch-Site': 'none',
         'Sec-Fetch-Mode': 'navigate',
         'Sec-Fetch-User': '?1',
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
-        }                      
+        }
     response = requests.get(f'{base_url}/racecards/', headers=headers)
     string_r = html.fromstring(response.content)
     links = list(string_r.iterlinks())
@@ -132,7 +141,9 @@ def process_links(racecards):
     # headers to use for request to /data/accordion
     headers_api_request = {
         'Accept': '*/*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.105 Safari/537.36',
         'X-Requested-With': 'XMLHttpRequest',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
@@ -143,8 +154,12 @@ def process_links(racecards):
     # headers to use for requests to /racecard_href and /results
     headers_racecard_href = {
         'Upgrade-Insecure-Requests': '1',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.125 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml, '
+                  'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
+                  'application/signed-exchange;v=b3;q=0.9',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'navigate',
         'Sec-Fetch-User': '?1',
@@ -231,7 +246,9 @@ def get_rows_in_form_table(form_links):
 
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.125 Safari/537.36',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
@@ -295,7 +312,9 @@ def get_result_hrefs_finishing_positions(form_links):
     browser = webdriver.Chrome(options=options)
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.125 Safari/537.36',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
@@ -325,15 +344,10 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
-                    # print(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                    #       f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                    #       f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                    #       f'/{dict_attributes[attr]["raceInstanceUid"]}')
-
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
-                    
+
                     list_of_runners = []
                     for runner in runners_in_results:
                         slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
