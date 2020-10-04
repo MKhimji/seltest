@@ -332,17 +332,15 @@ def get_result_hrefs_finishing_positions(form_links):
                     ):
                 try:
                     href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                        f'{base_url}/results/ '
+                        f'{dict_attributes[attr]["courseUid"]}'
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
                     )
                 except ValueError:
-                    browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                                f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                                f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                                f'/{dict_attributes[attr]["raceInstanceUid"]}')
+                    browser.get(href_and_pos[0])
 
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
@@ -350,29 +348,32 @@ def get_result_hrefs_finishing_positions(form_links):
 
                     list_of_runners = []
                     for runner in runners_in_results:
-                        slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
+                        slugify_runner_text = (
+                            (runner.text).rsplit(" ", 1)[0]) \
+                            .replace(" ", "-").replace("'", "")\
+                            .lower()
                         list_of_runners.append(slugify_runner_text)
                     print(list_of_runners)
                     for el in list_of_runners:
                         if el == form_link.split("/")[7]:
-                            index_of_el = list_of_runners.index(form_link.split("/")[7]) + 1
+                            index_of_el = list_of_runners.index(
+                                form_link.split("/")[7]) + 1
                             print(index_of_el)
 
-                    href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}', index_of_el)
+                    href_and_pos = (href_and_pos[0], index_of_el)
 
                 nsql = '''
                        SELECT id
-                       FROM DISTANCES
-                       WHERE EXISTS
-                       (SELECT id FROM DISTANCES
-                       WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
+                         FROM DISTANCES
+                        WHERE EXISTS
+                              (SELECT id FROM DISTANCES
+                                WHERE (event_raceInstanceUID = %s
+                                  AND runner_1_id = %s));
                        '''
-                
-                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+
+                cur.execute(nsql,
+                            [dict_attributes[attr]['raceInstanceUid'],
+                             form_link.split("/")[6]])
                 if len(cur.fetchall()) > 1:
                     pass
                 else:
