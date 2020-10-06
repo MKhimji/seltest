@@ -312,7 +312,9 @@ def get_result_hrefs_finishing_positions(form_links):
     browser = webdriver.Chrome(options=options)
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/84.0.4147.125 Safari/537.36 ',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
@@ -330,144 +332,68 @@ def get_result_hrefs_finishing_positions(form_links):
                     ):
                 try:
                     href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                        f'{base_url}/results'
+                        f'/{dict_attributes[attr]["courseUid"]}'
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
                     )
                 except ValueError:
-                    browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                                f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                                f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                                f'/{dict_attributes[attr]["raceInstanceUid"]}')
-
-                    # print(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-                    #       f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                    #       f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                    #       f'/{dict_attributes[attr]["raceInstanceUid"]}')
+                    # assign a number to the finishing pos
+                    # if can't get int in the try statement
+                    # i.e. overwrite raceOutcomeCode
+                    browser.get(
+                        f'{base_url}/results'
+                        f'/{dict_attributes[attr]["courseUid"]}'
+                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
-                    
                     list_of_runners = []
                     for runner in runners_in_results:
-                        slugify_runner_text = ((runner.text).rsplit(" ", 1)[0]).replace(" ", "-").replace("'", "").lower()
+                        slugify_runner_text = (
+                            (runner.text).rsplit(" ", 1)[0]) \
+                             .replace(" ", "-")\
+                             .replace("'", "").lower()
+
                         list_of_runners.append(slugify_runner_text)
                     print(list_of_runners)
-                    for el in list_of_runners:
-                        if el == form_link.split("/")[7]:
-                            index_of_el = list_of_runners.index(form_link.split("/")[7]) + 1
-                            print(index_of_el)
+                    for runner in list_of_runners:
+                        if runner == form_link.split("/")[7]:
+                            # assign a number to the finishing pos
+                            pos_of_runner = list_of_runners.index(
+                                form_link.split("/")[7]) + 1
+                            print(pos_of_runner)
 
                     href_and_pos = (
-                        f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
+                        f'{base_url}/results'
+                        f'/{dict_attributes[attr]["courseUid"]}'
                         f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
                         f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}', index_of_el)
+                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                        pos_of_runner)
 
                 nsql = '''
                        SELECT id
-                       FROM DISTANCES
-                       WHERE EXISTS
-                       (SELECT id FROM DISTANCES
-                       WHERE (event_raceInstanceUID = %s AND runner_1_id = %s));
+                         FROM DISTANCES
+                        WHERE EXISTS
+                              (SELECT id FROM DISTANCES
+                              WHERE
+                              (event_raceInstanceUID=%s AND runner_1_id=%s));
                        '''
-                
-                cur.execute(nsql, [dict_attributes[attr]['raceInstanceUid'], form_link.split("/")[6]]) 
+
+                cur.execute(nsql,
+                            [dict_attributes[attr]['raceInstanceUid'],
+                             form_link.split("/")[6]])
                 if len(cur.fetchall()) > 1:
                     pass
                 else:
                     href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
-
-
-# def get_result_hrefs_finishing_positions(form_links):
-
-#     """
-#     Build result href's and finishing positions from the same json_response as
-#     get_rows_in_form_table
-
-#     """
-#     browser = webdriver.Chrome(options=options)
-#     form_profile_headers = {
-#         'Accept': 'application/json, text/plain, */*',
-#         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-#                       'AppleWebKit/537.36 (KHTML, like Gecko) '
-#                       'Chrome/84.0.4147.125 Safari/537.36',
-#         'Sec-Fetch-Site': 'same-origin',
-#         'Sec-Fetch-Mode': 'cors',
-#         'Sec-Fetch-Dest': 'empty',
-#         'dnt': '1'
-#     }
-#     for form_link in form_links:
-#         href_and_pos_list = []
-#         response = requests.get(form_link, headers=form_profile_headers)
-#         json_response = response.json()
-#         dict_attributes = json_response['form']
-#         for attr in dict_attributes:
-#             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
-#                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
-#                     or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'
-#                     ):
-#                 try:
-#                     href_and_pos = (
-#                         f'{base_url}/results '
-#                         f'/{dict_attributes[attr]["courseUid"]} '
-#                         f'/{slugify(dict_attributes[attr]["courseStyleName"])} '
-#                         f'/{dict_attributes[attr]["raceDatetime"][0:10]} '
-#                         f'/{dict_attributes[attr]["raceInstanceUid"]} ',
-#                         int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
-#                     )
-#                 except ValueError:
-#                     browser.get(f'{base_url}/results/{dict_attributes[attr]["courseUid"]}'
-#                                 f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-#                                 f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-#                                 f'/{dict_attributes[attr]["raceInstanceUid"]}')
-                
-#                     runners_in_results = browser.find_elements_by_xpath(
-#                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
-#                     )
-
-#                     list_of_runners = []
-#                     for runner in runners_in_results:
-#                         slugify_runner_text = (
-#                             (runner.text).rsplit(" ", 1)[0]) \
-#                             .replace(" ", "-").replace("'", "")\
-#                             .lower()
-#                         list_of_runners.append(slugify_runner_text)
-#                     print(list_of_runners)
-#                     for el in list_of_runners:
-#                         if el == form_link.split("/")[7]:
-#                             index_of_el = list_of_runners.index(
-#                                 form_link.split("/")[7]) + 1
-#                             print(index_of_el)
-
-#                     href_and_pos = (
-#                         f'{base_url}/results '
-#                         f'/{dict_attributes[attr]["courseUid"]} '
-#                         f'/{slugify(dict_attributes[attr]["courseStyleName"])} '
-#                         f'/{dict_attributes[attr]["raceDatetime"][0:10]} '
-#                         f'/{dict_attributes[attr]["raceInstanceUid"]} ',
-#                         index_of_el)
-#                 nsql = '''
-#                        SELECT id
-#                          FROM DISTANCES
-#                         WHERE EXISTS
-#                               (SELECT id FROM DISTANCES
-#                                 WHERE (event_raceInstanceUID = %s
-#                                   AND runner_1_id = %s));
-#                        '''
-
-#                 cur.execute(nsql,
-#                             [dict_attributes[attr]['raceInstanceUid'],
-#                              form_link.split("/")[6]])
-#                 if len(cur.fetchall()) > 1:
-#                     pass
-#                 else:
-#                     href_and_pos_list.append(href_and_pos)
-#         yield href_and_pos_list
 
 
 # Now on results page
