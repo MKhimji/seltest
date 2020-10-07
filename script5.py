@@ -167,7 +167,6 @@ def process_links(racecards):
         'dnt': '1'
         }
 
-
     for racecard_href in racecards:
 
         # /data/accordion/racecard_id
@@ -193,44 +192,43 @@ def process_links(racecards):
                                 racecard_description.text)
             nh_flat = ["National Hunt Flat Race"]
             if nh_flat[0] not in racecard_description.text:
-                if not exclude:
-                    if not (age == re.match(r'^\((2yo|3yo)\)$', age)
-                            or re.match(r'^\(3yo 0-\d{2,3}\)$', age)
-                            ):
-                        try:
-                            api_response = requests.get(
-                                racecard_api_href,
-                                headers=headers_api_request)
-                            api_string_response = html.fromstring(
-                                api_response.content)
-                            links = list(api_string_response.iterlinks())
-                            lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
-                                   .split("#")[0]
-                                   for link in links
-                                   if re.search("race-id", link[2])]
-                            seen = set()
-                            form_links = [f'{base_url}{x}/form' for x in lst
-                                          if not (x in seen or seen.add(x))]
-                            names_of_runners = [{'name': y.split("/")[7],
-                                                 'runner_id': y.split("/")[6]}
-                                                for y in form_links]
-                            insert_runner_into_db = '''
-                                                    INSERT INTO RUNNERS
-                                                    (runner, runner_id)
-                                                    VALUES (%s, %s);
-                                                    '''
-                            data = (names_of_runners['name'],
-                                    names_of_runners['runner_id'], )
-                            cur.execute(insert_runner_into_db, data)
-                            con.commit()
-                        except:
-                            print("Skipping, connection Error")
+                if not exclude or (
+                        age == re.match(r'^\((2yo|3yo)\)$', age)
+                        or age == re.match(r'^\(3yo 0-\d{2,3}\)$', age)
+                ):
+                    try:
+                        api_response = requests.get(
+                            racecard_api_href,
+                            headers=headers_api_request)
+                        api_string_response = html.fromstring(
+                            api_response.content)
+                        links = list(api_string_response.iterlinks())
+                        lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
+                               .split("#")[0] for link in links
+                               if re.search("race-id", link[2])]
+                        seen = set()
+                        form_links = [f'{base_url}{x}/form' for x in lst
+                                      if not (x in seen or seen.add(x))]
+                        names_of_runners = [{'name': y.split("/")[7],
+                                             'runner_id': y.split("/")[6]}
+                                            for y in form_links]
+                        insert_runner_into_db = '''
+                                                INSERT INTO RUNNERS
+                                                (runner, runner_id)
+                                                VALUES (%s, %s);
+                                                '''
+                        data = (names_of_runners['name'],
+                                names_of_runners['runner_id'], )
+                        cur.execute(insert_runner_into_db, data)
+                        con.commit()
+                    except:
+                        print("Skipping, connection Error")
 
-                        racecard_distance_text = scale_mile_furlong(
-                            racecard_distance.text)
-                        yield form_links
-                        yield names_of_runners
-                        yield racecard_distance_text
+                    racecard_distance_text = scale_mile_furlong(
+                        racecard_distance.text)
+                    yield form_links
+                    yield names_of_runners
+                    yield racecard_distance_text
         except:
             print("Skipping, connection Error")
 
@@ -365,6 +363,7 @@ def get_result_hrefs_finishing_positions(form_links):
                     for runner in list_of_runners:
                         if runner == form_link.split("/")[7]:
                             # assign a number to the finishing pos
+                            # evem if runner finished PU, DSQ etc
                             pos_of_runner = list_of_runners.index(
                                 form_link.split("/")[7]) + 1
                             print(pos_of_runner)
