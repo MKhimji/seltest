@@ -113,8 +113,8 @@ def get_links():
         'dnt': '1'
         }
     response = requests.get(f'{base_url}/racecards/', headers=headers)
-    string_r = html.fromstring(response.content)
-    links = list(string_r.iterlinks())
+    string_response = html.fromstring(response.content)
+    links = list(string_response.iterlinks())
     all_racecards_list = [base_url + link[2] for link in links
                           if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', link[2])]
     racecards = []
@@ -179,6 +179,7 @@ def process_links(racecards):
         try:
             response = requests.get(racecard_href,
                                     headers=headers_racecard_href)
+            response.raise_for_status()
             string_response = html.fromstring(response.content)
             racecard_distance = string_response.xpath(
                 "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
@@ -200,9 +201,10 @@ def process_links(racecards):
                         api_response = requests.get(
                             racecard_api_href,
                             headers=headers_api_request)
-                        api_string_response = html.fromstring(
+                        api_response.raise_for_status()
+                        string_api_response = html.fromstring(
                             api_response.content)
-                        links = list(api_string_response.iterlinks())
+                        links = list(string_api_response.iterlinks())
                         lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
                                .split("#")[0] for link in links
                                if re.search("race-id", link[2])]
@@ -218,19 +220,21 @@ def process_links(racecards):
                                                 VALUES (%s, %s);
                                                 '''
                         data = (names_of_runners['name'],
-                                names_of_runners['runner_id'], )
+                                names_of_runners['runner_id'])
                         cur.execute(insert_runner_into_db, data)
                         con.commit()
-                    except:
-                        print("Skipping, connection Error")
+                    except requests.ConnectionError:
+                    # except:
+                        print('kk')
 
                     racecard_distance_text = scale_mile_furlong(
                         racecard_distance.text)
                     yield form_links
                     yield names_of_runners
                     yield racecard_distance_text
-        except:
-            print("Skipping, connection Error")
+        except requests.ConnectionError:
+        # except:
+            print('kk')
 
 
 def get_rows_in_form_table(form_links):
@@ -524,6 +528,7 @@ if __name__ == "__main__":
         D = next(C)  # form profile hrefs
         LEND = len(D)
         Y = next(C)  # names_of_runners
+        print(Y)
         RD = next(C)  # racecard_distance_text
         print(RD)
         BERT = 0
@@ -549,8 +554,8 @@ if __name__ == "__main__":
                     # don't know if this works yet
                     get_runner_2_id = '''
                                       SELECT runner_id
-                                      FROM RUNNERS
-                                      WHERE runner = %s
+                                        FROM RUNNERS
+                                       WHERE runner = %s
                                       '''
                     member_of_result_runners = (M[0][d], )
 
@@ -578,6 +583,7 @@ if __name__ == "__main__":
                             str(sum_of_distances),
                             GR2[L][6]
                         )
+
                     # if the runner did not finish first
 
                     if GRH[0][1] != 1:
