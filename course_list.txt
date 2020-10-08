@@ -1,6 +1,5 @@
 ascot
 aintree
-ayr
 bangor-on-dee
 bath
 beverley
@@ -31,12 +30,12 @@ lingfield-aw
 ludlow
 market-rasen
 musselburgh
+nottingham
 newbury
 newcastle
 newcastle-aw
 newmarket
 newton-abbot
-nottingham
 perth
 plumpton
 pontefract

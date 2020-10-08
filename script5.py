@@ -327,6 +327,8 @@ def get_result_hrefs_finishing_positions(form_links):
             if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
                     or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
                     or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'
+                    or re.search("PTP",
+                                 dict_attributes[attr]['raceDescription'])
                     ):
                 try:
                     href_and_pos = (
@@ -339,8 +341,8 @@ def get_result_hrefs_finishing_positions(form_links):
                     )
                 except ValueError:
                     # assign a number to the finishing pos
-                    # if can't get int in the try statement
-                    # i.e. overwrite raceOutcomeCode
+                    # even if PU, DSQ, BD...
+                    # by going to actual results page
                     browser.get(
                         f'{base_url}/results'
                         f'/{dict_attributes[attr]["courseUid"]}'
@@ -351,6 +353,11 @@ def get_result_hrefs_finishing_positions(form_links):
                     runners_in_results = browser.find_elements_by_xpath(
                         "//a[contains(@class, 'rp-horseTable__horse__name')]"
                     )
+                    # runners_in_results returns the order
+                    # automatically so just get the index
+                    # then add 1 because indexes start at 0 and
+                    # finishing positions obv start at 1
+
                     list_of_runners = []
                     for runner in runners_in_results:
                         slugify_runner_text = (
@@ -430,6 +437,7 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
                 final_isolated_distance_no_whitespace
                 )
 
+        # x == '' means PU, UR, DSQ
         final_distances_beaten[:] = [
             ('0' if x in ('nk', 'hd', 'sh', 'nse',
                           'shd', 'dist', 'dht', 'snk')
@@ -530,17 +538,13 @@ if __name__ == "__main__":
             L = 0
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
+            # for debugging
             while COUNTER < FACTOR:
                 M = take(2, FF)
                 d = 0
                 z = 0
                 while d <= len(M[0]) - 1:
-                    cnt = len([i for i in M[1] if i < -5000])
-                    try:
-                        r = int(GRH[L][1]) - 1
-                    # deal with PU, UR, DSQ etc
-                    except ValueError:
-                        r = 5000
+                    r = GRH[L][1] - 1
 
                     # don't know if this works yet
                     get_runner_2_id = '''
@@ -575,36 +579,29 @@ if __name__ == "__main__":
                             GR2[L][6]
                         )
                     # if the runner did not finish first
+
                     if GRH[0][1] != 1:
-                        if r == 5000:
+                        if z < r:
+                            distances_up = M[1][z:r]
                             names_and_distance_between_runners_tuple = (
                                 *common_data,
-                                cnt,
+                                str(-sum(distances_up)),
                                 GR2[L][6]
                             )
-                        if r != 5000:
-                            if z < r:
-                                distances_up = M[1][z:r]
-                                names_and_distance_between_runners_tuple = (
-                                    *common_data,
-                                    str(-sum(distances_up)),
-                                    GR2[L][6]
+                        if z == r:
+                            sum_of_distances = M[1][r]
+                            names_and_distance_between_runners_tuple = (
+                                *common_data,
+                                str(sum_of_distances),
+                                GR2[L][6]
+                            )
+                        if z > r:
+                            distances_down = M[1][r:z+1]
+                            names_and_distance_between_runners_tuple = (
+                                *common_data,
+                                str(sum(distances_down)),
+                                GR2[L][6]
                                 )
-                            if z == r:
-                                sum_of_distances = M[1][r]
-                                names_and_distance_between_runners_tuple = (
-                                    *common_data,
-                                    str(sum_of_distances),
-                                    GR2[L][6]
-                                )
-                            if z > r:
-                                distances_down = M[1][r:z+1]
-                                names_and_distance_between_runners_tuple = (
-                                    *common_data,
-                                    str(sum(distances_down)),
-                                    GR2[L][6]
-                                )
-                    cnt += 1
                     d += 1
                     z += 1
                     print(names_and_distance_between_runners_tuple)
