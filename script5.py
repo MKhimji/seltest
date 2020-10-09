@@ -215,26 +215,50 @@ def process_links(racecards):
                                              'runner_id': y.split("/")[6]}
                                             for y in form_links]
                         insert_runner_into_db = '''
-                                                INSERT INTO RUNNERS
-                                                (runner, runner_id)
-                                                VALUES (%s, %s);
-                                                '''
-                        data = (names_of_runners['name'],
-                                names_of_runners['runner_id'])
-                        cur.execute(insert_runner_into_db, data)
+                                            INSERT INTO RUNNERS
+                                            (runner, runner_id)
+                                            VALUES (%s, %s);
+                                            '''
+                        data = (
+                            zip([x['name'] for x in names_of_runners],
+                                [x['runner_id'] for x in names_of_runners])
+                            )
+                        print(data)
+                        cur.executemany(insert_runner_into_db, data)
                         con.commit()
-                    except requests.ConnectionError:
-                    # except:
-                        print('kk')
+                        
+                        # look_for_runners = '''
+                        #        SELECT runner_id
+                        #          FROM RUNNERS
+                        #         WHERE runner_id in %s
+                        #        '''
+                        # runner_data = ([names_of_runners['runner_id']
+                        #                 for x in names_of_runners],)
+                        # # print(runner_data)
+                        # cur.execute(look_for_runners, runner_data)
+                        # a = cur.fetchall()
+                        # if not a:
+                        #     print("sure")
+                        # else:
+                        #     print(a)
+                        # if len(cur.fetchall()) > 1:
+                        #     pass
+                        # else:
+
+                    # except requests.ConnectionError as e:
+                    #     print(e)
+                    except:
+                        print('ok')
 
                     racecard_distance_text = scale_mile_furlong(
                         racecard_distance.text)
                     yield form_links
                     yield names_of_runners
                     yield racecard_distance_text
-        except requests.ConnectionError:
-        # except:
-            print('kk')
+        # except requests.ConnectionError as e:
+        #     print(e)
+        except:
+            print('ok')
 
 
 def get_rows_in_form_table(form_links):
@@ -284,12 +308,12 @@ def get_rows_in_form_table(form_links):
 
                     look_for_id = '''
                            SELECT id
-                           FROM DISTANCES
-                           WHERE EXISTS
-                           (SELECT id FROM DISTANCES
-                           WHERE
-                           (event_raceInstanceUID = %s
-                           AND runner_1_id = %s));
+                             FROM DISTANCES
+                            WHERE EXISTS
+                                  (SELECT id FROM DISTANCES
+                                    WHERE
+                                    (event_raceInstanceUID = %s
+                                    AND runner_1_id = %s));
                            '''
 
                     cur.execute(look_for_id,
@@ -387,21 +411,21 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         pos_of_runner)
 
-                nsql = '''
-                       SELECT id
-                         FROM DISTANCES
-                        WHERE EXISTS
-                              (SELECT id FROM DISTANCES
-                              WHERE
-                              (event_raceInstanceUID=%s AND runner_1_id=%s));
-                       '''
+                # nsql = '''
+                #        SELECT id
+                #          FROM DISTANCES
+                #         WHERE EXISTS
+                #               (SELECT id FROM DISTANCES
+                #               WHERE
+                #               (event_raceInstanceUID=%s AND runner_1_id=%s));
+                #        '''
 
-                cur.execute(nsql,
-                            [dict_attributes[attr]['raceInstanceUid'],
-                             form_link.split("/")[6]])
-                if len(cur.fetchall()) > 1:
-                    pass
-                else:
+                # cur.execute(nsql,
+                #             [dict_attributes[attr]['raceInstanceUid'],
+                #              form_link.split("/")[6]])
+                # if len(cur.fetchall()) > 1:
+                #     pass
+                # else:
                     href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
 
