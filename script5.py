@@ -220,13 +220,35 @@ def process_links(racecards):
                     #         WHERE runner_id in ANY (%s)
                     #        '''
 
+                    look_for_runners = '''
+                           SELECT runner_id,
+                             CASE WHEN runner_id not in ANY (%S)
+                                  THEN
+                                  INSERT INTO RUNNERS
+                                  (runner, runner_id)
+                                  VALUES (%s, %s);
+
+
+                             FROM RUNNERS
+                            WHERE runner_id in ANY (%s)
+                           '''
+
                     runner_data_test = tuple([x['runner_id']
                                               for x in names_of_runners])
-                    print(runner_data_test)
+
+                    data = (
+                        list(
+                            zip([x['name'] for x in names_of_runners],
+                                [x['runner_id'] for x in names_of_runners])
+                            )
+                        )
+                    # print(runner_data_test)
                     # runner_data = tuple(([names_of_runners['runner_id']
                     #                      for x in names_of_runners],))
                     # print(runner_data)
-                    # cur.execute(look_for_runners, runner_data)
+                    cur.execute(look_for_runners, runner_data_test)
+
+                    con.commit()
                     b = len(cur.fetchall())
                     print(b)
                     # if len(cur.fetchall()) > 1:
@@ -247,7 +269,7 @@ def process_links(racecards):
                     
                     # # print(data)
                     # cur.executemany(insert_runner_into_db, data)
-                    con.commit()
+                    # con.commit()
                 # except requests.ConnectionError as e:
                 #     print(e)
                 except:
