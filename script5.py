@@ -219,11 +219,21 @@ def process_links(racecards):
                                         (runner, runner_id)
                                         VALUES (%s, %s);
                                         '''
+
                     data = (
-                        zip([x['name'] for x in names_of_runners],
-                            [x['runner_id'] for x in names_of_runners])
+                        list(
+                            zip([x['name'] for x in names_of_runners],
+                                [x['runner_id'] for x in names_of_runners])
+                            )
                         )
+                    
                     print(list(data))
+                    # insert_runner_into_db = '''
+                    #                     INSERT INTO RUNNERS
+                    #                     (runner, runner_id)
+                    #                     VALUES (%runner)s, %(runner_id)s);
+                    #                     '''
+                    
                     cur.executemany(insert_runner_into_db, data)
                     con.commit()
                     
@@ -411,22 +421,7 @@ def get_result_hrefs_finishing_positions(form_links):
                         f'/{dict_attributes[attr]["raceInstanceUid"]}',
                         pos_of_runner)
 
-                # nsql = '''
-                #        SELECT id
-                #          FROM DISTANCES
-                #         WHERE EXISTS
-                #               (SELECT id FROM DISTANCES
-                #               WHERE
-                #               (event_raceInstanceUID=%s AND runner_1_id=%s));
-                #        '''
-
-                # cur.execute(nsql,
-                #             [dict_attributes[attr]['raceInstanceUid'],
-                #              form_link.split("/")[6]])
-                # if len(cur.fetchall()) > 1:
-                #     pass
-                # else:
-                    href_and_pos_list.append(href_and_pos)
+                href_and_pos_list.append(href_and_pos)
         yield href_and_pos_list
 
 
