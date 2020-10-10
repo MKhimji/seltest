@@ -194,7 +194,7 @@ def process_links(racecards):
             nh_flat = ["National Hunt Flat Race"]
             if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
                     or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
-                    or nh_flat[0] in racecard_description
+                    or nh_flat[0] in racecard_description.text
                     or exclude
                     ):
                 try:
@@ -214,47 +214,40 @@ def process_links(racecards):
                     names_of_runners = [{'name': y.split("/")[7],
                                          'runner_id': y.split("/")[6]}
                                         for y in form_links]
-                    insert_runner_into_db = '''
-                                        INSERT INTO RUNNERS
-                                        (runner, runner_id)
-                                        VALUES (%s, %s);
-                                        '''
-
-                    data = (
-                        list(
-                            zip([x['name'] for x in names_of_runners],
-                                [x['runner_id'] for x in names_of_runners])
-                            )
-                        )
-                    
-                    print(list(data))
-                    # insert_runner_into_db = '''
-                    #                     INSERT INTO RUNNERS
-                    #                     (runner, runner_id)
-                    #                     VALUES (%runner)s, %(runner_id)s);
-                    #                     '''
-                    
-                    cur.executemany(insert_runner_into_db, data)
-                    con.commit()
-                    
                     # look_for_runners = '''
                     #        SELECT runner_id
                     #          FROM RUNNERS
-                    #         WHERE runner_id in %s
+                    #         WHERE runner_id in ANY (%s)
                     #        '''
-                    # runner_data = ([names_of_runners['runner_id']
-                    #                 for x in names_of_runners],)
-                    # # print(runner_data)
+
+                    runner_data_test = tuple([x['runner_id']
+                                              for x in names_of_runners])
+                    print(runner_data_test)
+                    # runner_data = tuple(([names_of_runners['runner_id']
+                    #                      for x in names_of_runners],))
+                    # print(runner_data)
                     # cur.execute(look_for_runners, runner_data)
-                    # a = cur.fetchall()
-                    # if not a:
-                    #     print("sure")
-                    # else:
-                    #     print(a)
+                    b = len(cur.fetchall())
+                    print(b)
                     # if len(cur.fetchall()) > 1:
                     #     pass
                     # else:
-
+                    # insert_runner_into_db = '''
+                    #                     INSERT INTO RUNNERS
+                    #                     (runner, runner_id)
+                    #                     VALUES (%s, %s);
+                    #                     '''
+     
+                    # data = (
+                    #     list(
+                    #         zip([x['name'] for x in names_of_runners],
+                    #             [x['runner_id'] for x in names_of_runners])
+                    #         )
+                    #     )
+                    
+                    # # print(data)
+                    # cur.executemany(insert_runner_into_db, data)
+                    con.commit()
                 # except requests.ConnectionError as e:
                 #     print(e)
                 except:
@@ -404,14 +397,14 @@ def get_result_hrefs_finishing_positions(form_links):
                              .replace("'", "").lower()
 
                         list_of_runners.append(slugify_runner_text)
-                    print(list_of_runners)
+                    # print(list_of_runners)
                     for runner in list_of_runners:
                         if runner == form_link.split("/")[7]:
                             # assign a number to the finishing pos
                             # evem if runner finished PU, DSQ etc
                             pos_of_runner = list_of_runners.index(
                                 form_link.split("/")[7]) + 1
-                            print(pos_of_runner)
+                            # print(pos_of_runner)
 
                     href_and_pos = (
                         f'{base_url}/results'
@@ -507,15 +500,15 @@ if __name__ == "__main__":
 
     cur = con.cursor()
 
-    runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
-    CREATE TABLE RUNNERS(
-    id SERIAL PRIMARY KEY,
-    runner VARCHAR(50),
-    runner_id INT
-    )
-    '''
-    cur.execute(runners_sql)
-    con.commit()
+    # runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
+    # CREATE TABLE RUNNERS(
+    # id SERIAL PRIMARY KEY,
+    # runner VARCHAR(50),
+    # runner_id INT
+    # )
+    # '''
+    # cur.execute(runners_sql)
+    # con.commit()
 
     distances_sql = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
@@ -547,9 +540,9 @@ if __name__ == "__main__":
         D = next(C)  # form profile hrefs
         LEND = len(D)
         Y = next(C)  # names_of_runners
-        print(Y)
+        # print(Y)
         RD = next(C)  # racecard_distance_text
-        print(RD)
+        # print(RD)
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
