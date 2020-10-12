@@ -214,62 +214,22 @@ def process_links(racecards):
                     names_of_runners = [{'name': y.split("/")[7],
                                          'runner_id': y.split("/")[6]}
                                         for y in form_links]
-                    # look_for_runners = '''
-                    #        SELECT runner_id
-                    #          FROM RUNNERS
-                    #         WHERE runner_id in ANY (%s)
-                    #        '''
-
-                    look_for_runners = '''
-                           SELECT runner_id,
-                             CASE WHEN runner_id not in ANY (%S)
-                                  THEN
-                                  INSERT INTO RUNNERS
-                                  (runner, runner_id)
-                                  VALUES (%s, %s);
-
-
-                             FROM RUNNERS
-                            WHERE runner_id in ANY (%s)
-                           '''
-
-                    runner_data_test = tuple([x['runner_id']
-                                              for x in names_of_runners])
-
                     data = (
                         list(
                             zip([x['name'] for x in names_of_runners],
                                 [x['runner_id'] for x in names_of_runners])
                             )
                         )
-                    # print(runner_data_test)
-                    # runner_data = tuple(([names_of_runners['runner_id']
-                    #                      for x in names_of_runners],))
-                    # print(runner_data)
-                    cur.execute(look_for_runners, runner_data_test)
 
-                    con.commit()
-                    b = len(cur.fetchall())
-                    print(b)
-                    # if len(cur.fetchall()) > 1:
-                    #     pass
-                    # else:
-                    # insert_runner_into_db = '''
-                    #                     INSERT INTO RUNNERS
-                    #                     (runner, runner_id)
-                    #                     VALUES (%s, %s);
-                    #                     '''
-     
-                    # data = (
-                    #     list(
-                    #         zip([x['name'] for x in names_of_runners],
-                    #             [x['runner_id'] for x in names_of_runners])
-                    #         )
-                    #     )
-                    
-                    # # print(data)
-                    # cur.executemany(insert_runner_into_db, data)
-                    # con.commit()
+                    look_for_runners = '''
+                    INSERT INTO RUNNERS
+                    (runner, runner_id)
+                    VALUES (%s, %s)
+                    ON CONFLICT (runner_id) DO NOTHING;
+                    '''
+                    for runner_and_runner_id in data:
+                        cur.execute(look_for_runners, runner_and_runner_id)
+                        con.commit()
                 # except requests.ConnectionError as e:
                 #     print(e)
                 except:
@@ -524,9 +484,8 @@ if __name__ == "__main__":
 
     # runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
     # CREATE TABLE RUNNERS(
-    # id SERIAL PRIMARY KEY,
     # runner VARCHAR(50),
-    # runner_id INT
+    # runner_id INT PRIMARY KEY
     # )
     # '''
     # cur.execute(runners_sql)
@@ -552,6 +511,7 @@ if __name__ == "__main__":
 
     cur.execute(distances_sql)
     con.commit()
+
     A = get_links()
     B = next(A)  # List of racecards
     LENB = len(B)  # Number of racecards
