@@ -230,20 +230,16 @@ def process_links(racecards):
                     for runner_and_runner_id in data:
                         cur.execute(look_for_runners, runner_and_runner_id)
                         con.commit()
-                # except requests.ConnectionError as e:
-                #     print(e)
-                except:
-                    print('ok')
+                except requests.ConnectionError as e:
+                    print(e)
 
                 racecard_distance_text = scale_mile_furlong(
                     racecard_distance.text)
                 yield form_links
                 yield names_of_runners
                 yield racecard_distance_text
-    # except requests.ConnectionError as e:
-    #     print(e)
-        except:
-            print('ok')
+        except requests.ConnectionError as e:
+            print(e)
 
 
 def get_rows_in_form_table(form_links):
