@@ -227,10 +227,11 @@ def process_links(racecards):
                     look_for_runners = '''
                     INSERT INTO RUNNERS
                     OVERRIDING SYSTEM VALUE
-                    VALUES (%s, %s);
+                    VALUES (%s, %s)
+                    ON CONFLICT (runner_id) DO NOTHING;
                     '''
-                    for runner_and_runner_id in data:
-                        cur.execute(look_for_runners, runner_and_runner_id)
+                    for runner_id_and_runner in data:
+                        cur.execute(look_for_runners, runner_id_and_runner)
                         con.commit()
                 except requests.ConnectionError as e:
                     print(e)
@@ -478,52 +479,55 @@ if __name__ == "__main__":
 
     cur = con.cursor()
 
+    # ********************** #
     # For development 
     # psycopg2.errors.DependentObjectsStillExist: 
     # cannot drop table runners because other objects depend on it
     # DETAIL:  constraint fk_runners on table distances 
     # depends on table runners
 
-    drop_runners_table = '''
-    DROP TABLE runners CASCADE;
-    '''
-    cur.execute(drop_runners_table)
-    con.commit()
+    # drop_runners_table = '''
+    # DROP TABLE runners CASCADE;
+    # '''
+    # cur.execute(drop_runners_table)
+    # con.commit()
 
-    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-    CREATE TABLE RUNNERS(
-    runner_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    runner VARCHAR(50)
-    )
-    '''
+    # # ********************** #
 
-    cur.execute(create_runners)
-    con.commit()
+    # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    # CREATE TABLE runners(
+    # runner_id INT PRIMARY KEY,
+    # runner VARCHAR(50)
+    # )
+    # '''
 
-    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-    CREATE TABLE DISTANCES(
-    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    event_raceInstanceUID INT,
-    event_date DATE,
-    event_location TEXT,
-    event_class TEXT,
-    event_distance REAL,
-    event_going TEXT,
-    runner_id INT,
-    runner_1 TEXT,
-    runner_2 TEXT,
-    runner_2_id INT,
-    distance_beaten REAL,
-    runner_comment TEXT,
-    CONSTRAINT fk_runners
-        FOREIGN KEY(runner_id)
-            REFERENCES RUNNERS(runner_id)
-            ON DELETE CASCADE
-    )
-    '''
+    # cur.execute(create_runners)
+    # con.commit()
 
-    cur.execute(create_distances)
-    con.commit()
+    # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+    # CREATE TABLE distances(
+    # form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    # event_raceInstanceUID INT,
+    # event_date DATE,
+    # event_location TEXT,
+    # event_class TEXT,
+    # event_distance REAL,
+    # event_going TEXT,
+    # runner_id INT,
+    # runner_1 TEXT,
+    # runner_2 TEXT,
+    # runner_2_id INT,
+    # distance_beaten REAL,
+    # runner_comment TEXT,
+    # CONSTRAINT fk_runners
+    #     FOREIGN KEY(runner_id)
+    #         REFERENCES RUNNERS(runner_id)
+    #         ON DELETE CASCADE
+    # )
+    # '''
+
+    # cur.execute(create_distances)
+    # con.commit()
 
     A = get_links()
     B = next(A)  # List of racecards
