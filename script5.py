@@ -217,16 +217,17 @@ def process_links(racecards):
                                         for y in form_links]
                     data = (
                         list(
-                            zip([x['name'] for x in names_of_runners],
-                                [x['runner_id'] for x in names_of_runners])
+                            zip(
+                                [x['runner_id'] for x in names_of_runners],
+                                [x['name'] for x in names_of_runners]
+                                )
                             )
                         )
 
                     look_for_runners = '''
                     INSERT INTO RUNNERS
-                    (runner, runner_id)
-                    VALUES (%s, %s)
-                    ON CONFLICT (runner_id) DO NOTHING;
+                    OVERRIDING SYSTEM VALUE
+                    VALUES (%s, %s);
                     '''
                     for runner_and_runner_id in data:
                         cur.execute(look_for_runners, runner_and_runner_id)
@@ -289,13 +290,13 @@ def get_rows_in_form_table(form_links):
                     # doing more work
 
                     look_for_id = '''
-                           SELECT id
+                           SELECT form_id
                              FROM DISTANCES
                             WHERE EXISTS
-                                  (SELECT id FROM DISTANCES
+                                  (SELECT form_id FROM DISTANCES
                                     WHERE
                                     (event_raceInstanceUID = %s
-                                    AND runner_1_id = %s));
+                                    AND runner_id = %s));
                            '''
 
                     cur.execute(look_for_id,
@@ -477,33 +478,46 @@ if __name__ == "__main__":
 
     cur = con.cursor()
 
+    # For development 
+    # psycopg2.errors.DependentObjectsStillExist: 
+    # cannot drop table runners because other objects depend on it
+    # DETAIL:  constraint fk_runners on table distances 
+    # depends on table runners
+
+    drop_runners_table = '''
+    DROP TABLE runners CASCADE;
+    '''
+    cur.execute(drop_runners_table)
+    con.commit()
+
     create_runners = '''DROP TABLE IF EXISTS RUNNERS;
     CREATE TABLE RUNNERS(
-    runner_id GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-    runner VARCHAR(50),
+    runner_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    runner VARCHAR(50)
     )
     '''
+
     cur.execute(create_runners)
     con.commit()
 
     create_distances = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
-    form_id GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_raceInstanceUID INT,
     event_date DATE,
     event_location TEXT,
     event_class TEXT,
     event_distance REAL,
     event_going TEXT,
-    runner_id INT ,
+    runner_id INT,
     runner_1 TEXT,
     runner_2 TEXT,
     runner_2_id INT,
     distance_beaten REAL,
-    runner_comment TEXT
+    runner_comment TEXT,
     CONSTRAINT fk_runners
         FOREIGN KEY(runner_id)
-            REFERENCES runners(runner_id)
+            REFERENCES RUNNERS(runner_id)
             ON DELETE CASCADE
     )
     '''
@@ -609,7 +623,7 @@ if __name__ == "__main__":
                                  event_raceInstanceUID,
                                  event_date, event_location,
                                  event_class, event_distance,
-                                 event_going, runner_1_id, runner_1,
+                                 event_going, runner_id, runner_1,
                                  runner_2, runner_2_id,
                                  distance_beaten,
                                  runner_comment)
@@ -726,7 +740,7 @@ if __name__ == "__main__":
                         COPY(
                             SELECT * FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
-                                ON D1.runner_1_id = D2.runner_1_id
+                                ON D1.runner_id = D2.runner_id
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
                                AND D1.runner_2 != D2.runner_2
