@@ -192,6 +192,7 @@ def process_links(racecards):
             exclude = re.search("Maiden|Novice|Novices'|Juvenile|Nursery",
                                 racecard_description.text)
             nh_flat = ["National Hunt Flat Race"]
+            # exclude (2yo), (2yo 0-x), (3yo), (3yo 0-x) & NH flat
             if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
                     or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
                     or nh_flat[0] in racecard_description.text
@@ -306,8 +307,6 @@ def get_rows_in_form_table(form_links):
                     else:
                         form_line_list.append(form_line)
             yield form_line_list
-
-
 
 
 def get_result_hrefs_finishing_positions(form_links):
@@ -478,34 +477,38 @@ if __name__ == "__main__":
 
     cur = con.cursor()
 
-    # runners_sql = '''DROP TABLE IF EXISTS RUNNERS;
-    # CREATE TABLE RUNNERS(
-    # runner VARCHAR(50),
-    # runner_id INT PRIMARY KEY
-    # )
-    # '''
-    # cur.execute(runners_sql)
-    # con.commit()
+    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    CREATE TABLE RUNNERS(
+    runner_id GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+    runner VARCHAR(50),
+    )
+    '''
+    cur.execute(create_runners)
+    con.commit()
 
-    distances_sql = '''DROP TABLE IF EXISTS DISTANCES;
+    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
     CREATE TABLE DISTANCES(
-    id SERIAL PRIMARY KEY,
+    form_id GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_raceInstanceUID INT,
     event_date DATE,
     event_location TEXT,
     event_class TEXT,
     event_distance REAL,
     event_going TEXT,
-    runner_1_id INT,
+    runner_id INT ,
     runner_1 TEXT,
     runner_2 TEXT,
     runner_2_id INT,
     distance_beaten REAL,
     runner_comment TEXT
+    CONSTRAINT fk_runners
+        FOREIGN KEY(runner_id)
+            REFERENCES runners(runner_id)
+            ON DELETE CASCADE
     )
     '''
 
-    cur.execute(distances_sql)
+    cur.execute(create_distances)
     con.commit()
 
     A = get_links()
