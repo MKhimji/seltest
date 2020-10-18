@@ -276,7 +276,10 @@ def get_rows_in_form_table(form_links):
                 # filter out 2yo form, void events, non-runners
                 if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
                         or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
-                        or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'):
+                        or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'
+                        or re.search("PTP",
+                                     dict_attributes[attr]['raceDescription'])
+                        ):
                     form_line = (
                         dict_attributes[attr]['raceInstanceUid'],
                         dict_attributes[attr]['raceDatetime'][0:10],
@@ -286,28 +289,26 @@ def get_rows_in_form_table(form_links):
                         dict_attributes[attr]['goingTypeServicesDesc'],
                         dict_attributes[attr]['rpCloseUpComment']
                         )
-                    # look to see if raceInstanceUid AND the runner
-                    # are already in the distances database before
-                    # doing more work
 
                     look_for_id = '''
-                           SELECT form_id
-                             FROM DISTANCES
-                            WHERE EXISTS
-                                  (SELECT form_id FROM DISTANCES
-                                    WHERE
-                                    (event_raceInstanceUID = %s
-                                    AND runner_id = %s));
-                           '''
+                                  SELECT form_id
+                                    FROM DISTANCES
+                                   WHERE event_raceInstanceUID = %s
+                                     AND event_date = %s
+                                     AND event_location = %s
+                                     AND event_class = %s
+                                     AND event_distance = %s
+                                     AND event_going = %s
+                                     AND runner_comment = %s
+                                  '''
+                    cur.execute(look_for_id, form_line)
 
-                    cur.execute(look_for_id,
-                                [dict_attributes[attr]['raceInstanceUid'],
-                                 form_link.split("/")[6]])
-                    # if formline exists then pass
-                    if len(cur.fetchall()) > 1:
-                        pass
-                    else:
+                    # if formline exists then go
+                    # back to inner for loop
+                    if len(cur.fetchall()) == 0:
                         form_line_list.append(form_line)
+                    else:
+                        continue
             yield form_line_list
 
 
@@ -340,60 +341,67 @@ def get_result_hrefs_finishing_positions(form_links):
                     or re.search("PTP",
                                  dict_attributes[attr]['raceDescription'])
                     ):
-                try:
-                    href_and_pos = (
-                        f'{base_url}/results'
-                        f'/{dict_attributes[attr]["courseUid"]}'
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
-                        int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
-                    )
-                except ValueError:
-                    # assign a number to the finishing pos
-                    # even if PU, DSQ, BD...
-                    # by going to actual results page
-                    browser.get(
-                        f'{base_url}/results'
-                        f'/{dict_attributes[attr]["courseUid"]}'
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}')
+                sq = '''select * from distances where event_raceInstanceUID = %s and runner_id = %s'''
+                data = (dict_attributes[attr]["raceInstanceUid"], form_link.split("/")[6])
+                cur.execute(sq, data)
+                fet = cur.fetchall()
+                if len(fet) == 0:
+                    try:
+                        href_and_pos = (
+                            f'{base_url}/results'
+                            f'/{dict_attributes[attr]["courseUid"]}'
+                            f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                            f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                            int(f'{dict_attributes[attr]["raceOutcomeCode"]}')
+                        )
+                    except ValueError:
+                        # assign a number to the finishing pos
+                        # even if PU, DSQ, BD...
+                        # by going to actual results page
+                        browser.get(
+                            f'{base_url}/results'
+                            f'/{dict_attributes[attr]["courseUid"]}'
+                            f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                            f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attributes[attr]["raceInstanceUid"]}')
 
-                    runners_in_results = browser.find_elements_by_xpath(
-                        "//a[contains(@class, 'rp-horseTable__horse__name')]"
-                    )
-                    # runners_in_results returns the order
-                    # automatically so just get the index
-                    # then add 1 because indexes start at 0 and
-                    # finishing positions obv start at 1
+                        runners_in_results = browser.find_elements_by_xpath(
+                            "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                        )
+                        # runners_in_results returns the order
+                        # automatically so just get the index
+                        # then add 1 because indexes start at 0 and
+                        # finishing positions obv start at 1
 
-                    list_of_runners = []
-                    for runner in runners_in_results:
-                        slugify_runner_text = (
-                            (runner.text).rsplit(" ", 1)[0]) \
-                             .replace(" ", "-")\
-                             .replace("'", "").lower()
+                        list_of_runners = []
+                        for runner in runners_in_results:
+                            slugify_runner_text = (
+                                (runner.text).rsplit(" ", 1)[0]) \
+                                 .replace(" ", "-")\
+                                 .replace("'", "").lower()
 
-                        list_of_runners.append(slugify_runner_text)
-                    # print(list_of_runners)
-                    for runner in list_of_runners:
-                        if runner == form_link.split("/")[7]:
-                            # assign a number to the finishing pos
-                            # evem if runner finished PU, DSQ etc
-                            pos_of_runner = list_of_runners.index(
-                                form_link.split("/")[7]) + 1
-                            # print(pos_of_runner)
+                            list_of_runners.append(slugify_runner_text)
+                        # print(list_of_runners)
+                        for runner in list_of_runners:
+                            if runner == form_link.split("/")[7]:
+                                # assign a number to the finishing pos
+                                # evem if runner finished PU, DSQ etc
+                                pos_of_runner = list_of_runners.index(
+                                    form_link.split("/")[7]) + 1
+                                # print(pos_of_runner)
 
-                    href_and_pos = (
-                        f'{base_url}/results'
-                        f'/{dict_attributes[attr]["courseUid"]}'
-                        f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
-                        f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
-                        f'/{dict_attributes[attr]["raceInstanceUid"]}',
-                        pos_of_runner)
+                        href_and_pos = (
+                            f'{base_url}/results'
+                            f'/{dict_attributes[attr]["courseUid"]}'
+                            f'/{slugify(dict_attributes[attr]["courseStyleName"])}'
+                            f'/{dict_attributes[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attributes[attr]["raceInstanceUid"]}',
+                            pos_of_runner)
 
-                href_and_pos_list.append(href_and_pos)
+                    href_and_pos_list.append(href_and_pos)
+                else:
+                    continue
         yield href_and_pos_list
 
 
@@ -492,7 +500,7 @@ if __name__ == "__main__":
     # cur.execute(drop_runners_table)
     # con.commit()
 
-    # # ********************** #
+    # ********************** #
 
     # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
     # CREATE TABLE runners(
@@ -572,6 +580,9 @@ if __name__ == "__main__":
 
                     runner2id = cur.execute(get_runner_2_id,
                                             member_of_result_runners)
+                    runner2 = cur.fetchone()
+                    print(runner2)
+
                     common_data = (
                         GR2[L][0],
                         GR2[L][1],
@@ -582,7 +593,7 @@ if __name__ == "__main__":
                         Y[BERT]['runner_id'],
                         Y[BERT]['name'],
                         M[0][d],
-                        runner2id
+                        runner2
                         )
 
                     # if the runner finished first
@@ -644,21 +655,29 @@ if __name__ == "__main__":
                 COUNTER += 1
             BERT += 1
         nor = [x['name'] for x in Y]
+        # idor = [x['runner_id'] for x in Y]
+
+
+        # Do the SQL for one racecard at a time after we
+        # have got form for all the runners instead of doing it
+        # after each runner as we will have missing results
+        # until the db starts to build up
 
         # needed to create variable command as quick fix
-        # for error in sql statement
+        # for error in following sql statements
 
         cwd = os.getcwd()
         command = f'cat >> {cwd}'
         commands = [f'cat >> {cwd}/{fname}' for k, fname in filenames.items()]
 
-        # comparing distances beaten between runners :
+        # comparing distances beaten between runners in nor/runners:
         # E.G runner A beat runner B and runner E also beat runner B
         # where runner B is in the distances table and runner A and E
-        # are in nor
+        # are in nor/runners
 
         # which pair of runners in nor have lost to another, fixed runner
-        # from the runners table
+        # from nor, i.e looking for form that ties in between runners in 
+        # this racecard
 
         common_runners_lose = '''
 
@@ -676,11 +695,33 @@ if __name__ == "__main__":
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-
                          '''
         cur.execute(
             common_runners_lose,
             (nor, nor, RD, RD, RD, RD, commands[0])
+            )
+
+        common_runners_lose_2 = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.event_raceInstanceUID =\
+                                   D2.event_raceInstanceUID
+                               AND D1.runner_1 != D2.runner_1
+                             WHERE D1.runner_id = ANY (SELECT runner_id FROM RUNNERS)
+                               AND D2.runner_id = ANY (SELECT runner_id FROM RUNNERS)
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            common_runners_lose_2,
+            (RD, RD, RD, RD, commands[0])
             )
 
 #         common_runners_lose = '''
