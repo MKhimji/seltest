@@ -233,7 +233,9 @@ def process_links(racecards):
                     for runner_id_and_runner in data:
                         cur.execute(look_for_runners, runner_id_and_runner)
                         con.commit()
-                except requests.ConnectionError as e:
+                except (requests.ConnectTimeout, requests.HTTPError,
+                        requests.ReadTimeout, requests.Timeout,
+                        requests.ConnectionError) as e:
                     print(e)
 
                 racecard_distance_text = scale_mile_furlong(
@@ -241,7 +243,9 @@ def process_links(racecards):
                 yield form_links
                 yield names_of_runners
                 yield racecard_distance_text
-        except requests.ConnectionError as e:
+        except (requests.ConnectTimeout, requests.HTTPError,
+                requests.ReadTimeout, requests.Timeout,
+                requests.ConnectionError) as e:
             print(e)
 
 
@@ -289,6 +293,8 @@ def get_rows_in_form_table(form_links):
                         dict_attributes[attr]['goingTypeServicesDesc'],
                         dict_attributes[attr]['rpCloseUpComment']
                         )
+                    # check to see of row already exists
+                    # in distances table
 
                     look_for_id = '''
                                   SELECT form_id
@@ -303,8 +309,10 @@ def get_rows_in_form_table(form_links):
                                   '''
                     cur.execute(look_for_id, form_line)
 
-                    # if formline exists then go
-                    # back to inner for loop
+                    # if no such row exists, append to list
+                    # else go back to for attr in dict_attributes
+                    # and check to see if next form_line is in db
+
                     if len(cur.fetchall()) == 0:
                         form_line_list.append(form_line)
                     else:
@@ -341,8 +349,30 @@ def get_result_hrefs_finishing_positions(form_links):
                     or re.search("PTP",
                                  dict_attributes[attr]['raceDescription'])
                     ):
-                sq = '''select * from distances where event_raceInstanceUID = %s and runner_id = %s'''
-                data = (dict_attributes[attr]["raceInstanceUid"], form_link.split("/")[6])
+                form_line = (
+                    dict_attributes[attr]['raceInstanceUid'],
+                    dict_attributes[attr]['raceDatetime'][0:10],
+                    dict_attributes[attr]['courseStyleName'],
+                    dict_attributes[attr]['raceDescription'],
+                    dict_attributes[attr]['distanceFurlong'],
+                    dict_attributes[attr]['goingTypeServicesDesc'],
+                    dict_attributes[attr]['rpCloseUpComment']
+                    )
+                
+                sq = '''
+                    SELECT form_id
+                      FROM DISTANCES
+                     WHERE event_raceInstanceUID = %s
+                       AND event_date = %s
+                       AND event_location = %s
+                       AND event_class = %s
+                       AND event_distance = %s
+                       AND event_going = %s
+                       AND runner_comment = %s
+                       AND runner_id = %s
+
+                    '''
+                data = (*form_line, form_link.split("/")[6])
                 cur.execute(sq, data)
                 fet = cur.fetchall()
                 if len(fet) == 0:
