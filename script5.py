@@ -105,8 +105,6 @@ def get_form_line(link):
         'dnt': '1'
     }
 
-    # for link in links:
-        # a = []
     response = requests.get(link, headers=form_profile_headers)
     json_response = response.json()
     # don't know if this works yet
@@ -132,9 +130,6 @@ def get_form_line(link):
                     dict_attributes[attr]['courseUid']
                     )
     return form_row
-
-     
-
 
 
 def get_links():
@@ -306,6 +301,7 @@ def get_rows_in_form_table(form_links):
     for form_link in form_links:
         form_line_list = []
         build_form = get_form_line(form_link)
+        print(build_form)
         look_for_id = '''
                 SELECT form_id
                 FROM DISTANCES
@@ -317,17 +313,19 @@ def get_rows_in_form_table(form_links):
                 AND event_going = %s
                 AND runner_comment = %s
                 '''
-        cur.execute(look_for_id, build_form[0:7])
+        data = build_form[0:7]
+        cur.execute(look_for_id, data)
+
 
         # if no such row exists, append to list
         # else go back to for attr in dict_attributes
         # and check to see if next form_line is in db
 
         if len(cur.fetchall()) == 0:
-            form_line_list.append(build_form[0:7])
+            form_line_list.append(data)
         else:
             continue
-    yield form_line_list
+        yield form_line_list
 
 
 def get_result_hrefs_finishing_positions(form_links):
@@ -356,27 +354,28 @@ def get_result_hrefs_finishing_positions(form_links):
                AND runner_id = %s
 
             '''
-        data = (*build_form[0:7], form_link.split("/")[6])
+        bf = build_form[0:7]
+        data = (*bf, form_link.split("/")[6])
         cur.execute(sq, data)
         fet = cur.fetchall()
         if len(fet) == 0:
             try:
                 href_and_pos = (
                     f'{base_url}/results'
-                    f'/{build_form[0]}'
-                    f'/{slugify(build_form[3])}'
-                    f'/{build_form[2]}'
-                    f'/{build_form[1]}',
-                    int(f'{build_form[8]}')
+                    f'/{build_form[8]}'
+                    f'/{slugify(build_form[2])}'
+                    f'/{build_form[1]}'
+                    f'/{build_form[0]}',
+                    int(f'{build_form[7]}')
                 )
 
             except ValueError:
                 browser.get(
                     f'{base_url}/results'
-                    f'/{build_form[0]}'
-                    f'/{slugify(build_form[3])}'
-                    f'/{build_form[2]}'
+                    f'/{build_form[8]}'
+                    f'/{slugify(build_form[2])}'
                     f'/{build_form[1]}'
+                    f'/{build_form[0]}'
                 )
               
                 # assign a number to the finishing pos
@@ -409,16 +408,16 @@ def get_result_hrefs_finishing_positions(form_links):
                         # print(pos_of_runner)
                 href_and_pos = (
                     f'{base_url}/results'
-                    f'/{build_form[0]}'
-                    f'/{slugify(build_form[3])}'
-                    f'/{build_form[2]}'
-                    f'/{build_form[1]}',
+                    f'/{build_form[8]}'
+                    f'/{slugify(build_form[2])}'
+                    f'/{build_form[1]}'
+                    f'/{build_form[0]}',
                     pos_of_runner
                 )
             href_and_pos_list.append(href_and_pos)
         else:
             continue
-    yield href_and_pos_list
+        yield href_and_pos_list
 
 
 # Now on results page
@@ -510,48 +509,48 @@ if __name__ == "__main__":
     # DETAIL:  constraint fk_runners on table distances 
     # depends on table runners
 
-    # drop_runners_table = '''
-    # DROP TABLE runners CASCADE;
-    # '''
-    # cur.execute(drop_runners_table)
-    # con.commit()
+    drop_runners_table = '''
+    DROP TABLE runners CASCADE;
+    '''
+    cur.execute(drop_runners_table)
+    con.commit()
 
     # ********************** #
 
-    # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-    # CREATE TABLE runners(
-    # runner_id INT PRIMARY KEY,
-    # runner VARCHAR(50)
-    # )
-    # '''
+    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    CREATE TABLE runners(
+    runner_id INT PRIMARY KEY,
+    runner VARCHAR(50)
+    )
+    '''
 
-    # cur.execute(create_runners)
-    # con.commit()
+    cur.execute(create_runners)
+    con.commit()
 
-    # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-    # CREATE TABLE distances(
-    # form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    # event_raceInstanceUID INT,
-    # event_date DATE,
-    # event_location TEXT,
-    # event_class TEXT,
-    # event_distance REAL,
-    # event_going TEXT,
-    # runner_id INT,
-    # runner_1 TEXT,
-    # runner_2 TEXT,
-    # runner_2_id INT,
-    # distance_beaten REAL,
-    # runner_comment TEXT,
-    # CONSTRAINT fk_runners
-    #     FOREIGN KEY(runner_id)
-    #         REFERENCES RUNNERS(runner_id)
-    #         ON DELETE CASCADE
-    # )
-    # '''
+    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+    CREATE TABLE distances(
+    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_raceInstanceUID INT,
+    event_date DATE,
+    event_location TEXT,
+    event_class TEXT,
+    event_distance REAL,
+    event_going TEXT,
+    runner_id INT,
+    runner_1 TEXT,
+    runner_2 TEXT,
+    runner_2_id INT,
+    distance_beaten REAL,
+    runner_comment TEXT,
+    CONSTRAINT fk_runners
+        FOREIGN KEY(runner_id)
+            REFERENCES RUNNERS(runner_id)
+            ON DELETE CASCADE
+    )
+    '''
 
-    # cur.execute(create_distances)
-    # con.commit()
+    cur.execute(create_distances)
+    con.commit()
 
     A = get_links()
     B = next(A)  # List of racecards
