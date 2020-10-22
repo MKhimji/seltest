@@ -92,7 +92,11 @@ def scale_mile_furlong(distance):
     return scale_distance
 
 
-def get_form_line(link):
+def form_headers_and_query():
+
+    # request_headers and sql used in
+    # get_rows_in_form_table and
+    # and get_result_hrefs_finishing_positions
 
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
@@ -105,32 +109,20 @@ def get_form_line(link):
         'dnt': '1'
     }
 
-    response = requests.get(link, headers=form_profile_headers)
-    json_response = response.json()
-    # don't know if this works yet
-    if json_response['form'] and json_response['raceRecords']:
-        dict_attributes = json_response['form']
-        for attr in dict_attributes:
-            # filter out 2yo form, void events, non-runners
-            if not (dict_attributes[attr]['agesAllowedDesc'] == '2yo'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'NR'
-                    or dict_attributes[attr]['raceOutcomeCode'] == 'VOI'
-                    or re.search("PTP",
-                                 dict_attributes[attr]['raceDescription'])
-                    ):
-                form_row = (
-                    dict_attributes[attr]['raceInstanceUid'],
-                    dict_attributes[attr]['raceDatetime'][0:10],
-                    dict_attributes[attr]['courseStyleName'],
-                    dict_attributes[attr]['raceDescription'],
-                    dict_attributes[attr]['distanceFurlong'],
-                    dict_attributes[attr]['goingTypeServicesDesc'],
-                    dict_attributes[attr]['rpCloseUpComment'],
-                    dict_attributes[attr]['raceOutcomeCode'],
-                    dict_attributes[attr]['courseUid']
-                    )
-    return form_row
-
+    look_for_form_id = '''
+                SELECT form_id
+                FROM DISTANCES
+                WHERE event_raceInstanceUID = %s
+                AND event_date = %s
+                AND event_location = %s
+                AND event_class = %s
+                AND event_distance = %s
+                AND event_going = %s
+                AND runner_comment = %s
+                AND runner_id = %s
+                '''
+    return form_profile_headers, look_for_form_id
+   
 
 def get_links():
 
@@ -298,127 +290,156 @@ def get_rows_in_form_table(form_links):
     DB check to see whether scraping is required or not
 
     """
+    request_headers = form_headers_and_query()[0]
+    sql = form_headers_and_query()[1]
+
     for form_link in form_links:
         form_line_list = []
-        build_form = get_form_line(form_link)
-        print(build_form)
-        look_for_id = '''
-                SELECT form_id
-                FROM DISTANCES
-                WHERE event_raceInstanceUID = %s
-                AND event_date = %s
-                AND event_location = %s
-                AND event_class = %s
-                AND event_distance = %s
-                AND event_going = %s
-                AND runner_comment = %s
-                '''
-        data = build_form[0:7]
-        cur.execute(look_for_id, data)
+
+        response = requests.get(form_link, headers=request_headers)
+        json_response = response.json()
+        # don't know if this works yet
+        if json_response['form'] and json_response['raceRecords']:
+            dict_attr = json_response['form']
+            for attr in dict_attr:
+                # filter out 2yo form, void events, non-runners
+                if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
+                        or dict_attr[attr]['raceOutcomeCode'] == 'NR'
+                        or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
+                        or re.search("PTP",
+                                     dict_attr[attr]['raceDescription'])
+                        ):
+                    form_line = (
+                        dict_attr[attr]['raceInstanceUid'],
+                        dict_attr[attr]['raceDatetime'][0:10],
+                        dict_attr[attr]['courseStyleName'],
+                        dict_attr[attr]['raceDescription'],
+                        dict_attr[attr]['distanceFurlong'],
+                        dict_attr[attr]['goingTypeServicesDesc'],
+                        dict_attr[attr]['rpCloseUpComment']
+                        )
+
+                    # check to see of row already exists
+                    # in distances table
+
+                    data = (*form_line, form_link.split("/")[6])
+                    cur.execute(sql, data)
+
+                    # if no such row exists, append to list
+                    # else go back to for attr in dict_attr
+                    # and check to see if next form_line is in db
+
+                    if len(cur.fetchall()) == 0:
+                        form_line_list.append(form_line)
+                    else:
+                        continue
+            yield form_line_list
 
 
-        # if no such row exists, append to list
-        # else go back to for attr in dict_attributes
-        # and check to see if next form_line is in db
 
-        if len(cur.fetchall()) == 0:
-            form_line_list.append(data)
-        else:
-            continue
-        yield form_line_list
+
 
 
 def get_result_hrefs_finishing_positions(form_links):
 
     """
+
     Build result href's and finishing positions from the same json_response as
     get_rows_in_form_table
 
     """
 
+    request_headers = form_headers_and_query()[0]
+    sql = form_headers_and_query()[1]
     browser = webdriver.Chrome(options=options)
+
     for form_link in form_links:
         href_and_pos_list = []
-        build_form = get_form_line(form_link)
-                
-        sq = '''
-            SELECT form_id
-              FROM DISTANCES
-             WHERE event_raceInstanceUID = %s
-               AND event_date = %s
-               AND event_location = %s
-               AND event_class = %s
-               AND event_distance = %s
-               AND event_going = %s
-               AND runner_comment = %s
-               AND runner_id = %s
+        response = requests.get(form_link, headers=request_headers)
+        json_response = response.json()
+        dict_attr = json_response['form']
+        for attr in dict_attr:
+            if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
+                    or dict_attr[attr]['raceOutcomeCode'] == 'NR'
+                    or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
+                    or re.search("PTP",
+                                 dict_attr[attr]['raceDescription'])
+                    ):
+                form_line = (
+                    dict_attr[attr]['raceInstanceUid'],
+                    dict_attr[attr]['raceDatetime'][0:10],
+                    dict_attr[attr]['courseStyleName'],
+                    dict_attr[attr]['raceDescription'],
+                    dict_attr[attr]['distanceFurlong'],
+                    dict_attr[attr]['goingTypeServicesDesc'],
+                    dict_attr[attr]['rpCloseUpComment']
+                    )
 
-            '''
-        bf = build_form[0:7]
-        data = (*bf, form_link.split("/")[6])
-        cur.execute(sq, data)
-        fet = cur.fetchall()
-        if len(fet) == 0:
-            try:
-                href_and_pos = (
-                    f'{base_url}/results'
-                    f'/{build_form[8]}'
-                    f'/{slugify(build_form[2])}'
-                    f'/{build_form[1]}'
-                    f'/{build_form[0]}',
-                    int(f'{build_form[7]}')
-                )
+                # because execute accepts tuples as arguments
+                # and the first parameter form_line is already
+                # a tuple we need to unpack it first using *
 
-            except ValueError:
-                browser.get(
-                    f'{base_url}/results'
-                    f'/{build_form[8]}'
-                    f'/{slugify(build_form[2])}'
-                    f'/{build_form[1]}'
-                    f'/{build_form[0]}'
-                )
-              
-                # assign a number to the finishing pos
-                # even if PU, DSQ, BD...
-                # by going to actual results page
-
-                runners_in_results = browser.find_elements_by_xpath(
-                    "//a[contains(@class, 'rp-horseTable__horse__name')]"
-                )
-                # runners_in_results returns the order
-                # automatically so just get the index
-                # then add 1 because indexes start at 0 and
-                # finishing positions obv start at 1
-
-                list_of_runners = []
-                for runner in runners_in_results:
-                    slugify_runner_text = (
-                        (runner.text).rsplit(" ", 1)[0]) \
-                         .replace(" ", "-")\
-                         .replace("'", "").lower()
-
-                    list_of_runners.append(slugify_runner_text)
-                # print(list_om_runners)
-                for runner in list_of_runners:
-                    if runner == form_link.split("/")[7]:
+                data = (*form_line, form_link.split("/")[6])
+                cur.execute(sql, data)
+                fet = cur.fetchall()
+                if len(fet) == 0:
+                    try:
+                        href_and_pos = (
+                            f'{base_url}/results'
+                            f'/{dict_attr[attr]["courseUid"]}'
+                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attr[attr]["raceInstanceUid"]}',
+                            int(f'{dict_attr[attr]["raceOutcomeCode"]}')
+                        )
+                    except ValueError:
                         # assign a number to the finishing pos
-                        # evem if runner finished PU, DSQ etc
-                        pos_of_runner = list_of_runners.index(
-                            form_link.split("/")[7]) + 1
-                        # print(pos_of_runner)
-                href_and_pos = (
-                    f'{base_url}/results'
-                    f'/{build_form[8]}'
-                    f'/{slugify(build_form[2])}'
-                    f'/{build_form[1]}'
-                    f'/{build_form[0]}',
-                    pos_of_runner
-                )
-            href_and_pos_list.append(href_and_pos)
-        else:
-            continue
-        yield href_and_pos_list
+                        # even if PU, DSQ, BD...
+                        # by going to actual results page
+                        browser.get(
+                            f'{base_url}/results'
+                            f'/{dict_attr[attr]["courseUid"]}'
+                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attr[attr]["raceInstanceUid"]}')
 
+                        runners_in_results = browser.find_elements_by_xpath(
+                            "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                        )
+                        # runners_in_results returns the order
+                        # automatically so just get the index
+                        # then add 1 because indexes start at 0 and
+                        # finishing positions obv start at 1
+
+                        list_of_runners = []
+                        for runner in runners_in_results:
+                            slugify_runner_text = (
+                                (runner.text).rsplit(" ", 1)[0]) \
+                                 .replace(" ", "-")\
+                                 .replace("'", "").lower()
+
+                            list_of_runners.append(slugify_runner_text)
+                        # print(list_of_runners)
+                        for runner in list_of_runners:
+                            if runner == form_link.split("/")[7]:
+                                # assign a number to the finishing pos
+                                # evem if runner finished PU, DSQ etc
+                                pos_of_runner = list_of_runners.index(
+                                    form_link.split("/")[7]) + 1
+                                # print(pos_of_runner)
+
+                        href_and_pos = (
+                            f'{base_url}/results'
+                            f'/{dict_attr[attr]["courseUid"]}'
+                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                            f'/{dict_attr[attr]["raceInstanceUid"]}',
+                            pos_of_runner)
+
+                    href_and_pos_list.append(href_and_pos)
+                else:
+                    continue
+        yield href_and_pos_list
 
 # Now on results page
 
@@ -509,48 +530,48 @@ if __name__ == "__main__":
     # DETAIL:  constraint fk_runners on table distances 
     # depends on table runners
 
-    drop_runners_table = '''
-    DROP TABLE runners CASCADE;
-    '''
-    cur.execute(drop_runners_table)
-    con.commit()
+    # drop_runners_table = '''
+    # DROP TABLE runners CASCADE;
+    # '''
+    # cur.execute(drop_runners_table)
+    # con.commit()
 
     # ********************** #
 
-    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-    CREATE TABLE runners(
-    runner_id INT PRIMARY KEY,
-    runner VARCHAR(50)
-    )
-    '''
+    # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    # CREATE TABLE runners(
+    # runner_id INT PRIMARY KEY,
+    # runner VARCHAR(50)
+    # )
+    # '''
 
-    cur.execute(create_runners)
-    con.commit()
+#     cur.execute(create_runners)
+#     con.commit()
 
-    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-    CREATE TABLE distances(
-    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    event_raceInstanceUID INT,
-    event_date DATE,
-    event_location TEXT,
-    event_class TEXT,
-    event_distance REAL,
-    event_going TEXT,
-    runner_id INT,
-    runner_1 TEXT,
-    runner_2 TEXT,
-    runner_2_id INT,
-    distance_beaten REAL,
-    runner_comment TEXT,
-    CONSTRAINT fk_runners
-        FOREIGN KEY(runner_id)
-            REFERENCES RUNNERS(runner_id)
-            ON DELETE CASCADE
-    )
-    '''
+#     create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+#     CREATE TABLE distances(
+#     form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+#     event_raceInstanceUID INT,
+#     event_date DATE,
+#     event_location TEXT,
+#     event_class TEXT,
+#     event_distance REAL,
+#     event_going TEXT,
+#     runner_id INT,
+#     runner_1 TEXT,
+#     runner_2 TEXT,
+#     runner_2_id INT,
+#     distance_beaten REAL,
+#     runner_comment TEXT,
+#     CONSTRAINT fk_runners
+#         FOREIGN KEY(runner_id)
+#             REFERENCES RUNNERS(runner_id)
+#             ON DELETE CASCADE
+#     )
+#     '''
 
-    cur.execute(create_distances)
-    con.commit()
+#     cur.execute(create_distances)
+#     con.commit()
 
     A = get_links()
     B = next(A)  # List of racecards
@@ -570,6 +591,7 @@ if __name__ == "__main__":
         BB = get_result_hrefs_finishing_positions(D)
         while LEND > BERT:
             GR2 = next(GR1)
+            print(GR2)
             GRH = next(BB)
             FACTOR = len(GRH)
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
