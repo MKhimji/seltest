@@ -1,4 +1,5 @@
 """
+
 Web scraping
 
 """
@@ -337,9 +338,6 @@ def get_rows_in_form_table(form_links):
 
 
 
-
-
-
 def get_result_hrefs_finishing_positions(form_links):
 
     """
@@ -404,7 +402,8 @@ def get_result_hrefs_finishing_positions(form_links):
                             f'/{dict_attr[attr]["raceInstanceUid"]}')
 
                         runners_in_results = browser.find_elements_by_xpath(
-                            "//a[contains(@class, 'rp-horseTable__horse__name')]"
+                            "//a[contains(@class, "
+                            "'rp-horseTable__horse__name')]"
                         )
                         # runners_in_results returns the order
                         # automatically so just get the index
@@ -423,7 +422,7 @@ def get_result_hrefs_finishing_positions(form_links):
                         for runner in list_of_runners:
                             if runner == form_link.split("/")[7]:
                                 # assign a number to the finishing pos
-                                # evem if runner finished PU, DSQ etc
+                                # even if runner finished PU, DSQ etc
                                 pos_of_runner = list_of_runners.index(
                                     form_link.split("/")[7]) + 1
                                 # print(pos_of_runner)
@@ -514,7 +513,6 @@ if __name__ == "__main__":
                 os.chmod('{cwd}/{fname}',
                          stat.S_IWOTH | stat.S_IRWXU)
 
-
     con = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
         f'user={config["db"]["user"]} '
@@ -524,10 +522,10 @@ if __name__ == "__main__":
     cur = con.cursor()
 
     # ********************** #
-    # For development 
-    # psycopg2.errors.DependentObjectsStillExist: 
+    # For development
+    # psycopg2.errors.DependentObjectsStillExist:
     # cannot drop table runners because other objects depend on it
-    # DETAIL:  constraint fk_runners on table distances 
+    # DETAIL:  constraint fk_runners on table distances
     # depends on table runners
 
     # drop_runners_table = '''
@@ -591,7 +589,7 @@ if __name__ == "__main__":
         BB = get_result_hrefs_finishing_positions(D)
         while LEND > BERT:
             GR2 = next(GR1)
-            print(GR2)
+            # print(GR2)
             GRH = next(BB)
             FACTOR = len(GRH)
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
@@ -618,7 +616,7 @@ if __name__ == "__main__":
                     runner2id = cur.execute(get_runner_2_id,
                                             member_of_result_runners)
                     runner2 = cur.fetchone()
-                    print(runner2)
+                    # print(runner2)
 
                     common_data = (
                         GR2[L][0],
@@ -691,64 +689,52 @@ if __name__ == "__main__":
                 L += 1
                 COUNTER += 1
             BERT += 1
-        nor = [x['name'] for x in Y]
-        # idor = [x['runner_id'] for x in Y]
-
+        runner_ids = [int(x['runner_id']) for x in Y]
 
         # Do the SQL for one racecard at a time after we
         # have got form for all the runners instead of doing it
         # after each runner as we will have missing results
         # until the db starts to build up
 
-        # needed to create variable command as quick fix
+        # needed to create variable 'command' as quick fix
         # for error in following sql statements
 
         cwd = os.getcwd()
         command = f'cat >> {cwd}'
         commands = [f'cat >> {cwd}/{fname}' for k, fname in filenames.items()]
+        
+        # ----------------------------------------------------------- #
 
-        # comparing distances beaten between runners in nor/runners:
-        # E.G runner A beat runner B and runner E also beat runner B
-        # where runner B is in the distances table and runner A and E
-        # are in nor/runners
+        # Brief descripion of what SQL is doing :
 
-        # which pair of runners in nor have lost to another, fixed runner
-        # from nor, i.e looking for form that ties in between runners in 
-        # this racecard
+        # A Beat B
+        # E beat B
+        # where B is some runner in distances table
+        # and A and E are in runner_ids
 
-        common_runners_lose = '''
+        # IMPORTANT : How to read DISTANCES table
+        #             runner_id always beats runner_2_id
 
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                               AND D1.runner_1 != D2.runner_1
-                             WHERE D1.runner_1 = ANY (%s)
-                               AND D2.runner_1 = ANY (%s)
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        # ----------------------------------------------------------- #
 
-                         '''
-        cur.execute(
-            common_runners_lose,
-            (nor, nor, RD, RD, RD, RD, commands[0])
-            )
+        # find when runners from current racecard
+        # have faced each other in the SAME events
+        # and beaten some other runner
+        # also in the current racecard
 
-        common_runners_lose_2 = '''
+        same_event_win = '''
 
                         COPY(
                             SELECT * FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.runner_id != D2.runner_id
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
-                               AND D1.runner_1 != D2.runner_1
-                             WHERE D1.runner_id = ANY (SELECT runner_id FROM RUNNERS)
-                               AND D2.runner_id = ANY (SELECT runner_id FROM RUNNERS)
+                             WHERE D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -757,77 +743,57 @@ if __name__ == "__main__":
                          '''
 
         cur.execute(
-            common_runners_lose_2,
-            (RD, RD, RD, RD, commands[0])
+            same_event_win,
+            (runner_ids, runner_ids, runner_ids, runner_ids,
+             RD, RD, RD, RD, commands[0])
             )
 
-#         common_runners_lose = '''
+        # find when runners from current racecard
+        # have faced each other in DIFFERENT events
+        # and beaten some other runner
+        # also in the current racecard
 
-#                         COPY(
-#                             SELECT IF(D1.runner_2_id = D2.runner_2_id AND D1.event_raceInstanceUID = D2.event_raceInstanceUID,
-#                                       (SELECT * FROM DISTANCES D1
-#                                        INNER JOIN DISTANCES D2
-#                                           ON
-#                                           D1.runner_1 != D2.runner_1
-#                                        WHERE D1.runner_1 = ANY (%s)
-#                                          AND D2.runner_1 = ANY (%s)
-#                                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-#                                          AND D2.event_distance BETWEEN %s - 2 AND %s + 2) lol,
+        not_same_event_win = '''
 
-#                                       (SELECT * FROM DISTANCES D1
-#                                        INNER JOIN DISTANCES D2
-#                                           ON
-#                                           D1.runner_2 != D2.runner_2
-#                                        WHERE D1.runner_2 = ANY (%s)
-#                                          AND D2.runner_2 = ANY (%s)
-#                                          AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-#                                          AND D2.event_distance BETWEEN %s - 2 AND %s + 2) lmao)
-#                                )
-#                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.runner_id != D2.runner_id
+                               AND D1.event_raceInstanceUID !=\
+                                   D2.event_raceInstanceUID
+                             WHERE D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-#                          '''
-                         
-        # common_runners_lose = '''
+                         '''
 
-        #                 COPY(
-        #                     SELECT *,
-        #                       CASE
-        #                           WHEN D1.runner_2_id = D2.runner_2_id
-        #                           AND D1.event_raceInstanceUID = D2.event_raceInstanceUID
-        #                           THEN
-        #                           (SELECT * FROM DISTANCES D1 INNER JOIN DISTANCES D2
-        #                            ON D1.runner_1 != D2.runner_1
-        #                            WHERE D1.event_distance BETWEEN %s - 2 AND %s + 2
-        #                            AND D2.event_distance BETWEEN %s - 2 AND %s + 2) tbl1
+        cur.execute(
+            not_same_event_win,
+            (runner_ids, runner_ids, runner_ids, runner_ids,
+             RD, RD, RD, RD, commands[0])
+            )
 
-                              
-        #                           WHEN D1.runner_1_id = D2.runner_1_id
-        #                           AND D1.event_raceInstanceUID = D2.event_raceInstanceUID
-        #                           THEN
-        #                           (SELECT * FROM DISTANCES D1 INNER JOIN DISTANCES D2
-        #                            ON D1.runner_2 != D2.runner_2
-        #                            WHERE D1.event_distance BETWEEN %s - 2 AND %s + 2
-        #                            AND D2.event_distance BETWEEN %s - 2 AND %s + 2) tbl2
-        #                     FROM DISTANCES D1 INNER JOIN DISTANCES D2 
-                            
-        #                        )
-        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        # opposite of same_event_win
 
-        #                  '''
-        # which pair of runners in nor have beaten another, fixed runner
-        # from the runners table
-
-        common_runners_win = '''
+        same_event_lose = '''
 
                         COPY(
                             SELECT * FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_id = D2.runner_id
+                               AND D1.runner_2_id != D2.runner_2_id
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
-                               AND D1.runner_2 != D2.runner_2
-                             WHERE D1.runner_2 = ANY (%s)
-                               AND D2.runner_2 = ANY (%s)
+                             WHERE D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
+                               AND D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -836,11 +802,73 @@ if __name__ == "__main__":
                          '''
 
         cur.execute(
-            common_runners_win,
-            (nor, nor, RD, RD, RD, RD, commands[2])
+            same_event_win,
+            (runner_ids, runner_ids, runner_ids, runner_ids,
+             RD, RD, RD, RD, commands[0])
+            )
+
+        # opposite of not_same_event_win
+
+        not_same_event_lose = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_id = D2.runner_id
+                               AND D1.runner_2_id != D2.runner_2_id
+                               AND D1.event_raceInstanceUID !=\
+                                   D2.event_raceInstanceUID
+                             WHERE D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
+                               AND D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            not_same_event_win,
+            (runner_ids, runner_ids, runner_ids, runner_ids,
+             RD, RD, RD, RD, commands[0])
+            )
+
+        # find when runners from current racecard
+        # have beaten some other runner from RUNNERS table
+        # but not in runner_ids(as we already have them from above)
+
+        against_all_runners_in_db = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.runner_id != D2.runner_id
+                             WHERE D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN (%s))
+                               AND D2.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN (%s))
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            against_all_runners_in_db,
+            (runner_ids, runner_ids, runner_ids, runner_ids, RD, RD, RD, RD,
+             commands[0])
             )
 
     V += 1
     cur.close()
     con.close()
-
