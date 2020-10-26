@@ -109,7 +109,8 @@ def form_headers_and_query():
         'Sec-Fetch-Dest': 'empty',
         'dnt': '1'
     }
-
+    # Not interested in form_id but the existence of record
+ 
     look_for_form_id = '''
                 SELECT form_id
                 FROM DISTANCES
@@ -119,7 +120,6 @@ def form_headers_and_query():
                 AND event_class = %s
                 AND event_distance = %s
                 AND event_going = %s
-                AND runner_comment = %s
                 AND runner_id = %s
                 '''
     return form_profile_headers, look_for_form_id
@@ -323,7 +323,7 @@ def get_rows_in_form_table(form_links):
                     # check to see of row already exists
                     # in distances table
 
-                    data = (*form_line, form_link.split("/")[6])
+                    data = (*form_line[:-1], form_link.split("/")[6])
                     cur.execute(sql, data)
 
                     # if no such row exists, append to list
@@ -373,11 +373,17 @@ def get_result_hrefs_finishing_positions(form_links):
                     dict_attr[attr]['rpCloseUpComment']
                     )
 
-                # because execute accepts tuples as arguments
-                # and the first parameter form_line is already
-                # a tuple we need to unpack it first using *
-
-                data = (*form_line, form_link.split("/")[6])
+                # unpack it first using *
+                # secondly, need to leave the comment out
+                # due to european form not having comments
+                # E.G Say we have this row already in distances db
+                # (15675, 'date', 'location' .... 'None') 
+                # where dict_attr['rpCloseUpComment'] = 'None' 
+                # The next time we run get_rows_in_form_table
+                # the sql will be looking for a row that matches
+                # but None does not equal None
+             
+                data = (*form_line[:-1], form_link.split("/")[6])
                 cur.execute(sql, data)
                 fet = cur.fetchall()
                 if len(fet) == 0:
