@@ -307,7 +307,7 @@ def get_rows_in_form_table(form_links):
                 if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
                         or dict_attr[attr]['raceOutcomeCode'] == 'NR'
                         or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
-                        or re.search("PTP",
+                        or re.search("PTP|NHF",
                                      dict_attr[attr]['raceDescription'])
                         ):
                     form_line = (
@@ -543,33 +543,33 @@ if __name__ == "__main__":
     # )
     # '''
 
-#     cur.execute(create_runners)
-#     con.commit()
+    # cur.execute(create_runners)
+    # con.commit()
 
-#     create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-#     CREATE TABLE distances(
-#     form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-#     event_raceInstanceUID INT,
-#     event_date DATE,
-#     event_location TEXT,
-#     event_class TEXT,
-#     event_distance REAL,
-#     event_going TEXT,
-#     runner_id INT,
-#     runner_1 TEXT,
-#     runner_2 TEXT,
-#     runner_2_id INT,
-#     distance_beaten REAL,
-#     runner_comment TEXT,
-#     CONSTRAINT fk_runners
-#         FOREIGN KEY(runner_id)
-#             REFERENCES RUNNERS(runner_id)
-#             ON DELETE CASCADE
-#     )
-#     '''
+    # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+    # CREATE TABLE distances(
+    # form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    # event_raceInstanceUID INT,
+    # event_date DATE,
+    # event_location TEXT,
+    # event_class TEXT,
+    # event_distance REAL,
+    # event_going TEXT,
+    # runner_id INT,
+    # runner_1 TEXT,
+    # runner_2 TEXT,
+    # runner_2_id INT,
+    # distance_beaten REAL,
+    # runner_comment TEXT,
+    # CONSTRAINT fk_runners
+    #     FOREIGN KEY(runner_id)
+    #         REFERENCES RUNNERS(runner_id)
+    #         ON DELETE CASCADE
+    # )
+    # '''
 
-#     cur.execute(create_distances)
-#     con.commit()
+    # cur.execute(create_distances)
+    # con.commit()
 
     A = get_links()
     B = next(A)  # List of racecards
@@ -776,7 +776,7 @@ if __name__ == "__main__":
         cur.execute(
             not_same_event_win,
             (runner_ids, runner_ids, runner_ids, runner_ids,
-             RD, RD, RD, RD, commands[0])
+             RD, RD, RD, RD, commands[1])
             )
 
         # opposite of same_event_win
@@ -804,7 +804,7 @@ if __name__ == "__main__":
         cur.execute(
             same_event_win,
             (runner_ids, runner_ids, runner_ids, runner_ids,
-             RD, RD, RD, RD, commands[0])
+             RD, RD, RD, RD, commands[2])
             )
 
         # opposite of not_same_event_win
@@ -832,42 +832,42 @@ if __name__ == "__main__":
         cur.execute(
             not_same_event_win,
             (runner_ids, runner_ids, runner_ids, runner_ids,
-             RD, RD, RD, RD, commands[0])
+             RD, RD, RD, RD, commands[3])
             )
 
         # find when runners from current racecard
         # have beaten some other runner from RUNNERS table
         # but not in runner_ids(as we already have them from above)
 
-        against_all_runners_in_db = '''
+        # against_all_runners_in_db = '''
 
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.runner_id != D2.runner_id
-                             WHERE D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
-                               AND D1.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN (%s))
-                               AND D2.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN (%s))
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        #                 COPY(
+        #                     SELECT * FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                      WHERE D1.runner_id = ANY (%s)
+        #                        AND D2.runner_id = ANY (%s)
+        #                        AND D1.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN (%s))
+        #                        AND D2.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN (%s))
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-                         '''
+        #                  '''
 
-        cur.execute(
-            against_all_runners_in_db,
-            (runner_ids, runner_ids, runner_ids, runner_ids, RD, RD, RD, RD,
-             commands[0])
-            )
+        # cur.execute(
+        #     against_all_runners_in_db,
+        #     (runner_ids, runner_ids, runner_ids, runner_ids, RD, RD, RD, RD,
+        #      commands[0])
+        #     )
 
     V += 1
     cur.close()
