@@ -506,8 +506,12 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    filenames = {'tb': 'table.csv', 'tb1': 'table1.csv',
-                 'tb2': 'table2.csv', 'tb3': 'table3.csv'}
+    filenames = {
+            'tb': 'table.csv', 'tb1': 'table1.csv',
+            'tb2': 'table2.csv', 'tb3': 'table3.csv',
+            'tb4': 'table4.csv', 'tb5': 'table5.csv',
+            'tb6': 'table6.csv', 'tb7': 'table7.csv',
+            }
     cwd = os.getcwd()
     for k, fname in filenames.items():
         try:
@@ -712,11 +716,19 @@ if __name__ == "__main__":
         # A Beat B
         # E beat B
         # where B is some runner in distances table
-        # and A and E are in RUNNER_IDs
+        # and A and E are in RUNNER_IDs(First 4 sql statements
+        # or in the RUNNERS db(next 4 sql statements)
+        # Allows to compare distances beaten by another
+        # fixed runner
 
         # IMPORTANT : How to read DISTANCES table
-        #             runner_id always beats runner_2_id
-
+        #             negative distance means runner_id lost
+        #             positive distance means runner_id won
+        #             E.G ----------------------------------------
+        #                 runner_id   runner_2_id  distance_beaten     
+        #                 ----------------------------------------
+        #                 978623      234356       -5  
+        #             should be read as 978623 lost to 234356 by 5
         # ----------------------------------------------------------- #
 
         # find when runners from current racecard
@@ -781,7 +793,7 @@ if __name__ == "__main__":
              RD, RD, RD, RD, commands[1])
             )
 
-        # opposite of same_event_win
+        
 
         same_event_lose = '''
 
@@ -809,7 +821,6 @@ if __name__ == "__main__":
              RD, RD, RD, RD, commands[2])
             )
 
-        # opposite of not_same_event_win
 
         not_same_event_lose = '''
 
@@ -840,36 +851,135 @@ if __name__ == "__main__":
         # find when runners from current racecard
         # have beaten some other runner from RUNNERS table
         # but not in RUNNER_IDs(as we already have them from above)
+        # One for t
 
-        # against_all_runners_in_db = '''
+        win_against_runners_in_db = '''
 
-        #                 COPY(
-        #                     SELECT * FROM DISTANCES D1
-        #                      INNER JOIN DISTANCES D2
-        #                         ON D1.runner_2_id = D2.runner_2_id
-        #                        AND D1.runner_id != D2.runner_id
-        #                      WHERE D1.runner_id = ANY (%s)
-        #                        AND D2.runner_id = ANY (%s)
-        #                        AND D1.runner_2_id = ANY (SELECT runner_id
-        #                                                    FROM RUNNERS
-        #                                                   WHERE runner_id
-        #                                                  NOT IN (%s))
-        #                        AND D2.runner_2_id = ANY (SELECT runner_id
-        #                                                    FROM RUNNERS
-        #                                                   WHERE runner_id
-        #                                                  NOT IN (%s))
-        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-        #                        )
-        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.runner_id != D2.runner_id
+                             WHERE D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D2.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D1.event_raceInstanceUID =\
+                                   D2.event_raceInstanceUID
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-        #                  '''
+                         '''
 
-        # cur.execute(
-        #     against_all_runners_in_db,
-        #     (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
-        #      commands[0])
-        #     )
+        cur.execute(
+            win_against_runners_in_db,
+            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
+             commands[4])
+            )
+
+        win_against_runners_in_db_2 = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_2_id = D2.runner_2_id
+                               AND D1.runner_id != D2.runner_id
+                             WHERE D1.runner_id = ANY (%s)
+                               AND D2.runner_id = ANY (%s)
+                               AND D1.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D2.runner_2_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D1.event_raceInstanceUID !=\
+                                   D2.event_raceInstanceUID
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            win_against_runners_in_db_2,
+            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
+             commands[5])
+            )
+
+        lose_against_runners_in_db = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_id = D2.runner_id
+                               AND D1.runner_2_id != D2.runner_2_id
+                             WHERE D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
+                               AND D1.runner_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D2.runner_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D1.event_raceInstanceUID =\
+                                   D2.event_raceInstanceUID
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            win_against_runners_in_db,
+            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
+             commands[6])
+            )
+
+        lose_against_runners_in_db_2 = '''
+
+                        COPY(
+                            SELECT * FROM DISTANCES D1
+                             INNER JOIN DISTANCES D2
+                                ON D1.runner_id = D2.runner_id
+                               AND D1.runner_2_id != D2.runner_2_id
+                             WHERE D1.runner_2_id = ANY (%s)
+                               AND D2.runner_2_id = ANY (%s)
+                               AND D1.runner_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D2.runner_id = ANY (SELECT runner_id
+                                                           FROM RUNNERS
+                                                          WHERE runner_id
+                                                         NOT IN ANY (%s))
+                               AND D1.event_raceInstanceUID !=\
+                                   D2.event_raceInstanceUID
+                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               )
+                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+                         '''
+
+        cur.execute(
+            win_against_runners_in_db,
+            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
+             commands[7])
+            )
 
     V += 1
     cur.close()
