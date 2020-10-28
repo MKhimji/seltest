@@ -265,8 +265,8 @@ def process_links(racecards):
                     ON CONFLICT (runner_id) DO NOTHING;
                     '''
                     for runner_id_and_runner in data:
-                        cur.execute(look_for_runners, runner_id_and_runner)
-                        con.commit()
+                        CUR.execute(look_for_runners, runner_id_and_runner)
+                        CON.commit()
                 except (requests.ConnectTimeout, requests.HTTPError,
                         requests.ReadTimeout, requests.Timeout,
                         requests.ConnectionError) as e:
@@ -324,13 +324,13 @@ def get_rows_in_form_table(form_links):
                     # in distances table
 
                     data = (*form_line[:-1], form_link.split("/")[6])
-                    cur.execute(sql, data)
+                    CUR.execute(sql, data)
 
                     # if no such row exists, append to list
                     # else go back to for attr in dict_attr
                     # and check to see if next form_line is in db
 
-                    if len(cur.fetchall()) == 0:
+                    if len(CUR.fetchall()) == 0:
                         form_line_list.append(form_line)
                     else:
                         continue
@@ -377,15 +377,15 @@ def get_result_hrefs_finishing_positions(form_links):
                 # secondly, need to leave the comment out
                 # due to european form not having comments
                 # E.G Say we have this row already in distances db
-                # (15675, 'date', 'location' .... 'None') 
-                # where dict_attr['rpCloseUpComment'] = 'None' 
+                # (15675, 'date', 'location' .... 'None')
+                # where dict_attr['rpCloseUpComment'] = 'None'
                 # The next time we run get_rows_in_form_table
                 # the sql will be looking for a row that matches
                 # but None does not equal None
-             
+
                 data = (*form_line[:-1], form_link.split("/")[6])
-                cur.execute(sql, data)
-                fet = cur.fetchall()
+                CUR.execute(sql, data)
+                fet = CUR.fetchall()
                 if len(fet) == 0:
                     try:
                         href_and_pos = (
@@ -506,30 +506,30 @@ def take(n, iterable):
 
 if __name__ == "__main__":
 
-    filenames = {
-            'tb': 'table.csv', 'tb1': 'table1.csv',
-            'tb2': 'table2.csv', 'tb3': 'table3.csv',
-            'tb4': 'table4.csv', 'tb5': 'table5.csv',
-            'tb6': 'table6.csv', 'tb7': 'table7.csv',
-            }
-    cwd = os.getcwd()
-    for k, fname in filenames.items():
+    FILENAMES = {
+        'tb': 'table.csv', 'tb1': 'table1.csv',
+        'tb2': 'table2.csv', 'tb3': 'table3.csv',
+        'tb4': 'table4.csv', 'tb5': 'table5.csv',
+        'tb6': 'table6.csv', 'tb7': 'table7.csv',
+        }
+    CWD = os.getcwd()
+    for k, fname in FILENAMES.items():
         try:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
-                os.chmod(f'{cwd}/{fname}',
+                os.chmod(f'{CWD}/{fname}',
                          stat.S_IWOTH | stat.S_IRWXU)
         except FileNotFoundError:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
-                os.chmod('{cwd}/{fname}',
+                os.chmod('{CWD}/{fname}',
                          stat.S_IWOTH | stat.S_IRWXU)
 
-    con = psycopg2.connect(
+    CON = psycopg2.connect(
         f'dbname={config["db"]["dbname"]} '
         f'user={config["db"]["user"]} '
         f'password={config["db"]["password"]}'
         )
 
-    cur = con.cursor()
+    CUR = CON.cursor()
 
     # ********************** #
     # For development
@@ -590,7 +590,7 @@ if __name__ == "__main__":
     while V < LENB:
         D = next(C)  # form profile hrefs
         LEND = len(D)
-        Y = next(C)  # names/id's_of_runners
+        Y = next(C)  # {names : id's_of_runners}
         RD = next(C)  # racecard_distance_text
         BERT = 0
         GR1 = get_rows_in_form_table(D)
@@ -615,16 +615,17 @@ if __name__ == "__main__":
                     # could return 2 id's if there
                     # exists two runners with the same name
                     # but different id's
-                    get_runner_2_id = '''
+
+                    GET_RUNNER_2_ID = '''
                             SELECT runner_id
                               FROM RUNNERS
                              WHERE runner = %s
                             '''
-                    member_of_result_runners = (M[0][N], )
-                    cur.execute(get_runner_2_id,
-                                member_of_result_runners)
-                    runner2 = cur.fetchone()
-                    common_data = (
+                    MEMBER_OF_RESULT_RUNNERS = (M[0][N], )
+                    CUR.execute(GET_RUNNER_2_ID,
+                                MEMBER_OF_RESULT_RUNNERS)
+                    ID_RUNNER2 = CUR.fetchone()
+                    COMMON_DATA = (
                         GR2[L][0],
                         GR2[L][1],
                         GR2[L][2],
@@ -634,16 +635,16 @@ if __name__ == "__main__":
                         Y[BERT]['runner_id'],
                         Y[BERT]['name'],
                         M[0][N],
-                        runner2
+                        ID_RUNNER2
                         )
 
                     # if the runner finished first
 
                     if GRH[0][1] == 1:
-                        sum_of_distances = sum(M[1][:Z+1])
-                        names_and_distance_between_runners_tuple = (
-                            *common_data,
-                            str(sum_of_distances),
+                        SUM_OF_DISTANCES = sum(M[1][:Z+1])
+                        FORM_ROW = (
+                            *COMMON_DATA,
+                            str(SUM_OF_DISTANCES),
                             GR2[L][6]
                         )
 
@@ -651,29 +652,29 @@ if __name__ == "__main__":
 
                     if GRH[0][1] != 1:
                         if Z < R:
-                            distances_up = M[1][Z:R]
-                            names_and_distance_between_runners_tuple = (
-                                *common_data,
-                                str(-sum(distances_up)),
+                            DISTANCES_UP = M[1][Z:R]
+                            FORM_ROW = (
+                                *COMMON_DATA,
+                                str(-sum(DISTANCES_UP)),
                                 GR2[L][6]
                             )
                         if Z == R:
-                            sum_of_distances = M[1][R]
-                            names_and_distance_between_runners_tuple = (
-                                *common_data,
-                                str(sum_of_distances),
+                            SUM_OF_DISTANCES = M[1][R]
+                            FORM_ROW = (
+                                *COMMON_DATA,
+                                str(SUM_OF_DISTANCES),
                                 GR2[L][6]
                             )
                         if Z > R:
-                            distances_down = M[1][R:Z+1]
-                            names_and_distance_between_runners_tuple = (
-                                *common_data,
-                                str(sum(distances_down)),
+                            DISTANCES_DOWN = M[1][R:Z+1]
+                            FORM_ROW = (
+                                *COMMON_DATA,
+                                str(sum(DISTANCES_DOWN)),
                                 GR2[L][6]
                                 )
                     N += 1
                     Z += 1
-                    print(names_and_distance_between_runners_tuple)
+                    print(FORM_ROW)
                     INSERT_FORM_ROW = '''
                                  INSERT INTO DISTANCES(
                                  event_raceInstanceUID,
@@ -687,28 +688,27 @@ if __name__ == "__main__":
                                  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                                  );
                                  '''
-                    cur.execute(
+                    CUR.execute(
                         INSERT_FORM_ROW,
-                        names_and_distance_between_runners_tuple
+                        FORM_ROW
                         )
-                    con.commit()
+                    CON.commit()
                 L += 1
                 COUNTER += 1
             BERT += 1
-        RUNNER_IDs = [int(x['runner_id']) for x in Y]
+        RUNNER_IDS = [int(x['runner_id']) for x in Y]
 
         # Do the SQL for one racecard at a time after we
         # have got form for all the runners instead of doing it
         # after each runner as we will have missing results
         # until the db starts to build up
 
-        # needed to create variable 'command' as quick fix
+        # needed to create variable 'COMMAND' as quick fix
         # for error in following sql statements
 
-        cwd = os.getcwd()
-        command = f'cat >> {cwd}'
-        commands = [f'cat >> {cwd}/{fname}' for k, fname in filenames.items()]
-        
+        COMMAND = f'cat >> {CWD}'
+        COMMANDS = [f'cat >> {CWD}/{fname}' for k, fname in FILENAMES.items()]
+
         # ----------------------------------------------------------- #
 
         # Brief descripion of what SQL is doing :
@@ -716,7 +716,7 @@ if __name__ == "__main__":
         # A Beat B
         # E beat B
         # where B is some runner in distances table
-        # and A and E are in RUNNER_IDs(First 4 sql statements
+        # and A and E are in RUNNER_IDS(First 4 sql statements
         # or in the RUNNERS db(next 4 sql statements)
         # Allows to compare distances beaten by another
         # fixed runner
@@ -725,10 +725,11 @@ if __name__ == "__main__":
         #             negative distance means runner_id lost
         #             positive distance means runner_id won
         #             E.G ----------------------------------------
-        #                 runner_id   runner_2_id  distance_beaten     
+        #                 runner_id   runner_2_id  distance_beaten
         #                 ----------------------------------------
-        #                 978623      234356       -5  
+        #                 978623      234356       -5
         #             should be read as 978623 lost to 234356 by 5
+        #             if the -5 was +5 then read as 978623 beat 234356 by 5
         # ----------------------------------------------------------- #
 
         # find when runners from current racecard
@@ -756,10 +757,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             same_event_win,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs,
-             RD, RD, RD, RD, commands[0])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
+             RD, RD, RD, RD, COMMANDS[0])
             )
 
         # find when runners from current racecard
@@ -787,10 +788,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             not_same_event_win,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs,
-             RD, RD, RD, RD, commands[1])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
+             RD, RD, RD, RD, COMMANDS[1])
             )
 
         
@@ -815,10 +816,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             same_event_win,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs,
-             RD, RD, RD, RD, commands[2])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
+             RD, RD, RD, RD, COMMANDS[2])
             )
 
 
@@ -842,15 +843,15 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             not_same_event_win,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs,
-             RD, RD, RD, RD, commands[3])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
+             RD, RD, RD, RD, COMMANDS[3])
             )
 
         # find when runners from current racecard
         # have beaten some other runner from RUNNERS table
-        # but not in RUNNER_IDs(as we already have them from above)
+        # but not in RUNNER_IDS(as we already have them from above)
         # One for t
 
         win_against_runners_in_db = '''
@@ -879,10 +880,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             win_against_runners_in_db,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
-             commands[4])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+             COMMANDS[4])
             )
 
         win_against_runners_in_db_2 = '''
@@ -911,10 +912,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             win_against_runners_in_db_2,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
-             commands[5])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+             COMMANDS[5])
             )
 
         lose_against_runners_in_db = '''
@@ -943,10 +944,10 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             win_against_runners_in_db,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
-             commands[6])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+             COMMANDS[6])
             )
 
         lose_against_runners_in_db_2 = '''
@@ -975,12 +976,12 @@ if __name__ == "__main__":
 
                          '''
 
-        cur.execute(
+        CUR.execute(
             win_against_runners_in_db,
-            (RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RUNNER_IDs, RD, RD, RD, RD,
-             commands[7])
+            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+             COMMANDS[7])
             )
 
     V += 1
-    cur.close()
-    con.close()
+    CUR.close()
+    CON.close()
