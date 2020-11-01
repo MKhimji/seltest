@@ -323,7 +323,18 @@ def get_rows_in_form_table(form_links):
                     # check to see of row already exists
                     # in distances table
 
+                    # unpack it first using *
+                    # secondly, need to leave the comment out
+                    # due to european form not having comments
+                    # E.G Say we have this row already in distances db
+                    # (15675, 'date', 'location' .... 'None')
+                    # where dict_attr['rpCloseUpComment'] = 'None'
+                    # The next time we run get_rows_in_form_table
+                    # the sql will be looking for a row that matches
+                    # but None does not equal None
+
                     data = (*form_line[:-1], form_link.split("/")[6])
+                    print(data)
                     CUR.execute(sql, data)
 
                     # if no such row exists, append to list
@@ -360,7 +371,7 @@ def get_result_hrefs_finishing_positions(form_links):
             if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
                     or dict_attr[attr]['raceOutcomeCode'] == 'NR'
                     or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
-                    or re.search("PTP",
+                    or re.search("PTP|NHF",
                                  dict_attr[attr]['raceDescription'])
                     ):
                 form_line = (
@@ -372,16 +383,6 @@ def get_result_hrefs_finishing_positions(form_links):
                     dict_attr[attr]['goingTypeServicesDesc'],
                     dict_attr[attr]['rpCloseUpComment']
                     )
-
-                # unpack it first using *
-                # secondly, need to leave the comment out
-                # due to european form not having comments
-                # E.G Say we have this row already in distances db
-                # (15675, 'date', 'location' .... 'None')
-                # where dict_attr['rpCloseUpComment'] = 'None'
-                # The next time we run get_rows_in_form_table
-                # the sql will be looking for a row that matches
-                # but None does not equal None
 
                 data = (*form_line[:-1], form_link.split("/")[6])
                 CUR.execute(sql, data)
@@ -411,6 +412,7 @@ def get_result_hrefs_finishing_positions(form_links):
                             "//a[contains(@class, "
                             "'rp-horseTable__horse__name')]"
                         )
+
                         # runners_in_results returns the order
                         # automatically so just get the index
                         # then add 1 because indexes start at 0 and
@@ -500,7 +502,9 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
 
 def take(n, iterable):
+
     "Return first n items of the iterable as a list"
+
     return list(itertools.islice(iterable, n))
 
 
@@ -512,7 +516,9 @@ if __name__ == "__main__":
         'tb4': 'table4.csv', 'tb5': 'table5.csv',
         'tb6': 'table6.csv', 'tb7': 'table7.csv',
         }
+
     CWD = os.getcwd()
+
     for k, fname in FILENAMES.items():
         try:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
@@ -541,8 +547,8 @@ if __name__ == "__main__":
     # drop_runners_table = '''
     # DROP TABLE runners CASCADE;
     # '''
-    # cur.execute(drop_runners_table)
-    # con.commit()
+    # CUR.execute(drop_runners_table)
+    # CON.commit()
 
     # ********************** #
 
@@ -553,8 +559,8 @@ if __name__ == "__main__":
     # )
     # '''
 
-    # cur.execute(create_runners)
-    # con.commit()
+    # CUR.execute(create_runners)
+    # CON.commit()
 
     # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
     # CREATE TABLE distances(
@@ -578,8 +584,8 @@ if __name__ == "__main__":
     # )
     # '''
 
-    # cur.execute(create_distances)
-    # con.commit()
+    # CUR.execute(create_distances)
+    # CON.commit()
 
     A = get_links()
     B = next(A)  # List of racecards
@@ -591,6 +597,7 @@ if __name__ == "__main__":
         D = next(C)  # form profile hrefs
         LEND = len(D)
         Y = next(C)  # {names : id's_of_runners}
+        print(Y)
         RD = next(C)  # racecard_distance_text
         BERT = 0
         GR1 = get_rows_in_form_table(D)
@@ -730,6 +737,7 @@ if __name__ == "__main__":
         #                 978623      234356       -5
         #             should be read as 978623 lost to 234356 by 5
         #             if the -5 was +5 then read as 978623 beat 234356 by 5
+
         # ----------------------------------------------------------- #
 
         # find when runners from current racecard
