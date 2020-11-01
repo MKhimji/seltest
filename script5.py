@@ -702,8 +702,12 @@ if __name__ == "__main__":
                 L += 1
                 COUNTER += 1
             BERT += 1
+
+        # In the SQL statements below ANY doesn't work
+        # with lists so convert to tuple.
+
         RUNNER_IDS = tuple([x['runner_id'] for x in Y])
-        print(RUNNER_IDS)
+        # print(RUNNER_IDS)
 
         # Do the SQL for one racecard at a time after we
         # have got form for all the runners instead of doing it
@@ -937,13 +941,13 @@ if __name__ == "__main__":
                              WHERE D1.runner_2_id IN %s %s
                                AND D2.runner_2_id IN %s
                                AND D1.runner_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
+                                                         FROM RUNNERS
+                                                        WHERE runner_id
+                                                       NOT IN %s)
                                AND D2.runner_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
+                                                         FROM RUNNERS
+                                                        WHERE runner_id
+                                                       NOT IN %s)
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
@@ -969,14 +973,14 @@ if __name__ == "__main__":
                              WHERE D1.runner_2_id IN %s
                                AND D2.runner_2_id IN %s
                                AND D1.runner_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
+                                                         FROM RUNNERS
+                                                        WHERE runner_id
+                                                       NOT IN %s)
                                                          
                                AND D2.runner_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
+                                                         FROM RUNNERS
+                                                        WHERE runner_id
+                                                       NOT IN %s)
                                AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
