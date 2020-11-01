@@ -247,7 +247,7 @@ def process_links(racecards):
                     form_links = [f'{base_url}{x}/form' for x in lst
                                   if not (x in seen or seen.add(x))]
                     names_of_runners = [{'name': y.split("/")[7],
-                                         'runner_id': y.split("/")[6]}
+                                         'runner_id': int(y.split("/")[6])}
                                         for y in form_links]
                     data = (
                         list(
@@ -333,8 +333,7 @@ def get_rows_in_form_table(form_links):
                     # the sql will be looking for a row that matches
                     # but None does not equal None
 
-                    data = (*form_line[:-1], form_link.split("/")[6])
-                    print(data)
+                    data = (*form_line[:-1], int(form_link.split("/")[6]))
                     CUR.execute(sql, data)
 
                     # if no such row exists, append to list
@@ -384,7 +383,7 @@ def get_result_hrefs_finishing_positions(form_links):
                     dict_attr[attr]['rpCloseUpComment']
                     )
 
-                data = (*form_line[:-1], form_link.split("/")[6])
+                data = (*form_line[:-1], int(form_link.split("/")[6]))
                 CUR.execute(sql, data)
                 fet = CUR.fetchall()
                 if len(fet) == 0:
@@ -552,37 +551,37 @@ if __name__ == "__main__":
 
     # ********************** #
 
-    # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-    # CREATE TABLE runners(
-    # runner_id INT PRIMARY KEY,
-    # runner VARCHAR(50)
-    # )
-    # '''
+#     create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+#     CREATE TABLE runners(
+#     runner_id INT PRIMARY KEY,
+#     runner VARCHAR(50)
+#     )
+#     '''
 
-    # CUR.execute(create_runners)
-    # CON.commit()
+#     CUR.execute(create_runners)
+#     CON.commit()
 
-    # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-    # CREATE TABLE distances(
-    # form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    # event_raceInstanceUID INT,
-    # event_date DATE,
-    # event_location TEXT,
-    # event_class TEXT,
-    # event_distance REAL,
-    # event_going TEXT,
-    # runner_id INT,
-    # runner_1 TEXT,
-    # runner_2 TEXT,
-    # runner_2_id INT,
-    # distance_beaten REAL,
-    # runner_comment TEXT,
-    # CONSTRAINT fk_runners
-    #     FOREIGN KEY(runner_id)
-    #         REFERENCES RUNNERS(runner_id)
-    #         ON DELETE CASCADE
-    # )
-    # '''
+#     create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+#     CREATE TABLE distances(
+#     form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+#     event_raceInstanceUID INT,
+#     event_date DATE,
+#     event_location TEXT,
+#     event_class TEXT,
+#     event_distance REAL,
+#     event_going TEXT,
+#     runner_id INT,
+#     runner_1 TEXT,
+#     runner_2 TEXT,
+#     runner_2_id INT,
+#     distance_beaten REAL,
+#     runner_comment TEXT,
+#     CONSTRAINT fk_runners
+#         FOREIGN KEY(runner_id)
+#             REFERENCES RUNNERS(runner_id)
+#             ON DELETE CASCADE
+#     )
+#     '''
 
     # CUR.execute(create_distances)
     # CON.commit()
@@ -703,7 +702,8 @@ if __name__ == "__main__":
                 L += 1
                 COUNTER += 1
             BERT += 1
-        RUNNER_IDS = [int(x['runner_id']) for x in Y]
+        RUNNER_IDS = tuple([x['runner_id'] for x in Y])
+        print(RUNNER_IDS)
 
         # Do the SQL for one racecard at a time after we
         # have got form for all the runners instead of doing it
@@ -754,10 +754,10 @@ if __name__ == "__main__":
                                AND D1.runner_id != D2.runner_id
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
-                             WHERE D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
-                               AND D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
+                             WHERE D1.runner_id IN %s
+                               AND D2.runner_id IN %s
+                               AND D1.runner_2_id IN %s
+                               AND D2.runner_2_id IN %s
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -785,10 +785,10 @@ if __name__ == "__main__":
                                AND D1.runner_id != D2.runner_id
                                AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
-                             WHERE D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
-                               AND D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
+                             WHERE D1.runner_id IN %s
+                               AND D2.runner_id IN %s
+                               AND D1.runner_2_id IN %s
+                               AND D2.runner_2_id IN %s
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -813,10 +813,10 @@ if __name__ == "__main__":
                                AND D1.runner_2_id != D2.runner_2_id
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
-                             WHERE D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
-                               AND D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
+                             WHERE D1.runner_2_id IN %s
+                               AND D2.runner_2_id IN %s
+                               AND D1.runner_id IN %s
+                               AND D2.runner_id IN %s
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -840,10 +840,10 @@ if __name__ == "__main__":
                                AND D1.runner_2_id != D2.runner_2_id
                                AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
-                             WHERE D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
-                               AND D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
+                             WHERE D1.runner_2_id IN %s
+                               AND D2.runner_2_id IN %s
+                               AND D1.runner_id IN %s
+                               AND D2.runner_id IN %s
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
                                AND D2.event_distance BETWEEN %s - 2 AND %s + 2
                                )
@@ -869,16 +869,17 @@ if __name__ == "__main__":
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
-                             WHERE D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
+                             WHERE D1.runner_id IN %s
+                               AND D2.runner_id IN %s
                                AND D1.runner_2_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
+                                                         
                                AND D2.runner_2_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
@@ -901,16 +902,16 @@ if __name__ == "__main__":
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
-                             WHERE D1.runner_id = ANY (%s)
-                               AND D2.runner_id = ANY (%s)
+                             WHERE D1.runner_id IN %s
+                               AND D2.runner_id IN %s
                                AND D1.runner_2_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D2.runner_2_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
@@ -933,16 +934,16 @@ if __name__ == "__main__":
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_id = D2.runner_id
                                AND D1.runner_2_id != D2.runner_2_id
-                             WHERE D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
+                             WHERE D1.runner_2_id IN %s %s
+                               AND D2.runner_2_id IN %s
                                AND D1.runner_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D2.runner_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D1.event_raceInstanceUID =\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
@@ -965,16 +966,17 @@ if __name__ == "__main__":
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_id = D2.runner_id
                                AND D1.runner_2_id != D2.runner_2_id
-                             WHERE D1.runner_2_id = ANY (%s)
-                               AND D2.runner_2_id = ANY (%s)
+                             WHERE D1.runner_2_id IN %s
+                               AND D2.runner_2_id IN %s
                                AND D1.runner_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
+                                                         
                                AND D2.runner_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
-                                                         NOT IN ANY (%s))
+                                                         NOT IN %s)
                                AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
                                AND D1.event_distance BETWEEN %s - 2 AND %s + 2
