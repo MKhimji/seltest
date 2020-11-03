@@ -7,10 +7,10 @@ Web scraping
 import configparser
 import os
 import stat
+import time
 import re
 import itertools
 from fractions import Fraction
-from collections import namedtuple
 from selenium import webdriver
 from unidecode import unidecode
 import requests
@@ -18,30 +18,14 @@ from slugify import slugify
 from lxml import html
 import psycopg2
 
-# selenium webdriver options
 
-options = webdriver.ChromeOptions()
-options.add_argument('--headless')
-options.add_argument('--no-sandbox')
-options.add_argument('--disable-dev-shm-usage')
-options.add_argument('--user-agent=Mozilla/5.0 '
-                     '(Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 '
-                     '(KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
-options.add_argument('--Upgrade-Insecure-Requests=1')
-options.add_argument('--Accept=text/html,application/xhtml+xml,'
-                     'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
-                     'application/signed-exchange;v=b3;q=0.9')
-options.add_argument('Sec-Fetch-Site=same-origin')
-options.add_argument('Sec-Fetch-Mode=Naviagate')
-options.add_argument('Sec-Fetch-User=?1')
-options.add_argument('Sec-Fetch-Dest=document')
-options.add_argument('dnt=1')
+# First two functions are helper functions
 
+def take(n, iterable):
 
-config = configparser.ConfigParser()
-config.read('config.ini')
+    "Return first n items of the iterable as a list"
 
-base_url = f'{config["web"]["url"]}'
+    return list(itertools.islice(iterable, n))
 
 
 def scale_mile_furlong(distance):
@@ -146,10 +130,10 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'{base_url}/racecards/', headers=headers)
+    response = requests.get(f'{BASE_URL}/racecards/', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
-    all_racecards_list = [base_url + link[2] for link in links
+    all_racecards_list = [BASE_URL + link[2] for link in links
                           if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', link[2])]
     racecards = []
     counter = 0
@@ -207,7 +191,7 @@ def process_links(racecards):
         # Need to use this api url as main racecard doesnt
         # retrieve all runners at all times.
 
-        racecard_api_href = f'{base_url}/racecards/data/accordion/' \
+        racecard_api_href = f'{BASE_URL}/racecards/data/accordion/' \
                             f'{racecard_href.split("/")[7]}'
 
         try:
@@ -244,7 +228,7 @@ def process_links(racecards):
                            .split("#")[0] for link in links
                            if re.search("race-id", link[2])]
                     seen = set()
-                    form_links = [f'{base_url}{x}/form' for x in lst
+                    form_links = [f'{BASE_URL}{x}/form' for x in lst
                                   if not (x in seen or seen.add(x))]
                     names_of_runners = [{'name': y.split("/")[7],
                                          'runner_id': int(y.split("/")[6])}
@@ -259,11 +243,12 @@ def process_links(racecards):
                         )
 
                     look_for_runners = '''
-                    INSERT INTO RUNNERS
-                    OVERRIDING SYSTEM VALUE
-                    VALUES (%s, %s)
-                    ON CONFLICT (runner_id) DO NOTHING;
-                    '''
+                        INSERT INTO RUNNERS
+                        OVERRIDING SYSTEM VALUE
+                        VALUES (%s, %s)
+                        ON CONFLICT (runner_id)
+                        DO NOTHING;
+                        '''
                     for runner_id_and_runner in data:
                         CUR.execute(look_for_runners, runner_id_and_runner)
                         CON.commit()
@@ -293,14 +278,13 @@ def get_rows_in_form_table(form_links):
     """
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
-
     for form_link in form_links:
         form_line_list = []
-
-        response = requests.get(form_link, headers=request_headers)
-        json_response = response.json()
-        # don't know if this works yet
-        if json_response['form'] and json_response['raceRecords']:
+        try:
+            response = requests.get(form_link, headers=request_headers)
+            time.sleep(10)
+            json_response = response.json()
+            # don't know if this works yet
             dict_attr = json_response['form']
             for attr in dict_attr:
                 # filter out 2yo form, void events, non-runners
@@ -325,7 +309,8 @@ def get_rows_in_form_table(form_links):
 
                     # unpack it first using *
                     # secondly, need to leave the comment out
-                    # due to european form not having comments
+                    # which is the reason for the [:-1]
+                    # due to some european form not having comments
                     # E.G Say we have this row already in distances db
                     # (15675, 'date', 'location' .... 'None')
                     # where dict_attr['rpCloseUpComment'] = 'None'
@@ -346,6 +331,10 @@ def get_rows_in_form_table(form_links):
                         continue
             yield form_line_list
 
+        except (requests.ConnectTimeout, requests.HTTPError,
+                requests.ReadTimeout, requests.Timeout,
+                requests.ConnectionError) as e:
+            print(e)
 
 
 def get_result_hrefs_finishing_positions(form_links):
@@ -359,99 +348,105 @@ def get_result_hrefs_finishing_positions(form_links):
 
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
-    browser = webdriver.Chrome(options=options)
+    browser = webdriver.Chrome(options=OPTIONS)
 
     for form_link in form_links:
         href_and_pos_list = []
-        response = requests.get(form_link, headers=request_headers)
-        json_response = response.json()
-        dict_attr = json_response['form']
-        for attr in dict_attr:
-            if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
-                    or dict_attr[attr]['raceOutcomeCode'] == 'NR'
-                    or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
-                    or re.search("PTP|NHF",
-                                 dict_attr[attr]['raceDescription'])
-                    ):
-                form_line = (
-                    dict_attr[attr]['raceInstanceUid'],
-                    dict_attr[attr]['raceDatetime'][0:10],
-                    dict_attr[attr]['courseStyleName'],
-                    dict_attr[attr]['raceDescription'],
-                    dict_attr[attr]['distanceFurlong'],
-                    dict_attr[attr]['goingTypeServicesDesc'],
-                    dict_attr[attr]['rpCloseUpComment']
-                    )
-
-                data = (*form_line[:-1], int(form_link.split("/")[6]))
-                CUR.execute(sql, data)
-                fet = CUR.fetchall()
-                if len(fet) == 0:
-                    try:
-                        href_and_pos = (
-                            f'{base_url}/results'
-                            f'/{dict_attr[attr]["courseUid"]}'
-                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
-                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
-                            f'/{dict_attr[attr]["raceInstanceUid"]}',
-                            int(f'{dict_attr[attr]["raceOutcomeCode"]}')
-                        )
-                    except ValueError:
-                        # assign a number to the finishing pos
-                        # even if PU, DSQ, BD...
-                        # by going to actual results page
-                        browser.get(
-                            f'{base_url}/results'
-                            f'/{dict_attr[attr]["courseUid"]}'
-                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
-                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
-                            f'/{dict_attr[attr]["raceInstanceUid"]}')
-
-                        runners_in_results = browser.find_elements_by_xpath(
-                            "//a[contains(@class, "
-                            "'rp-horseTable__horse__name')]"
+        try:
+            response = requests.get(form_link, headers=request_headers)
+            time.sleep(10)
+            json_response = response.json()
+            dict_attr = json_response['form']
+            for attr in dict_attr:
+                if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
+                        or dict_attr[attr]['raceOutcomeCode'] == 'NR'
+                        or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
+                        or re.search("PTP|NHF",
+                                     dict_attr[attr]['raceDescription'])
+                        ):
+                    form_line = (
+                        dict_attr[attr]['raceInstanceUid'],
+                        dict_attr[attr]['raceDatetime'][0:10],
+                        dict_attr[attr]['courseStyleName'],
+                        dict_attr[attr]['raceDescription'],
+                        dict_attr[attr]['distanceFurlong'],
+                        dict_attr[attr]['goingTypeServicesDesc'],
+                        dict_attr[attr]['rpCloseUpComment']
                         )
 
-                        # runners_in_results returns the order
-                        # automatically so just get the index
-                        # then add 1 because indexes start at 0 and
-                        # finishing positions obv start at 1
+                    data = (*form_line[:-1], int(form_link.split("/")[6]))
+                    CUR.execute(sql, data)
+                    fet = CUR.fetchall()
+                    if len(fet) == 0:
+                        try:
+                            href_and_pos = (
+                                f'{BASE_URL}/results'
+                                f'/{dict_attr[attr]["courseUid"]}'
+                                f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                                f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                                f'/{dict_attr[attr]["raceInstanceUid"]}',
+                                int(f'{dict_attr[attr]["raceOutcomeCode"]}')
+                            )
+                        except ValueError:
+                            # assign a number to the finishing pos
+                            # even if PU, DSQ, BD...
+                            # by going to actual results page
+                            browser.get(
+                                f'{BASE_URL}/results'
+                                f'/{dict_attr[attr]["courseUid"]}'
+                                f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                                f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                                f'/{dict_attr[attr]["raceInstanceUid"]}')
 
-                        list_of_runners = []
-                        for runner in runners_in_results:
-                            slugify_runner_text = (
-                                (runner.text).rsplit(" ", 1)[0]) \
-                                 .replace(" ", "-")\
-                                 .replace("'", "").lower()
+                            runners_in_results = browser.find_elements_by_xpath(
+                                "//a[contains(@class, "
+                                "'rp-horseTable__horse__name')]")
 
-                            list_of_runners.append(slugify_runner_text)
-                        # print(list_of_runners)
-                        for runner in list_of_runners:
-                            if runner == form_link.split("/")[7]:
-                                # assign a number to the finishing pos
-                                # even if runner finished PU, DSQ etc
-                                pos_of_runner = list_of_runners.index(
-                                    form_link.split("/")[7]) + 1
-                                # print(pos_of_runner)
+                            # runners_in_results returns the order
+                            # automatically so just get the index
+                            # then add 1 because indexes start at 0 and
+                            # finishing positions obv start at 1
 
-                        href_and_pos = (
-                            f'{base_url}/results'
-                            f'/{dict_attr[attr]["courseUid"]}'
-                            f'/{slugify(dict_attr[attr]["courseStyleName"])}'
-                            f'/{dict_attr[attr]["raceDatetime"][0:10]}'
-                            f'/{dict_attr[attr]["raceInstanceUid"]}',
-                            pos_of_runner)
+                            list_of_runners = []
+                            for runner in runners_in_results:
+                                slugify_runner_text = (
+                                    (runner.text).rsplit(" ", 1)[0]) \
+                                     .replace(" ", "-")\
+                                     .replace("'", "").lower()
 
-                    href_and_pos_list.append(href_and_pos)
-                else:
-                    continue
-        yield href_and_pos_list
+                                list_of_runners.append(slugify_runner_text)
+                            # print(list_of_runners)
+                            for runner in list_of_runners:
+                                if runner == form_link.split("/")[7]:
+                                    # assign a number to the finishing pos
+                                    # even if runner finished PU, DSQ etc
+                                    pos_of_runner = list_of_runners.index(
+                                        form_link.split("/")[7]) + 1
+                                    # print(pos_of_runner)
+
+                            href_and_pos = (
+                                f'{BASE_URL}/results'
+                                f'/{dict_attr[attr]["courseUid"]}'
+                                f'/{slugify(dict_attr[attr]["courseStyleName"])}'
+                                f'/{dict_attr[attr]["raceDatetime"][0:10]}'
+                                f'/{dict_attr[attr]["raceInstanceUid"]}',
+                                pos_of_runner)
+
+                        href_and_pos_list.append(href_and_pos)
+                    else:
+                        continue
+            yield href_and_pos_list
+        except (requests.ConnectTimeout, requests.HTTPError,
+                requests.ReadTimeout, requests.Timeout,
+                requests.ConnectionError) as e:
+            print(e)
 
 # Now on results page
 
+
 def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
-    browser = webdriver.Chrome(options=options)
+    browser = webdriver.Chrome(options=OPTIONS)
     j = 0
     while len(href_and_pos_list) > j:
         browser.get(href_and_pos_list[j][0])
@@ -500,14 +495,32 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
     browser.close()
 
 
-def take(n, iterable):
-
-    "Return first n items of the iterable as a list"
-
-    return list(itertools.islice(iterable, n))
-
-
 if __name__ == "__main__":
+
+    OPTIONS = webdriver.ChromeOptions()
+    OPTIONS.add_argument('--headless')
+    OPTIONS.add_argument('--no-sandbox')
+    OPTIONS.add_argument('--disable-dev-shm-usage')
+    OPTIONS.add_argument('--user-agent=Mozilla/5.0 '
+                         '(Macintosh; Intel Mac OS X 10_15_4) '
+                         'AppleWebKit/537.36 '
+                         '(KHTML, like Gecko) Chrome/83.0.4103.97 '
+                         'Safari/537.36')
+    OPTIONS.add_argument('--Upgrade-Insecure-Requests=1')
+    OPTIONS.add_argument('--Accept=text/html,application/xhtml+xml,'
+                         'application/xml;q=0.9,image/webp, '
+                         'image/apng,*/*;q=0.8, '
+                         'application/signed-exchange;v=b3;q=0.9')
+    OPTIONS.add_argument('Sec-Fetch-Site=same-origin')
+    OPTIONS.add_argument('Sec-Fetch-Mode=Naviagate')
+    OPTIONS.add_argument('Sec-Fetch-User=?1')
+    OPTIONS.add_argument('Sec-Fetch-Dest=document')
+    OPTIONS.add_argument('dnt=1')
+
+    CONFIG = configparser.ConfigParser()
+    CONFIG.read('config.ini')
+
+    BASE_URL = f'{CONFIG["web"]["url"]}'
 
     FILENAMES = {
         'tb': 'table.csv', 'tb1': 'table1.csv',
@@ -529,9 +542,9 @@ if __name__ == "__main__":
                          stat.S_IWOTH | stat.S_IRWXU)
 
     CON = psycopg2.connect(
-        f'dbname={config["db"]["dbname"]} '
-        f'user={config["db"]["user"]} '
-        f'password={config["db"]["password"]}'
+        f'dbname={CONFIG["db"]["dbname"]} '
+        f'user={CONFIG["db"]["user"]} '
+        f'password={CONFIG["db"]["password"]}'
         )
 
     CUR = CON.cursor()

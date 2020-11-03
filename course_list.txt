@@ -11,7 +11,6 @@ chelmsford-aw
 chepstow
 chester
 epsom
-exeter
 fakenham
 ffos-las
 fontwell
@@ -44,7 +43,7 @@ salisbury
 sandown
 sedgefield
 southwell
-southwell-aw
+southwell-aw1
 stratford
 taunton
 thirsk
