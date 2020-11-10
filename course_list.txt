@@ -43,12 +43,11 @@ salisbury
 sandown
 sedgefield
 southwell
-southwell-aw1
+southwell-aw
 stratford
 taunton
 thirsk
 uttoxeter
-warwick
 wetherby
 wincanton
 windsor

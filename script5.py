@@ -19,7 +19,69 @@ from lxml import html
 import psycopg2
 
 
-# First two functions are helper functions
+# def fewf(form_link):
+
+#     form_profile_headers = {
+#         'Accept': 'application/json, text/plain, */*',
+#         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+#                       'AppleWebKit/537.36 (KHTML, like Gecko) '
+#                       'Chrome/84.0.4147.125 Safari/537.36',
+#         'Sec-Fetch-Site': 'same-origin',
+#         'Sec-Fetch-Mode': 'cors',
+#         'Sec-Fetch-Dest': 'empty',
+#         'dnt': '1'
+#     }
+#     # Not interested in form_id but the existence of record
+        
+#     look_for_form_id = '''
+#                 SELECT form_id
+#                 FROM DISTANCES
+#                 WHERE event_raceInstanceUID = %s
+#                 AND event_date = %s
+#                 AND event_location = %s
+#                 AND event_class = %s
+#                 AND event_distance = %s
+#                 AND event_going = %s
+#                 AND runner_id = %s
+#                 '''
+
+#     form_line_list = []
+#     try:
+#         response = requests.get(form_link, headers=form_profile_headers)
+#         time.sleep(10)
+#         json_response = response.json()
+#         # don't know if this works yet
+#         dict_attr = json_response['form']
+#         for attr in dict_attr:
+#             # filter out 2yo form, void events, non-runners
+#             if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
+#                     or dict_attr[attr]['raceOutcomeCode'] == 'NR'
+#                     or dict_attr[attr]['raceOutcomeCode'] == 'VOI'
+#                     or re.search("PTP|NHF",
+#                                  dict_attr[attr]['raceDescription'])
+#                     ):
+#                 form_line = (
+#                     dict_attr[attr]['raceInstanceUid'],
+#                     dict_attr[attr]['raceDatetime'][0:10],
+#                     dict_attr[attr]['courseStyleName'],
+#                     dict_attr[attr]['raceDescription'],
+#                     dict_attr[attr]['distanceFurlong'],
+#                     dict_attr[attr]['goingTypeServicesDesc'],
+#                     dict_attr[attr]['rpCloseUpComment']
+#                     )
+
+#                 data = (*form_line[:-1], int(form_link.split("/")[6]))
+#                 CUR.execute(look_for_form_id, data)
+#                 # fet = len(CUR.fetchall())
+#         yield form_line_list
+
+#     except (requests.ConnectTimeout, requests.HTTPError,
+#             requests.ReadTimeout, requests.Timeout,
+#             requests.ConnectionError) as e:
+#         print(e)
+
+#     return data, look_for_form_id, form_line, form_profile_headers
+        
 
 def take(n, iterable):
 
@@ -211,11 +273,13 @@ def process_links(racecards):
                                 racecard_description.text)
             nh_flat = ["National Hunt Flat Race"]
             # exclude (2yo), (2yo 0-x), (3yo), (3yo 0-x) & NH flat
-            if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
-                    or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
-                    or nh_flat[0] in racecard_description.text
-                    or exclude
-                    ):
+            # use this to look at one event only
+            if re.match("Pertemps Network Handicap Chase", racecard_description.text.strip()):
+            # if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
+            #         or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
+            #         or nh_flat[0] in racecard_description.text
+            #         or exclude
+            #         ):
                 try:
                     api_response = requests.get(
                         racecard_api_href,
@@ -278,6 +342,28 @@ def get_rows_in_form_table(form_links):
     """
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
+
+    # form_line_list = []
+    # for form_link in form_links:
+    #     rr = fewf(form_link) 
+    #     if len(CUR.fetchall()) == 0:
+    #         form_line_list.append(rr[2])
+    #     else:
+    #         continue
+    #     yield form_line_list
+
+
+
+    # lol = fewf(form_links)
+    # sql = lol[2]
+    # data = lol[1]  # data
+    # CUR.execute(sql, data)
+    # if len(CUR.fetchall()) == 0:
+    #     lol[0].append(lol[3])
+    # else:
+    #     pass
+    # yield lol[0]
+    
     for form_link in form_links:
         form_line_list = []
         try:
@@ -376,8 +462,7 @@ def get_result_hrefs_finishing_positions(form_links):
 
                     data = (*form_line[:-1], int(form_link.split("/")[6]))
                     CUR.execute(sql, data)
-                    fet = CUR.fetchall()
-                    if len(fet) == 0:
+                    if len(CUR.fetchall()) == 0:
                         try:
                             href_and_pos = (
                                 f'{BASE_URL}/results'
@@ -497,6 +582,8 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
 if __name__ == "__main__":
 
+    # selenium webdriver options
+
     OPTIONS = webdriver.ChromeOptions()
     OPTIONS.add_argument('--headless')
     OPTIONS.add_argument('--no-sandbox')
@@ -517,10 +604,16 @@ if __name__ == "__main__":
     OPTIONS.add_argument('Sec-Fetch-Dest=document')
     OPTIONS.add_argument('dnt=1')
 
+    # config for db access/urls
+
     CONFIG = configparser.ConfigParser()
     CONFIG.read('config.ini')
 
+    # common url used throughout
+
     BASE_URL = f'{CONFIG["web"]["url"]}'
+
+    # tables for sql output
 
     FILENAMES = {
         'tb': 'table.csv', 'tb1': 'table1.csv',
@@ -529,7 +622,12 @@ if __name__ == "__main__":
         'tb6': 'table6.csv', 'tb7': 'table7.csv',
         }
 
+    # current working directory
+
     CWD = os.getcwd()
+
+    # try opening the files if they exists
+    # if not create the files and apply permissions
 
     for k, fname in FILENAMES.items():
         try:
@@ -540,6 +638,8 @@ if __name__ == "__main__":
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
                 os.chmod('{CWD}/{fname}',
                          stat.S_IWOTH | stat.S_IRWXU)
+
+    # create connection with db
 
     CON = psycopg2.connect(
         f'dbname={CONFIG["db"]["dbname"]} '
@@ -765,7 +865,10 @@ if __name__ == "__main__":
         same_event_win = '''
 
                         COPY(
-                            SELECT * FROM DISTANCES D1
+                            SELECT event_date, event_location, event_class,
+                                   event_distance, event_going, runner_1,
+                                   runner_2, distance_beaten, runner_comment
+                              FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
@@ -796,7 +899,10 @@ if __name__ == "__main__":
         not_same_event_win = '''
 
                         COPY(
-                            SELECT * FROM DISTANCES D1
+                            SELECT event_date, event_location, event_class,
+                                   event_distance, event_going, runner_1,
+                                   runner_2, distance_beaten, runner_comment
+                              FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
@@ -819,61 +925,6 @@ if __name__ == "__main__":
              RD, RD, RD, RD, COMMANDS[1])
             )
 
-        
-
-        same_event_lose = '''
-
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_id = D2.runner_id
-                               AND D1.runner_2_id != D2.runner_2_id
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                             WHERE D1.runner_2_id IN %s
-                               AND D2.runner_2_id IN %s
-                               AND D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-                         '''
-
-        CUR.execute(
-            same_event_win,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
-             RD, RD, RD, RD, COMMANDS[2])
-            )
-
-
-        not_same_event_lose = '''
-
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_id = D2.runner_id
-                               AND D1.runner_2_id != D2.runner_2_id
-                               AND D1.event_raceInstanceUID !=\
-                                   D2.event_raceInstanceUID
-                             WHERE D1.runner_2_id IN %s
-                               AND D2.runner_2_id IN %s
-                               AND D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-                         '''
-
-        CUR.execute(
-            not_same_event_win,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
-             RD, RD, RD, RD, COMMANDS[3])
-            )
-
         # find when runners from current racecard
         # have beaten some other runner from RUNNERS table
         # but not in RUNNER_IDS(as we already have them from above)
@@ -882,7 +933,10 @@ if __name__ == "__main__":
         win_against_runners_in_db = '''
 
                         COPY(
-                            SELECT * FROM DISTANCES D1
+                            SELECT event_date, event_location, event_class,
+                                   event_distance, event_going, runner_1,
+                                   runner_2, distance_beaten, runner_comment
+                              FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
@@ -892,7 +946,6 @@ if __name__ == "__main__":
                                                            FROM RUNNERS
                                                           WHERE runner_id
                                                          NOT IN %s)
-                                                         
                                AND D2.runner_2_id = ANY (SELECT runner_id
                                                            FROM RUNNERS
                                                           WHERE runner_id
@@ -909,13 +962,16 @@ if __name__ == "__main__":
         CUR.execute(
             win_against_runners_in_db,
             (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[4])
+             COMMANDS[2])
             )
 
         win_against_runners_in_db_2 = '''
 
                         COPY(
-                            SELECT * FROM DISTANCES D1
+                            SELECT event_date, event_location, event_class,
+                                   event_distance, event_going, runner_1,
+                                   runner_2, distance_beaten, runner_comment
+                              FROM DISTANCES D1
                              INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
@@ -941,72 +997,7 @@ if __name__ == "__main__":
         CUR.execute(
             win_against_runners_in_db_2,
             (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[5])
-            )
-
-        lose_against_runners_in_db = '''
-
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_id = D2.runner_id
-                               AND D1.runner_2_id != D2.runner_2_id
-                             WHERE D1.runner_2_id IN %s %s
-                               AND D2.runner_2_id IN %s
-                               AND D1.runner_id = ANY (SELECT runner_id
-                                                         FROM RUNNERS
-                                                        WHERE runner_id
-                                                       NOT IN %s)
-                               AND D2.runner_id = ANY (SELECT runner_id
-                                                         FROM RUNNERS
-                                                        WHERE runner_id
-                                                       NOT IN %s)
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-                         '''
-
-        CUR.execute(
-            win_against_runners_in_db,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[6])
-            )
-
-        lose_against_runners_in_db_2 = '''
-
-                        COPY(
-                            SELECT * FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_id = D2.runner_id
-                               AND D1.runner_2_id != D2.runner_2_id
-                             WHERE D1.runner_2_id IN %s
-                               AND D2.runner_2_id IN %s
-                               AND D1.runner_id = ANY (SELECT runner_id
-                                                         FROM RUNNERS
-                                                        WHERE runner_id
-                                                       NOT IN %s)
-                                                         
-                               AND D2.runner_id = ANY (SELECT runner_id
-                                                         FROM RUNNERS
-                                                        WHERE runner_id
-                                                       NOT IN %s)
-                               AND D1.event_raceInstanceUID !=\
-                                   D2.event_raceInstanceUID
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-                         '''
-
-        CUR.execute(
-            win_against_runners_in_db,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[7])
+             COMMANDS[3])
             )
 
     V += 1
