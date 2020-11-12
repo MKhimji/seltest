@@ -274,7 +274,7 @@ def process_links(racecards):
             nh_flat = ["National Hunt Flat Race"]
             # exclude (2yo), (2yo 0-x), (3yo), (3yo 0-x) & NH flat
             # use this to look at one event only
-            if re.match("Pertemps Network Handicap Chase", racecard_description.text.strip()):
+            if re.match("Racing Welfare Supporting Racing's Workforce Handicap", racecard_description.text.strip()):
             # if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
             #         or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
             #         or nh_flat[0] in racecard_description.text
@@ -859,146 +859,263 @@ if __name__ == "__main__":
 
         # find when runners from current racecard
         # have faced each other in the SAME events
-        # and beaten some other runner
+        # and won/lost against some other runner
         # also in the current racecard
 
-        same_event_win = '''
+
+        not_same_event = '''
 
                         COPY(
-                            SELECT event_date, event_location, event_class,
-                                   event_distance, event_going, runner_1,
-                                   runner_2, distance_beaten, runner_comment
+                            SELECT D1.event_date, D1.event_location,
+                                   D1.event_class, D1.event_distance,
+                                   D1.event_going, D1.runner_1,
+                                   D1.runner_2, D1.distance_beaten,
+                                   D1.runner_comment,
+                                   D2.event_date, D2.event_location,
+                                   D2.event_class, D2.event_distance,
+                                   D2.event_going, D2.runner_1,
+                                   D2.runner_2, D2.distance_beaten,
+                                   D2.runner_comment
                               FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
+                        INNER JOIN DISTANCES D2
                                 ON D1.runner_2_id = D2.runner_2_id
                                AND D1.runner_id != D2.runner_id
-                               AND D1.event_raceInstanceUID =\
+                               AND D1.event_raceInstanceUID !=\
                                    D2.event_raceInstanceUID
                              WHERE D1.runner_id IN %s
                                AND D2.runner_id IN %s
                                AND D1.runner_2_id IN %s
                                AND D2.runner_2_id IN %s
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+                               AND CASE WHEN D1.event_distance BETWEEN 10 AND 11
+                                        THEN D1.event_distance BETWEEN %s - 1 AND %s
+                                        AND D2.event_distance BETWEEN %s - 1 AND %s
+                                   END
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
                          '''
+        
+
+        # same_event = '''
+
+        #                 COPY(
+        #                     SELECT D1.event_date, D1.event_location,
+        #                            D1.event_class, D1.event_distance,
+        #                            D1.event_going, D1.runner_1,
+        #                            D1.runner_2, D1.distance_beaten,
+        #                            D1.runner_comment,
+        #                            D2.event_date, D2.event_location,
+        #                            D2.event_class, D2.event_distance,
+        #                            D2.event_going, D2.runner_1,
+        #                            D2.runner_2, D2.distance_beaten,
+        #                            D2.runner_comment
+        #                       FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                        AND CASE WHEN D1.event_distance BETWEEN 13 AND 14
+        #                                 THEN D1.event_distance BETWEEN % - 0.5 AND %s + 0.5
+        #                                 THEN D2.event_distance BETWEEN % - 0.5 AND %s + 0.5
+        #                            END
+
+        #                        AND D1.event_raceInstanceUID =\
+        #                            D2.event_raceInstanceUID
+        #                      WHERE D1.runner_id IN %s
+        #                        AND D2.runner_id IN %s
+        #                        AND D1.runner_2_id IN %s
+        #                        AND D2.runner_2_id IN %s
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+        #                  '''
+        
+        
+
+        # same_event = '''
+
+        #                 COPY(
+        #                     SELECT D1.event_date, D1.event_location,
+        #                            D1.event_class, D1.event_distance,
+        #                            D1.event_going, D1.runner_1,
+        #                            D1.runner_2, D1.distance_beaten,
+        #                            D1.runner_comment,
+        #                            D2.event_date, D2.event_location,
+        #                            D2.event_class, D2.event_distance,
+        #                            D2.event_going, D2.runner_1,
+        #                            D2.runner_2, D2.distance_beaten,
+        #                            D2.runner_comment
+        #                       FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                        AND CASE WHEN D1.event_distance BETWEEN 9.25 AND 10
+        #                                 THEN D1.event_distance BETWEEN % - 0.25 AND %s + 0.5
+        #                            END
+        #                        AND D1.event_raceInstanceUID =\
+        #                            D2.event_raceInstanceUID
+        #                      WHERE D1.runner_id IN %s
+        #                        AND D2.runner_id IN %s
+        #                        AND D1.runner_2_id IN %s
+        #                        AND D2.runner_2_id IN %s
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+        #                  '''
 
         CUR.execute(
-            same_event_win,
+            not_same_event,
             (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
              RD, RD, RD, RD, COMMANDS[0])
             )
 
         # find when runners from current racecard
         # have faced each other in DIFFERENT events
-        # and beaten some other runner
+        # and won/lost against some other runner
         # also in the current racecard
 
-        not_same_event_win = '''
+        # not_same_event = '''
 
-                        COPY(
-                            SELECT event_date, event_location, event_class,
-                                   event_distance, event_going, runner_1,
-                                   runner_2, distance_beaten, runner_comment
-                              FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.runner_id != D2.runner_id
-                               AND D1.event_raceInstanceUID !=\
-                                   D2.event_raceInstanceUID
-                             WHERE D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.runner_2_id IN %s
-                               AND D2.runner_2_id IN %s
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        #                 COPY(
+        #                     SELECT D1.event_date, D1.event_location,
+        #                            D1.event_class, D1.event_distance,
+        #                            D1.event_going, D1.runner_1,
+        #                            D1.runner_2, D1.distance_beaten,
+        #                            D1.runner_comment,
+        #                            D2.event_date, D2.event_location,
+        #                            D2.event_class, D2.event_distance,
+        #                            D2.event_going, D2.runner_1,
+        #                            D2.runner_2, D2.distance_beaten,
+        #                            D2.runner_comment
+        #                       FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                        AND CASE WHEN D1.event_distance BETWEEN 9.25 AND 10
+        #                                 THEN D1.event_distance BETWEEN % - 0.25 AND %s + 0.5
+        #                            END
+        #                        AND D1.event_raceInstanceUID !=\
+        #                            D2.event_raceInstanceUID
+        #                      WHERE D1.runner_id IN %s
+        #                        AND D2.runner_id IN %s
+        #                        AND D1.runner_2_id IN %s
+        #                        AND D2.runner_2_id IN %s
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-                         '''
+        #                  '''
 
-        CUR.execute(
-            not_same_event_win,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
-             RD, RD, RD, RD, COMMANDS[1])
-            )
+        # CUR.execute(
+        #     not_same_event,
+        #     (RD, RD, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS,
+        #      RD, RD, RD, RD, COMMANDS[1])
+        #     )
 
         # find when runners from current racecard
-        # have beaten some other runner from RUNNERS table
+        # have won/lost against some other runner from RUNNERS table
         # but not in RUNNER_IDS(as we already have them from above)
-        # One for t
+        # in the SAME event
 
-        win_against_runners_in_db = '''
+        # same_event_against_runners_in_db = '''
 
-                        COPY(
-                            SELECT event_date, event_location, event_class,
-                                   event_distance, event_going, runner_1,
-                                   runner_2, distance_beaten, runner_comment
-                              FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.runner_id != D2.runner_id
-                             WHERE D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
-                               AND D2.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        #                 COPY(
+        #                     SELECT D1.event_date, D1.event_location,
+        #                            D1.event_class, D1.event_distance,
+        #                            D1.event_going, D1.runner_1,
+        #                            D1.runner_2, D1.distance_beaten,
+        #                            D1.runner_comment,
+        #                            D2.event_date, D2.event_location,
+        #                            D2.event_class, D2.event_distance,
+        #                            D2.event_going, D2.runner_1,
+        #                            D2.runner_2, D2.distance_beaten,
+        #                            D2.runner_comment
+        #                       FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                      WHERE D1.runner_id IN %s
+        #                        AND D2.runner_id IN %s
+        #                        AND D1.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN %s)
+        #                        AND D2.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN %s)
 
-                         '''
+        #                        AND CASE WHEN D1.event_distance BETWEEN 9.25 AND 10
+        #                                 THEN D1.event_distance BETWEEN % - 0.25 AND %s + 0.5
+        #                            END
+        #                        AND D1.event_raceInstanceUID =\
+        #                            D2.event_raceInstanceUID
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
-        CUR.execute(
-            win_against_runners_in_db,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[2])
-            )
+        #                  '''
 
-        win_against_runners_in_db_2 = '''
+        # CUR.execute(
+        #     same_event_against_runners_in_db,
+        #     (RD, RD, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+        #      COMMANDS[2])
+        #     )
 
-                        COPY(
-                            SELECT event_date, event_location, event_class,
-                                   event_distance, event_going, runner_1,
-                                   runner_2, distance_beaten, runner_comment
-                              FROM DISTANCES D1
-                             INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.runner_id != D2.runner_id
-                             WHERE D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
-                               AND D2.runner_2_id = ANY (SELECT runner_id
-                                                           FROM RUNNERS
-                                                          WHERE runner_id
-                                                         NOT IN %s)
-                               AND D1.event_raceInstanceUID !=\
-                                   D2.event_raceInstanceUID
-                               AND D1.event_distance BETWEEN %s - 2 AND %s + 2
-                               AND D2.event_distance BETWEEN %s - 2 AND %s + 2
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+        # find when runners from current racecard
+        # have won/lost against some other runner from RUNNERS table
+        # but not in RUNNER_IDS(as we already have them from above)
+        # in DIFFERENT events
 
-                         '''
+        # not_same_event_against_runners_in_db = '''
 
-        CUR.execute(
-            win_against_runners_in_db_2,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             COMMANDS[3])
-            )
+        #                 COPY(
+        #                     SELECT D1.event_date, D1.event_location,
+        #                            D1.event_class, D1.event_distance,
+        #                            D1.event_going, D1.runner_1,
+        #                            D1.runner_2, D1.distance_beaten,
+        #                            D1.runner_comment,
+        #                            D2.event_date, D2.event_location,
+        #                            D2.event_class, D2.event_distance,
+        #                            D2.event_going, D2.runner_1,
+        #                            D2.runner_2, D2.distance_beaten,
+        #                            D2.runner_comment
+        #                       FROM DISTANCES D1
+        #                      INNER JOIN DISTANCES D2
+        #                         ON D1.runner_2_id = D2.runner_2_id
+        #                        AND D1.runner_id != D2.runner_id
+        #                      WHERE D1.runner_id IN %s
+        #                        AND D2.runner_id IN %s
+        #                        AND D1.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN %s)
+        #                        AND D2.runner_2_id = ANY (SELECT runner_id
+        #                                                    FROM RUNNERS
+        #                                                   WHERE runner_id
+        #                                                  NOT IN %s)
+        #                        AND CASE WHEN D1.event_distance BETWEEN 9.25 AND 10
+        #                                 THEN D1.event_distance BETWEEN % - 0.25 AND %s + 0.5
+        #                            END
+        #                        AND D1.event_raceInstanceUID !=\
+        #                            D2.event_raceInstanceUID
+        #                        AND D1.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        AND D2.event_distance BETWEEN %s - 2 AND %s + 2
+        #                        )
+        #                 TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+        #                  '''
+
+        # CUR.execute(
+        #     not_same_event_against_runners_in_db,
+        #     (RD, RD, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+        #      COMMANDS[3])
+        #     )
 
     V += 1
     CUR.close()
