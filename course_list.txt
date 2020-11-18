@@ -12,7 +12,6 @@ chester
 epsom
 fakenham
 ffos-las
-fontwell
 goodwood
 hamilton
 haydock
@@ -29,6 +28,8 @@ market-rasen
 musselburgh
 nottingham
 newbury
+newcastle
+newcastle-aw
 newmarket
 newton-abbot
 perth
