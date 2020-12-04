@@ -1,6 +1,7 @@
 replacements.txt
 *.ipynb
 bfg.jar
+*.log
 *.swp
 *.csv
 *.swo

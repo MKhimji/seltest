@@ -1,13 +1,10 @@
-ascot
 aintree
 bath
 beverley
 brighton
 carlisle
 cartmel
-catterick
 chelmsford-aw
-chepstow
 chester
 epsom
 fakenham
@@ -24,7 +21,7 @@ kempton-aw
 leicester
 lingfield
 lingfield-aw
-market-rasen
+ludlow
 musselburgh
 nottingham
 newbury
@@ -37,7 +34,6 @@ plumpton
 pontefract
 ripon
 salisbury
-sandown
 southwell
 southwell-aw
 stratford

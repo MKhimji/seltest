@@ -3,15 +3,18 @@
 Web scraping
 
 """
-
 import configparser
 import os
 import stat
 import time
 import re
 import itertools
+import psutil
 from fractions import Fraction
 from selenium import webdriver
+from selenium.webdriver.firefox.firefox_binary import FirefoxBinary
+from selenium.common.exceptions import WebDriverException
+from selenium.webdriver.firefox.options import Options
 from unidecode import unidecode
 import requests
 from slugify import slugify
@@ -128,7 +131,7 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'{BASE_URL}/racecards/tomorrow', headers=headers)
+    response = requests.get(f'{BASE_URL}/racecards/', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
     all_racecards_list = [BASE_URL + link[2] for link in links
@@ -159,7 +162,7 @@ def process_links(racecards):
         'Accept': '*/*',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
                       'AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/84.0.4147.105 Safari/537.36',
+                      'Chrome/84.0.4147.125 Safari/537.36',
         'X-Requested-With': 'XMLHttpRequest',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
@@ -202,7 +205,7 @@ def process_links(racecards):
             racecard_description = string_response.xpath(
                 "//span[contains(@data-test-selector, "
                 "'RC-header__raceInstanceTitle')]")[0]
-            print(racecard_description.text)
+            # print(racecard_description.text)
             racecard_age_bracket = string_response.xpath(
                 "//span[contains(@data-test-selector, 'RC-header__rpAges')]")
             age = racecard_age_bracket[0].text.strip()
@@ -211,7 +214,7 @@ def process_links(racecards):
             nh_flat = ["National Hunt Flat Race"]
             # exclude (2yo), (2yo 0-x), (3yo), (3yo 0-x) & NH flat
             # use this to look at one event only
-            # if re.match("Heed Your Hunch At Betway Handicap (Div II)", racecard_description.text.strip()):
+            # if re.match("Athelstaneford - Birthplace Of The Saltire Handicap Hurdle (Northern Lights Two Mile Series Qual')", racecard_description.text):
             if not (re.match(r'^\(2yo\)|\(3yo\)$', age)
                     or re.match(r'^\([2-3]yo 0-\d{2,3}\)$', age)
                     or nh_flat[0] in racecard_description.text
@@ -284,11 +287,12 @@ def get_rows_in_form_table(form_links):
         form_line_list = []
         try:
             response = requests.get(form_link, headers=request_headers)
-            time.sleep(10)
+            # time.sleep(10)
             json_response = response.json()
-            # don't know if this works yet
             dict_attr = json_response['form']
             for attr in dict_attr:
+                # if dict_attr[attr]['raceOutcomeCode'] == 0:
+                    # dict_attr[attr]['raceOutcomeCode'] = 'PU'
                 # filter out 2yo form, void events, non-runners
                 if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
                         or dict_attr[attr]['raceOutcomeCode'] == 'NR'
@@ -350,13 +354,13 @@ def get_result_hrefs_finishing_positions(form_links):
 
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
-    browser = webdriver.Chrome(options=OPTIONS)
+    browser = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
 
     for form_link in form_links:
         href_and_pos_list = []
         try:
             response = requests.get(form_link, headers=request_headers)
-            time.sleep(10)
+            # time.sleep(10)
             json_response = response.json()
             dict_attr = json_response['form']
             for attr in dict_attr:
@@ -387,7 +391,7 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{dict_attr[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attr[attr]["raceInstanceUid"]}',
                                 int(f'{dict_attr[attr]["raceOutcomeCode"]}')
-                            )
+                                )
                         except ValueError:
                             # assign a number to the finishing pos
                             # even if PU, DSQ, BD...
@@ -447,10 +451,19 @@ def get_result_hrefs_finishing_positions(form_links):
 
 def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
-    browser = webdriver.Chrome(options=OPTIONS)
+    browser = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
     j = 0
     while len(href_and_pos_list) > j:
-        browser.get(href_and_pos_list[j][0])
+        while True:
+            try:
+                browser.get(href_and_pos_list[j][0])
+            except WebDriverException:
+                prname = "geckodriver"
+                for proc in psutil.process_iter():
+                    if proc.name() == prname:
+                        proc.kill()
+                continue
+            break
         runners_in_results_href = browser.find_elements_by_xpath(
             "//a[contains(@class, 'rp-horseTable__horse__name')]"
             )
@@ -499,16 +512,19 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
 if __name__ == "__main__":
 
     # selenium webdriver options
+    # CAPS = DesiredCapabilities.FIREFOX.copy()
+    # capis['marionette'] = False
 
-    OPTIONS = webdriver.ChromeOptions()
-    OPTIONS.add_argument('--headless')
-    OPTIONS.add_argument('--no-sandbox')
-    OPTIONS.add_argument('--disable-dev-shm-usage')
+    BINARY = FirefoxBinary('/usr/bin/firefox')
+
+
+
+    OPTIONS = Options()
+    OPTIONS.headless = True
+
     OPTIONS.add_argument('--user-agent=Mozilla/5.0 '
-                         '(Macintosh; Intel Mac OS X 10_15_4) '
-                         'AppleWebKit/537.36 '
-                         '(KHTML, like Gecko) Chrome/83.0.4103.97 '
-                         'Safari/537.36')
+                         '(Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 '
+                         '(KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
     OPTIONS.add_argument('--Upgrade-Insecure-Requests=1')
     OPTIONS.add_argument('--Accept=text/html,application/xhtml+xml,'
                          'application/xml;q=0.9,image/webp, '
@@ -633,6 +649,7 @@ if __name__ == "__main__":
         while LEND > BERT:
             GR2 = next(GR1)
             GRH = next(BB)
+            # print(GRH)
             FACTOR = len(GRH)
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
             COUNTER = 0
@@ -645,7 +662,7 @@ if __name__ == "__main__":
                 N = 0
                 Z = 0
                 while N <= len(M[0]) - 1:
-                    R = GRH[L][1] - 1
+                    R = int(GRH[L][1]) - 1
 
                     # could return 2 id's if there
                     # exists two runners with the same name
@@ -756,8 +773,8 @@ if __name__ == "__main__":
         # A Beat B
         # E beat B
         # where B is some runner in distances table
-        # and A and E are in RUNNER_IDS(First 4 sql statements
-        # or in the RUNNERS db(next 4 sql statements)
+        # and A and E are in RUNNER_IDS(
+        # or in the RUNNERS db
         # Allows to compare distances beaten by another
         # fixed runner
 
