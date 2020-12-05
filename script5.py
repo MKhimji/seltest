@@ -86,9 +86,9 @@ def form_headers_and_query():
 
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                      'AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
+                      'Linux x86_64; rv:83.0) Gecko/20100101 '
+                      'Firefox/83.0',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
@@ -119,9 +119,9 @@ def get_links():
 
     headers = {
         'Upgrade-Insecure-Requests': '1',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                      'AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
+                      'Linux x86_64; rv:83.0) Gecko/20100101 '
+                      'Firefox/83.0',
         'Accept': 'text/html,application/xhtml+xml,'
                   'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
                   'application/signed-exchange;v=b3;q=0.9',
@@ -160,9 +160,9 @@ def process_links(racecards):
     # headers to use for request to /data/accordion
     headers_api_request = {
         'Accept': '*/*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                      'AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/84.0.4147.125 Safari/537.36',
+        'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
+                      'Linux x86_64; rv:83.0) Gecko/20100101 '
+                      'Firefox/83.0',
         'X-Requested-With': 'XMLHttpRequest',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
@@ -173,9 +173,10 @@ def process_links(racecards):
     # headers to use for requests to /racecard_href and /results
     headers_racecard_href = {
         'Upgrade-Insecure-Requests': '1',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                      'AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/84.0.4147.125 Safari/537.36',
+
+        'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
+                      'Linux x86_64; rv:83.0) Gecko/20100101 '
+                      'Firefox/83.0',
         'Accept': 'text/html,application/xhtml+xml, '
                   'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
                   'application/signed-exchange;v=b3;q=0.9',
@@ -354,13 +355,11 @@ def get_result_hrefs_finishing_positions(form_links):
 
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
-    browser = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
 
     for form_link in form_links:
         href_and_pos_list = []
         try:
             response = requests.get(form_link, headers=request_headers)
-            # time.sleep(10)
             json_response = response.json()
             dict_attr = json_response['form']
             for attr in dict_attr:
@@ -396,14 +395,15 @@ def get_result_hrefs_finishing_positions(form_links):
                             # assign a number to the finishing pos
                             # even if PU, DSQ, BD...
                             # by going to actual results page
-                            browser.get(
+
+                            BROWSER.get(
                                 f'{BASE_URL}/results'
                                 f'/{dict_attr[attr]["courseUid"]}'
                                 f'/{slugify(dict_attr[attr]["courseStyleName"])}'
                                 f'/{dict_attr[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attr[attr]["raceInstanceUid"]}')
 
-                            runners_in_results = browser.find_elements_by_xpath(
+                            runners_in_results = BROWSER.find_elements_by_xpath(
                                 "//a[contains(@class, "
                                 "'rp-horseTable__horse__name')]")
 
@@ -414,10 +414,11 @@ def get_result_hrefs_finishing_positions(form_links):
 
                             list_of_runners = []
                             for runner in runners_in_results:
-                                slugify_runner_text = (
-                                    (runner.text).rsplit(" ", 1)[0]) \
-                                     .replace(" ", "-")\
-                                     .replace("'", "").lower()
+                                if runner.text is not None:
+                                    slugify_runner_text = (
+                                        (runner.text).rsplit(" ", 1)[0]) \
+                                         .replace(" ", "-")\
+                                         .replace("'", "").lower()
 
                                 list_of_runners.append(slugify_runner_text)
                             # print(list_of_runners)
@@ -445,29 +446,32 @@ def get_result_hrefs_finishing_positions(form_links):
                 requests.ReadTimeout, requests.Timeout,
                 requests.ConnectionError) as e:
             print(e)
+            
+
 
 # Now on results page
 
 
 def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
-    browser = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
+    # BROWSER = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
     j = 0
     while len(href_and_pos_list) > j:
-        while True:
-            try:
-                browser.get(href_and_pos_list[j][0])
-            except WebDriverException:
-                prname = "geckodriver"
-                for proc in psutil.process_iter():
-                    if proc.name() == prname:
-                        proc.kill()
-                continue
-            break
-        runners_in_results_href = browser.find_elements_by_xpath(
+        BROWSER.get(href_and_pos_list[j][0])
+        # while True:
+        #     try:
+        #         BROWSER.get(href_and_pos_list[j][0])
+        #     except WebDriverException:
+        #         prname = "geckodriver"
+        #         for proc in psutil.process_iter():
+        #             if proc.name() == prname:
+        #                 proc.kill()
+        #         continue
+        #     break
+        runners_in_results_href = BROWSER.find_elements_by_xpath(
             "//a[contains(@class, 'rp-horseTable__horse__name')]"
             )
-        distance_beaten = browser.find_elements_by_xpath(
+        distance_beaten = BROWSER.find_elements_by_xpath(
             "//span[contains(@class, 'rp-horseTable__pos__length')]"
             )
         result_runners = []
@@ -506,25 +510,18 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
             final_distances_beaten_decimal.append(final_distance_decimal)
         yield final_distances_beaten_decimal
         j += 1
-    browser.close()
 
 
 if __name__ == "__main__":
 
-    # selenium webdriver options
-    # CAPS = DesiredCapabilities.FIREFOX.copy()
-    # capis['marionette'] = False
-
-    BINARY = FirefoxBinary('/usr/bin/firefox')
-
-
+    # selenium firefox webdriver options
 
     OPTIONS = Options()
     OPTIONS.headless = True
 
-    OPTIONS.add_argument('--user-agent=Mozilla/5.0 '
-                         '(Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 '
-                         '(KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36')
+    OPTIONS.add_argument('--user-agent=Mozilla/5.0 (X11; Ubuntu; '
+                         'Linux x86_64; rv:83.0)'
+                         'Gecko/20100101 Firefox/83.0')
     OPTIONS.add_argument('--Upgrade-Insecure-Requests=1')
     OPTIONS.add_argument('--Accept=text/html,application/xhtml+xml,'
                          'application/xml;q=0.9,image/webp, '
@@ -537,16 +534,13 @@ if __name__ == "__main__":
     OPTIONS.add_argument('dnt=1')
 
     # config for db access/urls
-
     CONFIG = configparser.ConfigParser()
     CONFIG.read('config.ini')
 
     # common url used throughout
-
     BASE_URL = f'{CONFIG["web"]["url"]}'
 
     # tables for sql output
-
     FILENAMES = {
         'tb': 'table.csv', 'tb1': 'table1.csv',
         'tb2': 'table2.csv', 'tb3': 'table3.csv',
@@ -555,12 +549,10 @@ if __name__ == "__main__":
         }
 
     # current working directory
-
     CWD = os.getcwd()
 
     # try opening the files if they exists
     # if not create the files and apply permissions
-
     for k, fname in FILENAMES.items():
         try:
             with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
@@ -572,7 +564,6 @@ if __name__ == "__main__":
                          stat.S_IWOTH | stat.S_IRWXU)
 
     # create connection with db
-
     CON = psycopg2.connect(
         f'dbname={CONFIG["db"]["dbname"]} '
         f'user={CONFIG["db"]["user"]} '
@@ -631,6 +622,7 @@ if __name__ == "__main__":
     # CUR.execute(create_distances)
     # CON.commit()
 
+    BROWSER = webdriver.Firefox(options=OPTIONS)
     A = get_links()
     B = next(A)  # List of racecards
     LENB = len(B)  # Number of racecards
@@ -649,7 +641,6 @@ if __name__ == "__main__":
         while LEND > BERT:
             GR2 = next(GR1)
             GRH = next(BB)
-            # print(GRH)
             FACTOR = len(GRH)
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
             COUNTER = 0
@@ -689,6 +680,7 @@ if __name__ == "__main__":
                         M[0][N],
                         ID_RUNNER2
                         )
+                    # BROWSER.close()
 
                     # if the runner finished first
 
@@ -747,7 +739,9 @@ if __name__ == "__main__":
                     CON.commit()
                 L += 1
                 COUNTER += 1
+            # BROWSER.close()
             BERT += 1
+        # BROWSER.quit()
 
         # In the SQL statements below ANY doesn't work
         # with lists so convert to tuple.
@@ -1195,3 +1189,10 @@ if __name__ == "__main__":
     V += 1
     CUR.close()
     CON.close()
+    # need to put browser.close() somewhere here or the number of firefox windwos/browsers will keep increasing 
+    # and possibly crash the program
+    # ps -e | grep "firefox"
+
+    # to test this you need to fully go from 1 racecard to the next
+
+
