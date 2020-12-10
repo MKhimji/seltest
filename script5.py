@@ -15,6 +15,9 @@ from selenium import webdriver
 from selenium.webdriver.firefox.firefox_binary import FirefoxBinary
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from unidecode import unidecode
 import requests
 from slugify import slugify
@@ -293,7 +296,7 @@ def get_rows_in_form_table(form_links):
             dict_attr = json_response['form']
             for attr in dict_attr:
                 # if dict_attr[attr]['raceOutcomeCode'] == 0:
-                    # dict_attr[attr]['raceOutcomeCode'] = 'PU'
+                # dict_attr[attr]['raceOutcomeCode'] = 'PU'
                 # filter out 2yo form, void events, non-runners
                 if not (dict_attr[attr]['agesAllowedDesc'] == '2yo'
                         or dict_attr[attr]['raceOutcomeCode'] == 'NR'
@@ -402,6 +405,13 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{slugify(dict_attr[attr]["courseStyleName"])}'
                                 f'/{dict_attr[attr]["raceDatetime"][0:10]}'
                                 f'/{dict_attr[attr]["raceInstanceUid"]}')
+                                                    
+                            try:
+                                element = WebDriverWait(BROWSER, 20).until(
+                                    EC.presence_of_element_located((By.CLASS_NAME, "rp-horseTable__horse__name"))
+                                     )
+                            except WebDriverException as e:
+                                print(e)
 
                             runners_in_results = BROWSER.find_elements_by_xpath(
                                 "//a[contains(@class, "
@@ -414,22 +424,28 @@ def get_result_hrefs_finishing_positions(form_links):
 
                             list_of_runners = []
                             for runner in runners_in_results:
-                                if runner.text is not None:
+                                # Added a check to prevent :
+                                # AttributeError: 'NoneType' object has no
+                                # attribute 'rsplit'
+                                if runner.text:
                                     slugify_runner_text = (
                                         (runner.text).rsplit(" ", 1)[0]) \
                                          .replace(" ", "-")\
                                          .replace("'", "").lower()
 
-                                list_of_runners.append(slugify_runner_text)
-                            # print(list_of_runners)
-                            for runner in list_of_runners:
-                                if runner == form_link.split("/")[7]:
-                                    # assign a number to the finishing pos
-                                    # even if runner finished PU, DSQ etc
-                                    pos_of_runner = list_of_runners.index(
-                                        form_link.split("/")[7]) + 1
-                                    # print(pos_of_runner)
-
+                                    list_of_runners.append(slugify_runner_text)
+                            # for edge case where only 1 runner finished
+                            # or foreign form where it the results are 
+                            # incomplete : check there is more than 1 runner
+                            if len(list_of_runners) > 1:
+                                for runner in list_of_runners:
+                                    if runner == form_link.split("/")[7]:
+                                        # assign a number to the finishing pos
+                                        # even if runner finished PU, DSQ etc
+                                        pos_of_runner = list_of_runners.index(
+                                            form_link.split("/")[7]) + 1
+                            else:
+                                continue
                             href_and_pos = (
                                 f'{BASE_URL}/results'
                                 f'/{dict_attr[attr]["courseUid"]}'
@@ -446,44 +462,46 @@ def get_result_hrefs_finishing_positions(form_links):
                 requests.ReadTimeout, requests.Timeout,
                 requests.ConnectionError) as e:
             print(e)
-            
-
 
 # Now on results page
 
 
 def find_distances_between_runners(href_and_pos_list, names_of_runners):
 
-    # BROWSER = webdriver.Firefox(options=OPTIONS, firefox_binary=BINARY)
     j = 0
     while len(href_and_pos_list) > j:
         BROWSER.get(href_and_pos_list[j][0])
-        # while True:
-        #     try:
-        #         BROWSER.get(href_and_pos_list[j][0])
-        #     except WebDriverException:
-        #         prname = "geckodriver"
-        #         for proc in psutil.process_iter():
-        #             if proc.name() == prname:
-        #                 proc.kill()
-        #         continue
-        #     break
+        # ind = href_and_pos_list.index(href_and_pos_list[j][0])
+        try:
+            element_name = WebDriverWait(BROWSER, 20).until(
+                EC.presence_of_element_located((By.CLASS_NAME, "rp-horseTable__horse__name"))
+                )
+            element_length = WebDriverWait(BROWSER, 20).until(
+                EC.presence_of_element_located((By.CLASS_NAME, "rp-horseTable__pos__length"))
+            )
+        except WebDriverException as e:
+            print(e)
+
         runners_in_results_href = BROWSER.find_elements_by_xpath(
             "//a[contains(@class, 'rp-horseTable__horse__name')]"
             )
         distance_beaten = BROWSER.find_elements_by_xpath(
             "//span[contains(@class, 'rp-horseTable__pos__length')]"
             )
+        # if not distance_beaten:
+        #     del href_and_pos_list[ind]
+        # if distance_beaten:
         result_runners = []
         final_distances_beaten = []
         final_distances_beaten_decimal = []
         for runner in runners_in_results_href:
-            slugify_runner_text = ((runner.text).rsplit(" ", 1)[0])\
-                .replace(" ", "-")\
-                .replace("'", "")\
-                .lower()
-            if slugify_runner_text != names_of_runners:
-                result_runners.append(slugify_runner_text)
+            if runner.text:
+                slugify_runner_text = ((runner.text).rsplit(" ", 1)[0])\
+                    .replace(" ", "-")\
+                    .replace("'", "")\
+                    .lower()
+                if slugify_runner_text != names_of_runners:
+                    result_runners.append(slugify_runner_text)
         yield result_runners
         distances_beaten = [distance.text for distance in distance_beaten]
 
@@ -518,6 +536,7 @@ if __name__ == "__main__":
 
     OPTIONS = Options()
     OPTIONS.headless = True
+    OPTIONS.log.level = 'trace'
 
     OPTIONS.add_argument('--user-agent=Mozilla/5.0 (X11; Ubuntu; '
                          'Linux x86_64; rv:83.0)'
@@ -622,13 +641,15 @@ if __name__ == "__main__":
     # CUR.execute(create_distances)
     # CON.commit()
 
-    BROWSER = webdriver.Firefox(options=OPTIONS)
+    # BROWSER = webdriver.Firefox(options=OPTIONS)
     A = get_links()
     B = next(A)  # List of racecards
     LENB = len(B)  # Number of racecards
     C = process_links(B)
     V = 0
     # Do this process number of racecards times
+
+    BROWSER = webdriver.Firefox(options=OPTIONS)
     while V < LENB:
         D = next(C)  # form profile hrefs
         LEND = len(D)
@@ -638,6 +659,8 @@ if __name__ == "__main__":
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
+        BROWSER.quit()
+        BROWSER = webdriver.Firefox(options=OPTIONS)
         while LEND > BERT:
             GR2 = next(GR1)
             GRH = next(BB)
@@ -648,6 +671,8 @@ if __name__ == "__main__":
             # use counter < 1 to take only one form line
             # to get to the end of the while loop quicker
             # to see outcome of sql quicker/other debugging
+            BROWSER.quit()
+            BROWSER = webdriver.Firefox(options=OPTIONS)
             while COUNTER < FACTOR:
                 M = take(2, FF)
                 N = 0
@@ -680,7 +705,6 @@ if __name__ == "__main__":
                         M[0][N],
                         ID_RUNNER2
                         )
-                    # BROWSER.close()
 
                     # if the runner finished first
 
@@ -739,9 +763,8 @@ if __name__ == "__main__":
                     CON.commit()
                 L += 1
                 COUNTER += 1
-            # BROWSER.close()
             BERT += 1
-        # BROWSER.quit()
+        BROWSER.quit()
 
         # In the SQL statements below ANY doesn't work
         # with lists so convert to tuple.
@@ -1185,7 +1208,7 @@ if __name__ == "__main__":
             (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
              RD, RD, RD, RD, RD, RD, RD, COMMANDS[3])
             )
-
+    # BROWSER.quit()
     V += 1
     CUR.close()
     CON.close()
