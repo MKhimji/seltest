@@ -812,6 +812,8 @@ if __name__ == "__main__":
         # and won/lost against some other runner
         # also in the current racecard
 
+        # to do : distances between runners without comparing to other runners in current racecard or in db
+        # i.e where the event id is the same
         SAME_EVENT = '''
 
                         COPY(

@@ -12,7 +12,6 @@ ffos-las
 goodwood
 hamilton
 haydock
-hereford
 hexham
 huntingdon
 kelso
