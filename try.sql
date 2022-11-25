@@ -1,0 +1,2 @@
+select * from distances where runner_1 in (select distinct d.runner_1 from (select event_date, event_raceInstanceUID, runner_1 from distances where event_date between '2020-07-01' and '2022-10-30' group by event_date, event_raceInstanceUID, runner_1 having min(distance_beaten) >= 0 order by runner_1, event_date) as d and event_date in d.event_date and event_raceInstanceUID in d.event_raceInstanceUID;
+

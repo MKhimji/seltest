@@ -90,8 +90,8 @@ def form_headers_and_query():
     form_profile_headers = {
         'Accept': 'application/json, text/plain, */*',
         'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
-                      'Linux x86_64; rv:83.0) Gecko/20100101 '
-                      'Firefox/83.0',
+                      'Linux x86_64; rv:105.0) Gecko/20100101 '
+                      'Firefox/105.0',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Dest': 'empty',
@@ -123,8 +123,8 @@ def get_links():
     headers = {
         'Upgrade-Insecure-Requests': '1',
         'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
-                      'Linux x86_64; rv:83.0) Gecko/20100101 '
-                      'Firefox/83.0',
+                      'Linux x86_64; rv:105.0) Gecko/20100101 '
+                      'Firefox/105.0',
         'Accept': 'text/html,application/xhtml+xml,'
                   'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
                   'application/signed-exchange;v=b3;q=0.9',
@@ -164,8 +164,8 @@ def process_links(racecards):
     headers_api_request = {
         'Accept': '*/*',
         'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
-                      'Linux x86_64; rv:83.0) Gecko/20100101 '
-                      'Firefox/83.0',
+                      'Linux x86_64; rv:105.0) Gecko/20100101 '
+                      'Firefox/105.0',
         'X-Requested-With': 'XMLHttpRequest',
         'Sec-Fetch-Site': 'same-origin',
         'Sec-Fetch-Mode': 'cors',
@@ -178,8 +178,8 @@ def process_links(racecards):
         'Upgrade-Insecure-Requests': '1',
 
         'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; '
-                      'Linux x86_64; rv:83.0) Gecko/20100101 '
-                      'Firefox/83.0',
+                      'Linux x86_64; rv:105.0) Gecko/20100101 '
+                      'Firefox/105.0',
         'Accept': 'text/html,application/xhtml+xml, '
                   'application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8, '
                   'application/signed-exchange;v=b3;q=0.9',
@@ -232,6 +232,7 @@ def process_links(racecards):
                     string_api_response = html.fromstring(
                         api_response.content)
                     links = list(string_api_response.iterlinks())
+                    # https://www.racingpost.com/profile/tab/horse/1584491/kaths-lustre/form
                     lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
                            .split("#")[0] for link in links
                            if re.search("race-id", link[2])]
@@ -281,11 +282,17 @@ def get_rows_in_form_table(form_links):
     """
 
     Start building tuple using form data and
-    DB check to see whether scraping is required or not
+    check DB to see whether scraping is required or not
 
     """
     request_headers = form_headers_and_query()[0]
     sql = form_headers_and_query()[1]
+
+
+    # Each form_link is a dictionary of dictionaries or sth 
+    # So you're not requesting for each individual bit of form
+    # As all the form data for a runner is all contained on that
+    # one page, but you are requesting a form_link for each runner
 
     for form_link in form_links:
         form_line_list = []
@@ -314,7 +321,7 @@ def get_rows_in_form_table(form_links):
                         dict_attr[attr]['rpCloseUpComment']
                         )
 
-                    # check to see of row already exists
+                    # check to see if row already exists
                     # in distances table
 
                     # unpack it first using *
@@ -326,7 +333,7 @@ def get_rows_in_form_table(form_links):
                     # where dict_attr['rpCloseUpComment'] = 'None'
                     # The next time we run get_rows_in_form_table
                     # the sql will be looking for a row that matches
-                    # but None does not equal None
+                    # but None does not equal 'None'.
 
                     data = (*form_line[:-1], int(form_link.split("/")[6]))
                     CUR.execute(sql, data)
@@ -394,6 +401,7 @@ def get_result_hrefs_finishing_positions(form_links):
                                 f'/{dict_attr[attr]["raceInstanceUid"]}',
                                 int(f'{dict_attr[attr]["raceOutcomeCode"]}')
                                 )
+                            print(href_and_pos)
                         except ValueError:
                             # assign a number to the finishing pos
                             # even if PU, DSQ, BD...
@@ -538,9 +546,7 @@ if __name__ == "__main__":
     OPTIONS.headless = True
     OPTIONS.log.level = 'trace'
 
-    OPTIONS.add_argument('--user-agent=Mozilla/5.0 (X11; Ubuntu; '
-                         'Linux x86_64; rv:83.0)'
-                         'Gecko/20100101 Firefox/83.0')
+    OPTIONS.add_argument('--user-agent=Mozilla/5.0 (X11; Linux i686; rv:105.0) Gecko/20100101 Firefox/105.0')
     OPTIONS.add_argument('--Upgrade-Insecure-Requests=1')
     OPTIONS.add_argument('--Accept=text/html,application/xhtml+xml,'
                          'application/xml;q=0.9,image/webp, '
@@ -708,7 +714,7 @@ if __name__ == "__main__":
 
                     # if the runner finished first
 
-                    if GRH[0][1] == 1:
+                    if GRH[L][1] == 1:
                         SUM_OF_DISTANCES = sum(M[1][:Z+1])
                         FORM_ROW = (
                             *COMMON_DATA,
@@ -718,7 +724,7 @@ if __name__ == "__main__":
 
                     # if the runner did not finish first
 
-                    if GRH[0][1] != 1:
+                    if GRH[L][1] != 1:
                         if Z < R:
                             DISTANCES_UP = M[1][Z:R]
                             FORM_ROW = (
@@ -894,6 +900,7 @@ if __name__ == "__main__":
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                    END
+                                 ORDER BY D1.runner_1, D1.distance_beaten   
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
@@ -992,6 +999,7 @@ if __name__ == "__main__":
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                    END
+                                 ORDER BY D1.runner_1, D1.distance_beaten   
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
@@ -1096,6 +1104,7 @@ if __name__ == "__main__":
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                    END
+                                 ORDER BY D1.runner_1, D1.distance_beaten   
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
@@ -1200,6 +1209,7 @@ if __name__ == "__main__":
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                    END
+                                 ORDER BY D1.runner_1, D1.distance_beaten   
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
