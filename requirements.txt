@@ -76,4 +76,4 @@ webencodings==0.5.1
 weblib==0.1.30
 websockets==8.1
 wrapt==1.11.2
-zipp==3.0.0
+zipp==3.19.1
