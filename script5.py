@@ -421,7 +421,7 @@ def get_result_hrefs_finishing_positions(form_links):
                             except WebDriverException as e:
                                 print(e)
 
-                            runners_in_results = BROWSER.find_elements_by_xpath(
+                            runners_in_results = BROWSER.find_elements(By.XPATH,
                                 "//a[contains(@class, "
                                 "'rp-horseTable__horse__name')]")
 
@@ -490,10 +490,10 @@ def find_distances_between_runners(href_and_pos_list, names_of_runners):
         except WebDriverException as e:
             print(e)
 
-        runners_in_results_href = BROWSER.find_elements_by_xpath(
+        runners_in_results_href = BROWSER.find_elements(By.XPATH,
             "//a[contains(@class, 'rp-horseTable__horse__name')]"
             )
-        distance_beaten = BROWSER.find_elements_by_xpath(
+        distance_beaten = BROWSER.find_elements(By.XPATH,
             "//span[contains(@class, 'rp-horseTable__pos__length')]"
             )
         # if not distance_beaten:
@@ -604,48 +604,48 @@ if __name__ == "__main__":
     # DETAIL:  constraint fk_runners on table distances
     # depends on table runners
 
-    # drop_runners_table = '''
-    # DROP TABLE runners CASCADE;
-    # '''
-    # CUR.execute(drop_runners_table)
-    # CON.commit()
+    drop_runners_table = '''
+    DROP TABLE runners CASCADE;
+    '''
+    CUR.execute(drop_runners_table)
+    CON.commit()
 
     # ********************** #
 
-#     create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-#     CREATE TABLE runners(
-#     runner_id INT PRIMARY KEY,
-#     runner VARCHAR(50)
-#     )
-#     '''
+    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    CREATE TABLE runners(
+    runner_id INT PRIMARY KEY,
+    runner VARCHAR(50)
+    )
+    '''
 
-#     CUR.execute(create_runners)
-#     CON.commit()
+    CUR.execute(create_runners)
+    CON.commit()
 
-#     create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-#     CREATE TABLE distances(
-#     form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-#     event_raceInstanceUID INT,
-#     event_date DATE,
-#     event_location TEXT,
-#     event_class TEXT,
-#     event_distance REAL,
-#     event_going TEXT,
-#     runner_id INT,
-#     runner_1 TEXT,
-#     runner_2 TEXT,
-#     runner_2_id INT,
-#     distance_beaten REAL,
-#     runner_comment TEXT,
-#     CONSTRAINT fk_runners
-#         FOREIGN KEY(runner_id)
-#             REFERENCES RUNNERS(runner_id)
-#             ON DELETE CASCADE
-#     )
-#     '''
+    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+    CREATE TABLE distances(
+    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_raceInstanceUID INT,
+    event_date DATE,
+    event_location TEXT,
+    event_class TEXT,
+    event_distance REAL,
+    event_going TEXT,
+    runner_id INT,
+    runner_1 TEXT,
+    runner_2 TEXT,
+    runner_2_id INT,
+    distance_beaten REAL,
+    runner_comment TEXT,
+    CONSTRAINT fk_runners
+        FOREIGN KEY(runner_id)
+            REFERENCES RUNNERS(runner_id)
+            ON DELETE CASCADE
+    )
+    '''
 
-    # CUR.execute(create_distances)
-    # CON.commit()
+    CUR.execute(create_distances)
+    CON.commit()
 
     # BROWSER = webdriver.Firefox(options=OPTIONS)
     A = get_links()
