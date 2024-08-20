@@ -292,7 +292,8 @@ def get_rows_in_form_table(form_links):
     # Each form_link is a dictionary of dictionaries or sth 
     # So you're not requesting for each individual bit of form
     # As all the form data for a runner is all contained on that
-    # one page, but you are requesting a form_link for each runner
+    # one page, but you are requesting a form_link i.e a dictionary
+    # of dictionaries for each runner
 
     for form_link in form_links:
         form_line_list = []
@@ -543,7 +544,7 @@ if __name__ == "__main__":
     # selenium firefox webdriver options
 
     OPTIONS = Options()
-    OPTIONS.headless = True
+    OPTIONS.add_argument("--headless") 
     OPTIONS.log.level = 'trace'
 
     OPTIONS.add_argument('--user-agent=Mozilla/5.0 (X11; Linux i686; rv:105.0) Gecko/20100101 Firefox/105.0')
@@ -578,15 +579,26 @@ if __name__ == "__main__":
 
     # try opening the files if they exists
     # if not create the files and apply permissions
+    # for k, fname in FILENAMES.items():
+    #     try:
+    #         with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
+    #             os.chmod(f'{CWD}/{fname}',
+    #                      stat.S_IWOTH | stat.S_IRWXU)
+    #     except FileNotFoundError:
+    #         with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
+    #             os.chmod('{CWD}/{fname}',
+    #                      stat.S_IWOTH | stat.S_IRWXU)
+
+
+
     for k, fname in FILENAMES.items():
-        try:
-            with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
-                os.chmod(f'{CWD}/{fname}',
-                         stat.S_IWOTH | stat.S_IRWXU)
-        except FileNotFoundError:
-            with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
-                os.chmod('{CWD}/{fname}',
-                         stat.S_IWOTH | stat.S_IRWXU)
+        file_path = f'{CWD}/{fname}'
+    try:
+        with open(file_path, 'r') as file:
+            os.chmod(file_path, stat.S_IWOTH | stat.S_IRWXU)
+    except FileNotFoundError:
+        with open(file_path, 'w') as file:
+            os.chmod(file_path, stat.S_IWOTH | stat.S_IRWXU)
 
     # create connection with db
     CON = psycopg2.connect(
@@ -604,48 +616,48 @@ if __name__ == "__main__":
     # DETAIL:  constraint fk_runners on table distances
     # depends on table runners
 
-    drop_runners_table = '''
-    DROP TABLE runners CASCADE;
-    '''
-    CUR.execute(drop_runners_table)
-    CON.commit()
+    # drop_runners_table = '''
+    # DROP TABLE runners CASCADE;
+    # '''
+    # CUR.execute(drop_runners_table)
+    # CON.commit()
 
     # ********************** #
 
-    create_runners = '''DROP TABLE IF EXISTS RUNNERS;
-    CREATE TABLE runners(
-    runner_id INT PRIMARY KEY,
-    runner VARCHAR(50)
-    )
-    '''
+    # create_runners = '''DROP TABLE IF EXISTS RUNNERS;
+    # CREATE TABLE runners(
+    # runner_id INT PRIMARY KEY,
+    # runner VARCHAR(50)
+    # )
+    # '''
 
-    CUR.execute(create_runners)
-    CON.commit()
+    # CUR.execute(create_runners)
+    # CON.commit()
 
-    create_distances = '''DROP TABLE IF EXISTS DISTANCES;
-    CREATE TABLE distances(
-    form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    event_raceInstanceUID INT,
-    event_date DATE,
-    event_location TEXT,
-    event_class TEXT,
-    event_distance REAL,
-    event_going TEXT,
-    runner_id INT,
-    runner_1 TEXT,
-    runner_2 TEXT,
-    runner_2_id INT,
-    distance_beaten REAL,
-    runner_comment TEXT,
-    CONSTRAINT fk_runners
-        FOREIGN KEY(runner_id)
-            REFERENCES RUNNERS(runner_id)
-            ON DELETE CASCADE
-    )
-    '''
+    # create_distances = '''DROP TABLE IF EXISTS DISTANCES;
+    # CREATE TABLE distances(
+    # form_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    # event_raceInstanceUID INT,
+    # event_date DATE,
+    # event_location TEXT,
+    # event_class TEXT,
+    # event_distance REAL,
+    # event_going TEXT,
+    # runner_id INT,
+    # runner_1 TEXT,
+    # runner_2 TEXT,
+    # runner_2_id INT,
+    # distance_beaten REAL,
+    # runner_comment TEXT,
+    # CONSTRAINT fk_runners
+    #     FOREIGN KEY(runner_id)
+    #         REFERENCES RUNNERS(runner_id)
+    #         ON DELETE CASCADE
+    # )
+    # '''
 
-    CUR.execute(create_distances)
-    CON.commit()
+    # CUR.execute(create_distances)
+    # CON.commit()
 
     # BROWSER = webdriver.Firefox(options=OPTIONS)
     A = get_links()
@@ -787,7 +799,11 @@ if __name__ == "__main__":
         # for error in following sql statements
 
         COMMAND = f'cat >> {CWD}'
-        COMMANDS = [f'cat >> {CWD}/{fname}' for k, fname in FILENAMES.items()]
+        # COMMANDS = [f'cat >> {CWD}/{fname}' for k, fname in FILENAMES.items()]
+
+        # COMMANDS = [f'/tmp/{fname}' for k, fname in FILENAMES.items()]
+        COMMANDS = [f'cat >> /tmp/{fname}' for k, fname in FILENAMES.items()]
+
 
         # ----------------------------------------------------------- #
 
@@ -1003,6 +1019,7 @@ if __name__ == "__main__":
                                )
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
 
+
                          '''
 
         CUR.execute(
@@ -1106,7 +1123,11 @@ if __name__ == "__main__":
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
+
+
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
+
 
                          '''
 
@@ -1211,7 +1232,9 @@ if __name__ == "__main__":
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
+
                         TO PROGRAM %s DELIMITER ',' CSV HEADER;
+
 
                          '''
 
