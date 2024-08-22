@@ -31,54 +31,52 @@ def take(n, iterable):
 
     return list(itertools.islice(iterable, n))
 
-
 def scale_mile_furlong(distance):
 
     """
-    6f to 6, 71/2f to 7.5
-    1m2f to 10, 1m4f to 12
-    3m1f to 25
-    3m21/2f to 26.5
+    Convert a distance like "6f", "1m1f", "2m1/2f", or "7 1/2f" into a numerical value.
 
+    Examples:
+    6f -> 6
+    1m1f -> 9
+    71/2f -> 7.5
+    1m4f -> 12
+    3m1f -> 25
+    3m21/2f -> 26.5
+    2m1/2f -> 16.5
     """
 
-    format_distance = str(distance).replace("f", "").replace("m", " ").strip()
-    if len(format_distance) == 3:
-        # 2m 1/2f, 3m1f
-        unicode_to_ascii = unidecode(format_distance).split(" ")
-        # use unidecode library to convert ascii to unicode
-        # see testing scale_mile_furlong in jupyter notebook
-        try:
-            scale_distance = (
-                int(unicode_to_ascii[0]) * 8
-                + float(Fraction(unicode_to_ascii[1]))
-                )
-        except ValueError:
-            scale_distance = (
-                int(unicode_to_ascii[0]) * 8
-                + float(Fraction(unicode_to_ascii[2]))
-                )
-    if len(format_distance) == 4:
-        # 3m 41/2f, 2m 51/2f
-        unicode_to_ascii = unidecode(format_distance).split(" ")
-        u_split = unicode_to_ascii[:-1]
-        scale_distance = (
-            int(u_split[0]) * 8
-            + int(u_split[1])
-            + float(Fraction(u_split[2]))
-            )
-    if len(format_distance) == 1:
-        # e.g 5f, 6f, 7f, 1m, 2m, 3m, 4m
-        if format_distance in ('1', '2', '3', '4'):
-            scale_distance = int(format_distance) * 8
-        else:
-            scale_distance = int(format_distance)
-    if len(format_distance) == 2:
-        # e.g 51/2f, 61/2f 71/2f
-        scale_distance = float(sum(
-            Fraction(y)
-            for y in unidecode(format_distance).split()))
-    return scale_distance
+    try:
+        # Clean and normalize the input
+        distance = unidecode(distance).strip().lower()
+
+        miles = 0
+        furlongs = 0
+
+        # Extract miles (e.g., "1m", "2m")
+        if 'm' in distance:
+            miles_part = distance.split('m')[0].strip()
+            miles = int(miles_part) * 8  # Convert miles to furlongs
+            distance = distance.split('m')[1].strip()  # Remainder after miles
+
+        # Extract furlongs (e.g., "6f", "7 1/2f")
+        if 'f' in distance:
+            furlong_part = distance.replace('f', '').strip()
+
+            # Handle cases like "7 1/2f"
+            if ' ' in furlong_part:
+                parts = furlong_part.split()
+                furlongs = int(parts[0]) + float(Fraction(parts[1]))
+            else:
+                furlongs = float(Fraction(furlong_part))
+
+        # Add miles and furlongs together
+        scale_distance = miles + furlongs
+        return scale_distance
+
+    except Exception as e:
+        print(f"Error processing distance '{distance}': {e}")
+        return None  # Return None or handle the error as needed
 
 
 def form_headers_and_query():
@@ -134,7 +132,7 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'{BASE_URL}/racecards/', headers=headers)
+    response = requests.get(f'{BASE_URL}/racecards/tomorrow', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
     all_racecards_list = [BASE_URL + link[2] for link in links
