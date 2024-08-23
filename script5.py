@@ -132,7 +132,7 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'{BASE_URL}/racecards/tomorrow', headers=headers)
+    response = requests.get(f'{BASE_URL}/racecards/', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
     all_racecards_list = [BASE_URL + link[2] for link in links
@@ -332,7 +332,11 @@ def get_rows_in_form_table(form_links):
                     # where dict_attr['rpCloseUpComment'] = 'None'
                     # The next time we run get_rows_in_form_table
                     # the sql will be looking for a row that matches
-                    # but None does not equal 'None'.
+                    # the row stated above to see if it needs to be 
+                    # inserted into the db or not and it will 
+                    # insert the same row above with the last entry
+                    # being None instead of 'None' which is what we don't
+                    # want as its a duplicate.
 
                     data = (*form_line[:-1], int(form_link.split("/")[6]))
                     CUR.execute(sql, data)
@@ -832,8 +836,6 @@ if __name__ == "__main__":
         # and won/lost against some other runner
         # also in the current racecard
 
-        # to do : distances between runners without comparing to other runners in current racecard or in db
-        # i.e where the event id is the same
         SAME_EVENT = '''
 
                         COPY(
@@ -913,6 +915,7 @@ if __name__ == "__main__":
                                      WHEN %s BETWEEN 21.6 AND 37
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
+                                     ELSE NULL
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
@@ -1012,6 +1015,7 @@ if __name__ == "__main__":
                                      WHEN %s BETWEEN 21.6 AND 37
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
+                                     ELSE NULL
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
@@ -1118,6 +1122,7 @@ if __name__ == "__main__":
                                      WHEN %s BETWEEN 21.6 AND 37
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
+                                     ELSE NULL
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
@@ -1227,6 +1232,7 @@ if __name__ == "__main__":
                                      WHEN %s BETWEEN 21.6 AND 37
                                      THEN D1.event_distance BETWEEN 21.6 AND 37
                                      AND D2.event_distance BETWEEN 21.6 AND 37
+                                     ELSE NULL
                                    END
                                  ORDER BY D1.runner_1, D1.distance_beaten   
                                )
