@@ -4,6 +4,7 @@ Web scraping
 
 """
 import configparser
+import csv
 import os
 import stat
 import time
@@ -132,10 +133,10 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'{BASE_URL}/racecards/', headers=headers)
+    response = requests.get(f'https://racingpost.com/racecards/tomorrow', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
-    all_racecards_list = [BASE_URL + link[2] for link in links
+    all_racecards_list = ['https://racingpost.com' + link[2] for link in links
                           if re.search(r'\d{4}-\d{2}-\d{2}/\d{6,9}', link[2])]
     racecards = []
     counter = 0
@@ -230,7 +231,7 @@ def process_links(racecards):
                     string_api_response = html.fromstring(
                         api_response.content)
                     links = list(string_api_response.iterlinks())
-                    # https://www.racingpost.com/profile/tab/horse/1584491/kaths-lustre/form
+                    # lst: https://www.racingpost.com/profile/tab/horse/1584491/kaths-lustre/form
                     lst = [f'/{link[2].split("/")[1]}/tab{link[2][8:]}'
                            .split("#")[0] for link in links
                            if re.search("race-id", link[2])]
@@ -572,35 +573,21 @@ if __name__ == "__main__":
     FILENAMES = {
         'tb': 'table.csv', 'tb1': 'table1.csv',
         'tb2': 'table2.csv', 'tb3': 'table3.csv',
-        'tb4': 'table4.csv', 'tb5': 'table5.csv',
-        'tb6': 'table6.csv', 'tb7': 'table7.csv',
         }
-
-    # current working directory
-    CWD = os.getcwd()
-
-    # try opening the files if they exists
-    # if not create the files and apply permissions
-    # for k, fname in FILENAMES.items():
-    #     try:
-    #         with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'r') as k:
-    #             os.chmod(f'{CWD}/{fname}',
-    #                      stat.S_IWOTH | stat.S_IRWXU)
-    #     except FileNotFoundError:
-    #         with open(os.open(fname, os.O_CREAT | os.O_RDWR), 'w') as k:
-    #             os.chmod('{CWD}/{fname}',
-    #                      stat.S_IWOTH | stat.S_IRWXU)
-
 
 
     for k, fname in FILENAMES.items():
-        file_path = f'{CWD}/{fname}'
+        file_path = f'/tmp/{fname}'
     try:
         with open(file_path, 'r') as file:
             os.chmod(file_path, stat.S_IWOTH | stat.S_IRWXU)
     except FileNotFoundError:
         with open(file_path, 'w') as file:
             os.chmod(file_path, stat.S_IWOTH | stat.S_IRWXU)
+
+    # current working directory
+    # CWD = os.getcwd()
+
 
     # create connection with db
     CON = psycopg2.connect(
@@ -676,6 +663,7 @@ if __name__ == "__main__":
         Y = next(C)  # {names : id's_of_runners}
         print(Y)
         RD = next(C)  # racecard_distance_text
+        # put list of all filtered racecards here?
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
@@ -688,7 +676,8 @@ if __name__ == "__main__":
             FF = find_distances_between_runners(GRH, Y[BERT]['name'])
             COUNTER = 0
             L = 0
-            # use counter < 1 to take only one form line
+            # use counter < 1 instead of counter < factor 
+            # to take only one form line
             # to get to the end of the while loop quicker
             # to see outcome of sql quicker/other debugging
             BROWSER.quit()
@@ -800,7 +789,7 @@ if __name__ == "__main__":
         # needed to create variable 'COMMAND' as quick fix
         # for error in following sql statements
 
-        COMMAND = f'cat >> {CWD}'
+        COMMAND = f'cat >> /tmp/{fname}'
         # COMMANDS = [f'cat >> {CWD}/{fname}' for k, fname in FILENAMES.items()]
 
         # COMMANDS = [f'/tmp/{fname}' for k, fname in FILENAMES.items()]
@@ -835,99 +824,116 @@ if __name__ == "__main__":
         # have faced each other in the SAME events
         # and won/lost against some other runner
         # also in the current racecard
+        for k, fname in FILENAMES.items():
+            file_path = f'/tmp/{fname}'
+            with open(file_path, 'a', newline='') as file:
+                writer = csv.writer(file)
+                # Write the custom row first (only if the file is empty)
+                writer.writerow(['Custom Title', '', '', ''])
+
+
 
         SAME_EVENT = '''
 
-                        COPY(
-                            SELECT D1.event_date, D1.event_location,
-                                   D1.event_class, D1.event_distance,
-                                   D1.event_going, D1.runner_1,
-                                   D1.runner_2, D1.distance_beaten,
-                                   D1.runner_comment,
-                                   D2.event_date, D2.event_location,
-                                   D2.event_class, D2.event_distance,
-                                   D2.event_going, D2.runner_1,
-                                   D2.runner_2, D2.distance_beaten,
-                                   D2.runner_comment
-                              FROM DISTANCES D1
-                        INNER JOIN DISTANCES D2
-                                ON D1.runner_2_id = D2.runner_2_id
-                               AND D1.runner_id != D2.runner_id
-                               AND D1.event_raceInstanceUID =\
-                                   D2.event_raceInstanceUID
-                             WHERE D1.runner_id IN %s
-                               AND D2.runner_id IN %s
-                               AND D1.runner_2_id IN %s
-                               AND D2.runner_2_id IN %s
-                               AND CASE
-                                     WHEN %s BETWEEN 4.8 AND 5.6
-                                     THEN D1.event_distance BETWEEN 4.5 AND 5.6
-                                     AND D2.event_distance BETWEEN 4.5 AND 5.6
+                    SELECT D1.event_date, D1.event_location,
+                           D1.event_class, D1.event_distance,
+                           D1.event_going, D1.runner_1,
+                           D1.runner_2, D1.distance_beaten,
+                           D1.runner_comment,
+                           D2.event_date, D2.event_location,
+                           D2.event_class, D2.event_distance,
+                           D2.event_going, D2.runner_1,
+                           D2.runner_2, D2.distance_beaten,
+                           D2.runner_comment
+                      FROM DISTANCES D1
+                INNER JOIN DISTANCES D2
+                        ON D1.runner_2_id = D2.runner_2_id
+                       AND D1.runner_id != D2.runner_id
+                       AND D1.event_raceInstanceUID =\
+                           D2.event_raceInstanceUID
+                     WHERE D1.runner_id IN %s
+                       AND D2.runner_id IN %s
+                       AND D1.runner_2_id IN %s
+                       AND D2.runner_2_id IN %s
+                       AND CASE
+                             WHEN %s BETWEEN 4.8 AND 5.6
+                             THEN D1.event_distance BETWEEN 4.5 AND 5.6
+                             AND D2.event_distance BETWEEN 4.5 AND 5.6
 
-                                     WHEN %s BETWEEN 5.8 AND 6.6
-                                     THEN D1.event_distance BETWEEN 5.8 AND 6.6
-                                     AND D2.event_distance BETWEEN 5.8 AND 6.6
+                             WHEN %s BETWEEN 5.8 AND 6.6
+                             THEN D1.event_distance BETWEEN 5.8 AND 6.6
+                             AND D2.event_distance BETWEEN 5.8 AND 6.6
 
-                                     WHEN %s BETWEEN 6.8 AND 7.6
-                                     THEN D1.event_distance BETWEEN 6.8 AND 7.6
-                                     AND D2.event_distance BETWEEN 6.8 AND 7.6
+                             WHEN %s BETWEEN 6.8 AND 7.6
+                             THEN D1.event_distance BETWEEN 6.8 AND 7.6
+                             AND D2.event_distance BETWEEN 6.8 AND 7.6
 
-                                     WHEN %s BETWEEN 7.8 AND 8.6
-                                     THEN D1.event_distance BETWEEN 7.8 AND 8.6
-                                     AND D2.event_distance BETWEEN 7.8 AND 8.6
+                             WHEN %s BETWEEN 7.8 AND 8.6
+                             THEN D1.event_distance BETWEEN 7.8 AND 8.6
+                             AND D2.event_distance BETWEEN 7.8 AND 8.6
 
-                                     WHEN %s BETWEEN 8.8 AND 9.6
-                                     THEN D1.event_distance BETWEEN
-                                          8.8 AND 10.2
-                                          AND D2.event_distance BETWEEN
-                                          8.8 AND 10.2
+                             WHEN %s BETWEEN 8.8 AND 9.6
+                             THEN D1.event_distance BETWEEN
+                                  8.8 AND 10.2
+                                  AND D2.event_distance BETWEEN
+                                  8.8 AND 10.2
 
-                                     WHEN %s BETWEEN 10.8 AND 12.5
-                                     THEN D1.event_distance BETWEEN
-                                          10.8 AND 12.5
-                                          AND D2.event_distance BETWEEN
-                                          10.8 AND 12.5
+                             WHEN %s BETWEEN 10.8 AND 12.5
+                             THEN D1.event_distance BETWEEN
+                                  10.8 AND 12.5
+                                  AND D2.event_distance BETWEEN
+                                  10.8 AND 12.5
 
-                                     WHEN %s BETWEEN 12.8 AND 14.5
-                                     THEN D1.event_distance BETWEEN
-                                          12.8 AND 14.5
-                                          AND D2.event_distance BETWEEN
-                                          12.8 AND 14.5
+                             WHEN %s BETWEEN 12.8 AND 14.5
+                             THEN D1.event_distance BETWEEN
+                                  12.8 AND 14.5
+                                  AND D2.event_distance BETWEEN
+                                  12.8 AND 14.5
 
-                                     WHEN %s BETWEEN 14.8 AND 17.3
-                                     THEN D1.event_distance BETWEEN
-                                          14.8 AND 17.3
-                                          AND D2.event_distance
-                                          BETWEEN 14.8 AND 17.3
+                             WHEN %s BETWEEN 14.8 AND 17.3
+                             THEN D1.event_distance BETWEEN
+                                  14.8 AND 17.3
+                                  AND D2.event_distance
+                                  BETWEEN 14.8 AND 17.3
 
-                                     WHEN %s BETWEEN 17.4 AND 18.6
-                                     THEN D1.event_distance BETWEEN
-                                          17.4 AND 18.6
-                                          AND D2.event_distance BETWEEN
-                                          17.4 AND 18.6
+                             WHEN %s BETWEEN 17.4 AND 18.6
+                             THEN D1.event_distance BETWEEN
+                                  17.4 AND 18.6
+                                  AND D2.event_distance BETWEEN
+                                  17.4 AND 18.6
 
-                                     WHEN %s BETWEEN 19 AND 21.5
-                                          THEN D1.event_distance BETWEEN
-                                          19 AND 21.5
-                                          AND D2.event_distance BETWEEN
-                                          19 AND 21.5
+                             WHEN %s BETWEEN 19 AND 21.5
+                                  THEN D1.event_distance BETWEEN
+                                  19 AND 21.5
+                                  AND D2.event_distance BETWEEN
+                                  19 AND 21.5
 
-                                     WHEN %s BETWEEN 21.6 AND 37
-                                     THEN D1.event_distance BETWEEN 21.6 AND 37
-                                     AND D2.event_distance BETWEEN 21.6 AND 37
-                                     ELSE NULL
-                                   END
-                                 ORDER BY D1.runner_1, D1.distance_beaten   
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
+                             WHEN %s BETWEEN 21.6 AND 37
+                             THEN D1.event_distance BETWEEN 21.6 AND 37
+                             AND D2.event_distance BETWEEN 21.6 AND 37
+                             ELSE NULL
+                           END
+                         ORDER BY D1.runner_1, D1.distance_beaten;
 
-                         '''
+                     '''
 
-        CUR.execute(
-            SAME_EVENT,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             RD, RD, RD, RD, RD, RD, RD, COMMANDS[0])
-            )
+        for k, fname in FILENAMES.items():
+            file_path = f'/tmp/{fname}'
+            try:
+                CUR.execute(
+                    SAME_EVENT,
+                    (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+                     RD, RD, RD, RD, RD, RD, RD)
+                    )
+
+                rows = CUR.fetchall()
+
+                #Write the query results to the CSV file
+                with open(file_path, 'a', newline='') as file:
+                    writer = csv.writer(file)
+                    writer.writerows(rows)
+            except psycopg2.Error as e:
+                print(f"SQL error: {e}")
 
         # find when runners from current racecard
         # have faced each other in DIFFERENT events
@@ -936,7 +942,6 @@ if __name__ == "__main__":
 
         NOT_SAME_EVENT = '''
 
-                        COPY(
                             SELECT D1.event_date, D1.event_location,
                                    D1.event_class, D1.event_distance,
                                    D1.event_going, D1.runner_1,
@@ -1017,18 +1022,26 @@ if __name__ == "__main__":
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                      ELSE NULL
                                    END
-                                 ORDER BY D1.runner_1, D1.distance_beaten   
-                               )
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-
+                                 ORDER BY D1.runner_1, D1.distance_beaten;   
                          '''
 
-        CUR.execute(
-            NOT_SAME_EVENT,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             RD, RD, RD, RD, RD, RD, RD, COMMANDS[1])
-            )
+        for k, fname in FILENAMES.items():
+            file_path = f'/tmp/{fname}'
+            try:
+                CUR.execute(
+                    NOT_SAME_EVENT,
+                    (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+                    RD, RD, RD, RD, RD, RD, RD)
+                    )
+
+                rows = CUR.fetchall()
+
+                #Write the query results to the CSV file
+                with open(file_path, 'a', newline='') as file:
+                    writer = csv.writer(file)
+                    writer.writerows(rows)
+            except psycopg2.Error as e:
+                print(f"SQL error: {e}")
 
         # find when runners from current racecard
         # have won/lost against some other runner from RUNNERS table
@@ -1037,7 +1050,6 @@ if __name__ == "__main__":
 
         SAME_EVENT_AGAINST_RUNNERS_IN_DB = '''
 
-                        COPY(
                             SELECT D1.event_date, D1.event_location,
                                    D1.event_class, D1.event_distance,
                                    D1.event_going, D1.runner_1,
@@ -1124,21 +1136,28 @@ if __name__ == "__main__":
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                      ELSE NULL
                                    END
-                                 ORDER BY D1.runner_1, D1.distance_beaten   
-                               )
-
-
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
-
+                                 ORDER BY D1.runner_1, D1.distance_beaten;   
 
                          '''
 
-        CUR.execute(
-            SAME_EVENT_AGAINST_RUNNERS_IN_DB,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             RD, RD, RD, RD, RD, RD, RD, COMMANDS[2])
-            )
+        for k, fname in FILENAMES.items():
+            file_path = f'/tmp/{fname}'
+            try:
+                CUR.execute(
+                     SAME_EVENT_AGAINST_RUNNERS_IN_DB,
+                    (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+                     RD, RD, RD, RD, RD, RD, RD)
+                    )
+
+                rows = CUR.fetchall()
+
+                #Write the query results to the CSV file
+                with open(file_path, 'a', newline='') as file:
+                    writer = csv.writer(file)
+                    writer.writerows(rows)
+            except psycopg2.Error as e:
+                print(f"SQL error: {e}")
+
 
         # find when runners from current racecard
         # have won/lost against some other runner from RUNNERS table
@@ -1147,7 +1166,6 @@ if __name__ == "__main__":
 
         NOT_SAME_EVENT_AGAINST_RUNNERS_IN_DB = '''
 
-                        COPY(
                             SELECT D1.event_date, D1.event_location,
                                    D1.event_class, D1.event_distance,
                                    D1.event_going, D1.runner_1,
@@ -1234,19 +1252,28 @@ if __name__ == "__main__":
                                      AND D2.event_distance BETWEEN 21.6 AND 37
                                      ELSE NULL
                                    END
-                                 ORDER BY D1.runner_1, D1.distance_beaten   
-                               )
-
-                        TO PROGRAM %s DELIMITER ',' CSV HEADER;
-
+                                 ORDER BY D1.runner_1, D1.distance_beaten;   
 
                          '''
 
-        CUR.execute(
-            NOT_SAME_EVENT_AGAINST_RUNNERS_IN_DB,
-            (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
-             RD, RD, RD, RD, RD, RD, RD, COMMANDS[3])
-            )
+        for k, fname in FILENAMES.items():
+            file_path = f'/tmp/{fname}'
+            try:
+                CUR.execute(
+                     NOT_SAME_EVENT_AGAINST_RUNNERS_IN_DB,
+                    (RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RUNNER_IDS, RD, RD, RD, RD,
+                     RD, RD, RD, RD, RD, RD, RD)
+                    )
+
+                rows = CUR.fetchall()
+
+                #Write the query results to the CSV file
+                with open(file_path, 'a', newline='') as file:
+                    writer = csv.writer(file)
+                    writer.writerows(rows)
+            except psycopg2.Error as e:
+                print(f"SQL error: {e}")
+
     # BROWSER.quit()
     V += 1
     CUR.close()
