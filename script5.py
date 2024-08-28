@@ -133,7 +133,7 @@ def get_links():
         'Sec-Fetch-Dest': 'document',
         'dnt': '1'
         }
-    response = requests.get(f'https://racingpost.com/racecards/tomorrow', headers=headers)
+    response = requests.get(f'https://racingpost.com/racecards/', headers=headers)
     string_response = html.fromstring(response.content)
     links = list(string_response.iterlinks())
     all_racecards_list = ['https://racingpost.com' + link[2] for link in links
@@ -203,12 +203,26 @@ def process_links(racecards):
                                     headers=headers_racecard_href)
             response.raise_for_status()
             string_response = html.fromstring(response.content)
+
+            racecard_location = string_response.xpath(
+                "//h1[contains(@data-test-selector, 'RC-courseHeader__name')]")[0]
+            racecard_location_text = racecard_location.text.strip()
             racecard_distance = string_response.xpath(
                 "//strong[contains(@class, 'RC-cardHeader__distance')]")[0]
+            racecard_distance_text = racecard_distance.text.strip()
+            racecard_time = string_response.xpath(
+                "//span[contains(@data-test-selector, 'RC-courseHeader__time')]")[0]
+            racecard_time_text = racecard_time.text.strip()
+            # racecard_time_loc_distance = (
+            #         racecard_time_text.strip(), 
+            #         racecard_location_text.strip(), 
+            #         racecard_distance_text.strip()
+            #     )
+            racecard_time_loc_distance = f"{racecard_location_text}-{racecard_time_text}-{racecard_distance_text}"
+
             racecard_description = string_response.xpath(
                 "//span[contains(@data-test-selector, "
                 "'RC-header__raceInstanceTitle')]")[0]
-            # print(racecard_description.text)
             racecard_age_bracket = string_response.xpath(
                 "//span[contains(@data-test-selector, 'RC-header__rpAges')]")
             age = racecard_age_bracket[0].text.strip()
@@ -270,6 +284,7 @@ def process_links(racecards):
                 yield form_links
                 yield names_of_runners
                 yield racecard_distance_text
+                yield racecard_time_loc_distance
         except (requests.ConnectTimeout, requests.HTTPError,
                 requests.ReadTimeout, requests.Timeout,
                 requests.ConnectionError) as e:
@@ -663,7 +678,9 @@ if __name__ == "__main__":
         Y = next(C)  # {names : id's_of_runners}
         print(Y)
         RD = next(C)  # racecard_distance_text
+        RTIME = next(C)
         # put list of all filtered racecards here?
+
         BERT = 0
         GR1 = get_rows_in_form_table(D)
         BB = get_result_hrefs_finishing_positions(D)
@@ -829,7 +846,7 @@ if __name__ == "__main__":
             with open(file_path, 'a', newline='') as file:
                 writer = csv.writer(file)
                 # Write the custom row first (only if the file is empty)
-                writer.writerow(['Custom Title', '', '', ''])
+                writer.writerow([RTIME, '', '', ''])
 
 
 
