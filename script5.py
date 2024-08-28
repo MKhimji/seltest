@@ -678,7 +678,7 @@ if __name__ == "__main__":
         Y = next(C)  # {names : id's_of_runners}
         print(Y)
         RD = next(C)  # racecard_distance_text
-        RTIME = next(C)
+        TIME_LOC_DISTANCE = next(C)
         # put list of all filtered racecards here?
 
         BERT = 0
@@ -845,8 +845,8 @@ if __name__ == "__main__":
             file_path = f'/tmp/{fname}'
             with open(file_path, 'a', newline='') as file:
                 writer = csv.writer(file)
-                # Write the custom row first (only if the file is empty)
-                writer.writerow([RTIME, '', '', ''])
+                writer.writerow([TIME_LOC_DISTANCE, '', '', ''])
+                writer.writerow(['event_date', 'event_location', 'event_class', 'event_distance','event_going','runner_1', 'runner_2', 'distance_beaten', 'comment'])
 
 
 
